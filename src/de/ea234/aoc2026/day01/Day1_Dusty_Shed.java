@@ -14,7 +14,8 @@ import java.util.stream.Collectors;
  * --- Day 1: Dusty Shed ---
  * https://adventofcode.com/2026/day/1
  * 
- * 
+ * https://github.com/ea234/Advent_of_Code_2026/blob/main/src/de/ea234/aoc2026/day01/Day1_Dusty_Shed.java
+ *
  * Part 2 - The least common 3 id's
  * Descending Count   1 id  55
  * Descending Count   2 id  45
@@ -103,9 +104,9 @@ public class Day1_Dusty_Shed
     {
       if ( id_count[ cur_index_id ] > 0 )
       {
-        String key_v = String.format( "Count %3d id %3d", id_count[ cur_index_id ], cur_index_id );
+        String key_string = String.format( "Count %3d id %3d", id_count[ cur_index_id ], cur_index_id );
 
-        hash_map.put( key_v, Integer.valueOf( cur_index_id ) );
+        hash_map.put( key_string, Integer.valueOf( cur_index_id ) );
       }
     }
 
@@ -124,9 +125,9 @@ public class Day1_Dusty_Shed
     {
       if ( count >= 3 ) break;
 
-      result_part_02 = result_part_02 * entry.getValue().intValue();
+      result_part_02 *= entry.getValue().intValue();
 
-      System.out.println( "Descending " + entry.getKey() );
+      wl( "Descending " + entry.getKey() );
 
       count++;
     }
@@ -145,9 +146,9 @@ public class Day1_Dusty_Shed
     {
       if ( count >= 3 ) break;
 
-      result_part_01 = result_part_01 * entry.getValue().intValue();
+      result_part_01 *=  entry.getValue().intValue();
 
-      System.out.println( "Ascending  Map Key " + entry.getKey() );
+      wl( "Ascending  Map Key " + entry.getKey() );
 
       count++;
     }
