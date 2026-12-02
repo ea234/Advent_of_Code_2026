@@ -14,6 +14,10 @@ import java.util.stream.Collectors;
  * --- Day 1: Dusty Shed ---
  * https://adventofcode.com/2026/day/1
  * 
+ * https://www.reddit.com/r/adventofcode/comments/1y9uelt/2026_day_1_solutions
+ * 
+ * YSAP-Video https://www.youtube.com/watch?v=TZFB-sEw5ZI
+ * 
  * https://github.com/ea234/Advent_of_Code_2026/blob/main/src/de/ea234/aoc2026/day01/Day1_Dusty_Shed.java
  *
  * Part 2 - The least common 3 id's
