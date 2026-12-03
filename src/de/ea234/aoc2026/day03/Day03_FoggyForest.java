@@ -15,6 +15,10 @@ import java.util.Properties;
  * 
  * https://www.reddit.com/r/adventofcode/comments/1yblapv/2026_day_3_solutions
  * 
+ * YSAP-Video: https://www.youtube.com/watch?v=uMiU5eHjYdA
+ * 
+ * https://github.com/ea234/Advent_of_Code_2026/blob/main/src/de/ea234/aoc2026/day03/Day03_FoggyForest.java
+ *
  *
  * ----------------------------------------
  * #...#
@@ -24,46 +28,22 @@ import java.util.Properties;
  * #...#
  * 
  * 
- * Result Part 1:  1
- * 
- * ----------------------------------------
- * .#..#
- * .....
- * .....
- * .#..#
- * .....
+ * Part 1 - Tree A  Row  0 Col  0  - Tree B  Row  0 Col  4  - Distance Col     4  - square count     1 - corner_bottom_left       R4C0 - corner_bottom_right       R4C4  
+ * Part 1 - Tree A  Row  4 Col  0  - Tree B  Row  4 Col  4  - Distance Col     4  - square count     1 - corner_bottom_left       null - corner_bottom_right       null  
  * 
  * 
- * Result Part 1:  1
+ * Part 2 - Tree A  Row  0 Col  0  - Tree B  Row  0 Col  4  - Distance Row     0  Col     4  - square count     1 - corner_bottom_left       R4C0 - corner_bottom_right       R4C4  
+ * Part 2 - Tree A  Row  0 Col  0  - Tree B  Row  4 Col  0  - Distance Row     4  Col     0  - square count     1 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  0 Col  0  - Tree B  Row  4 Col  4  - Distance Row     4  Col     4  - square count     1 - corner_bottom_left       null - corner_bottom_right       null  
  * 
- * ----------------------------------------
- * .....
- * .....
- * .##..
- * .##..
- * .....
+ * Part 2 - Tree A  Row  0 Col  4  - Tree B  Row  4 Col  0  - Distance Row     4  Col    -4  - square count     1 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  0 Col  4  - Tree B  Row  4 Col  4  - Distance Row     4  Col     0  - square count     2 - corner_bottom_left       R0C0 - corner_bottom_right       R4C0  
+ * 
+ * Part 2 - Tree A  Row  4 Col  0  - Tree B  Row  4 Col  4  - Distance Row     0  Col     4  - square count     2 - corner_bottom_left       null - corner_bottom_right       null  
  * 
  * 
  * Result Part 1:  1
- * 
- * ----------------------------------------
- * #.###
- * .##.#
- * ##.##
- * .#.#.
- * .##.#
- * 
- * 
- * Result Part 1:  1
- * 
- * ----------------------------------------
- * #..#
- * .##.
- * .##.
- * #..#
- * 
- * 
- * Result Part 1:  2
+ * Result Part 2:  2 / 2 = 1
  * 
  * ----------------------------------------
  * #...#
@@ -73,111 +53,377 @@ import java.util.Properties;
  * #.#.#
  * 
  * 
+ * Part 1 - Tree A  Row  0 Col  0  - Tree B  Row  0 Col  4  - Distance Col     4  - square count     1 - corner_bottom_left       R4C0 - corner_bottom_right       R4C4  
+ * Part 1 - Tree A  Row  2 Col  2  - Tree B  Row  2 Col  4  - Distance Col     2  - square count     2 - corner_bottom_left       R4C2 - corner_bottom_right       R4C4  
+ * Part 1 - Tree A  Row  4 Col  0  - Tree B  Row  4 Col  2  - Distance Col     2  - square count     2 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 1 - Tree A  Row  4 Col  0  - Tree B  Row  4 Col  4  - Distance Col     4  - square count     2 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 1 - Tree A  Row  4 Col  2  - Tree B  Row  4 Col  4  - Distance Col     2  - square count     2 - corner_bottom_left       null - corner_bottom_right       null  
+ * 
+ * 
+ * Part 2 - Tree A  Row  0 Col  0  - Tree B  Row  0 Col  4  - Distance Row     0  Col     4  - square count     1 - corner_bottom_left       R4C0 - corner_bottom_right       R4C4  
+ * Part 2 - Tree A  Row  0 Col  0  - Tree B  Row  2 Col  2  - Distance Row     2  Col     2  - square count     1 - corner_bottom_left       null - corner_bottom_right       R4C0  
+ * Part 2 - Tree A  Row  0 Col  0  - Tree B  Row  2 Col  4  - Distance Row     2  Col     4  - square count     1 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  0 Col  0  - Tree B  Row  4 Col  0  - Distance Row     4  Col     0  - square count     1 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  0 Col  0  - Tree B  Row  4 Col  2  - Distance Row     4  Col     2  - square count     1 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  0 Col  0  - Tree B  Row  4 Col  4  - Distance Row     4  Col     4  - square count     1 - corner_bottom_left       null - corner_bottom_right       null  
+ * 
+ * Part 2 - Tree A  Row  0 Col  4  - Tree B  Row  2 Col  2  - Distance Row     2  Col    -2  - square count     1 - corner_bottom_left       null - corner_bottom_right       R0C0  
+ * Part 2 - Tree A  Row  0 Col  4  - Tree B  Row  2 Col  4  - Distance Row     2  Col     0  - square count     1 - corner_bottom_left       null - corner_bottom_right       R2C2  
+ * Part 2 - Tree A  Row  0 Col  4  - Tree B  Row  4 Col  0  - Distance Row     4  Col    -4  - square count     1 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  0 Col  4  - Tree B  Row  4 Col  2  - Distance Row     4  Col    -2  - square count     1 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  0 Col  4  - Tree B  Row  4 Col  4  - Distance Row     4  Col     0  - square count     2 - corner_bottom_left       R0C0 - corner_bottom_right       R4C0  
+ * 
+ * Part 2 - Tree A  Row  2 Col  2  - Tree B  Row  2 Col  4  - Distance Row     0  Col     2  - square count     3 - corner_bottom_left       R4C2 - corner_bottom_right       R4C4  
+ * Part 2 - Tree A  Row  2 Col  2  - Tree B  Row  4 Col  0  - Distance Row     2  Col    -2  - square count     3 - corner_bottom_left       R0C0 - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  2 Col  2  - Tree B  Row  4 Col  2  - Distance Row     2  Col     0  - square count     3 - corner_bottom_left       null - corner_bottom_right       R4C0  
+ * Part 2 - Tree A  Row  2 Col  2  - Tree B  Row  4 Col  4  - Distance Row     2  Col     2  - square count     3 - corner_bottom_left       R4C0 - corner_bottom_right       null  
+ * 
+ * Part 2 - Tree A  Row  2 Col  4  - Tree B  Row  4 Col  0  - Distance Row     2  Col    -4  - square count     3 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  2 Col  4  - Tree B  Row  4 Col  2  - Distance Row     2  Col    -2  - square count     3 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  2 Col  4  - Tree B  Row  4 Col  4  - Distance Row     2  Col     0  - square count     4 - corner_bottom_left       R2C2 - corner_bottom_right       R4C2  
+ * 
+ * Part 2 - Tree A  Row  4 Col  0  - Tree B  Row  4 Col  2  - Distance Row     0  Col     2  - square count     4 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  4 Col  0  - Tree B  Row  4 Col  4  - Distance Row     0  Col     4  - square count     4 - corner_bottom_left       null - corner_bottom_right       null  
+ * 
+ * Part 2 - Tree A  Row  4 Col  2  - Tree B  Row  4 Col  4  - Distance Row     0  Col     2  - square count     4 - corner_bottom_left       null - corner_bottom_right       null  
+ * 
+ * 
  * Result Part 1:  2
+ * Result Part 2:  4 / 2 = 2
+ * 
+ * 
+ * 
+ * ..#..
+ * .....
+ * #...#
+ * .....
+ * ..#..
+ * 
+ * Part 1 - Tree A  Row  2 Col  0  - Tree B  Row  2 Col  4  - Distance Col     4  - square count     0 - corner_bottom_left       null - corner_bottom_right       null  
+ * 
+ * Part 2 - Tree A  Row  0 Col  2  - Tree B  Row  2 Col  0  - Distance Row     2  Col    -2  - square count     0 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  0 Col  2  - Tree B  Row  2 Col  4  - Distance Row     2  Col     2  - square count     1 - corner_bottom_left       R2C0 - corner_bottom_right       R4C2  
+ * Part 2 - Tree A  Row  0 Col  2  - Tree B  Row  4 Col  2  - Distance Row     4  Col     0  - square count     1 - corner_bottom_left       null - corner_bottom_right       null  
+ * 
+ * Part 2 - Tree A  Row  2 Col  0  - Tree B  Row  2 Col  4  - Distance Row     0  Col     4  - square count     1 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  2 Col  0  - Tree B  Row  4 Col  2  - Distance Row     2  Col     2  - square count     1 - corner_bottom_left       null - corner_bottom_right       null  
+ * 
+ * Part 2 - Tree A  Row  2 Col  4  - Tree B  Row  4 Col  2  - Distance Row     2  Col    -2  - square count     2 - corner_bottom_left       R0C2 - corner_bottom_right       R2C0  
+ * 
+ * 
+ * Result Part 1:  0
+ * Result Part 2:  2 / 2 = 1
  * 
  * ----------------------------------------
- * #...#..
- * .......
- * ..#...#
- * .......
- * #...#..
- * .......
- * ..#...#
+ * .#...
+ * ....#
+ * .....
+ * #....
+ * ...#.
+ * 
+ * Part 2 - Tree A  Row  0 Col  1  - Tree B  Row  1 Col  4  - Distance Row     1  Col     3  - square count     1 - corner_bottom_left       R3C0 - corner_bottom_right       R4C3  
+ * Part 2 - Tree A  Row  0 Col  1  - Tree B  Row  3 Col  0  - Distance Row     3  Col    -1  - square count     1 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  0 Col  1  - Tree B  Row  4 Col  3  - Distance Row     4  Col     2  - square count     1 - corner_bottom_left       null - corner_bottom_right       null  
+ * 
+ * Part 2 - Tree A  Row  1 Col  4  - Tree B  Row  3 Col  0  - Distance Row     2  Col    -4  - square count     1 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  1 Col  4  - Tree B  Row  4 Col  3  - Distance Row     3  Col    -1  - square count     2 - corner_bottom_left       R0C1 - corner_bottom_right       R3C0  
+ * 
+ * Part 2 - Tree A  Row  3 Col  0  - Tree B  Row  4 Col  3  - Distance Row     1  Col     3  - square count     2 - corner_bottom_left       null - corner_bottom_right       null  
  * 
  * 
- * Result Part 1:  2
+ * Result Part 1:  0
+ * Result Part 2:  2 / 2 = 1
  * 
  * ----------------------------------------
- * .##..
+ * #.###
  * .##.#
- * .....
- * #.##.
- * ..##.
+ * ##.##
+ * .#.#.
+ * .##.#
  * 
  * 
- * Result Part 1:  2
+ * Part 1 - Tree A  Row  0 Col  0  - Tree B  Row  0 Col  2  - Distance Col     2  - square count     0 - corner_bottom_left       R2C0 - corner_bottom_right       null  
+ * Part 1 - Tree A  Row  0 Col  0  - Tree B  Row  0 Col  3  - Distance Col     3  - square count     0 - corner_bottom_left       null - corner_bottom_right       R3C3  
+ * Part 1 - Tree A  Row  0 Col  0  - Tree B  Row  0 Col  4  - Distance Col     4  - square count     0 - corner_bottom_left       null - corner_bottom_right       R4C4  
+ * 
+ * Part 1 - Tree A  Row  0 Col  2  - Tree B  Row  0 Col  3  - Distance Col     1  - square count     0 - corner_bottom_left       R1C2 - corner_bottom_right       null  
+ * Part 1 - Tree A  Row  0 Col  2  - Tree B  Row  0 Col  4  - Distance Col     2  - square count     0 - corner_bottom_left       null - corner_bottom_right       R2C4  
+ * 
+ * Part 1 - Tree A  Row  0 Col  3  - Tree B  Row  0 Col  4  - Distance Col     1  - square count     0 - corner_bottom_left       null - corner_bottom_right       R1C4  
+ * 
+ * Part 1 - Tree A  Row  1 Col  1  - Tree B  Row  1 Col  2  - Distance Col     1  - square count     0 - corner_bottom_left       R2C1 - corner_bottom_right       null  
+ * Part 1 - Tree A  Row  1 Col  1  - Tree B  Row  1 Col  4  - Distance Col     3  - square count     1 - corner_bottom_left       R4C1 - corner_bottom_right       R4C4  
+ * 
+ * Part 1 - Tree A  Row  1 Col  2  - Tree B  Row  1 Col  4  - Distance Col     2  - square count     1 - corner_bottom_left       null - corner_bottom_right       null  
+ * 
+ * Part 1 - Tree A  Row  2 Col  0  - Tree B  Row  2 Col  1  - Distance Col     1  - square count     1 - corner_bottom_left       null - corner_bottom_right       R3C1  
+ * Part 1 - Tree A  Row  2 Col  0  - Tree B  Row  2 Col  3  - Distance Col     3  - square count     1 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 1 - Tree A  Row  2 Col  0  - Tree B  Row  2 Col  4  - Distance Col     4  - square count     1 - corner_bottom_left       null - corner_bottom_right       null  
+ * 
+ * Part 1 - Tree A  Row  2 Col  1  - Tree B  Row  2 Col  3  - Distance Col     2  - square count     1 - corner_bottom_left       R4C1 - corner_bottom_right       null  
+ * Part 1 - Tree A  Row  2 Col  1  - Tree B  Row  2 Col  4  - Distance Col     3  - square count     1 - corner_bottom_left       null - corner_bottom_right       null  
+ * 
+ * Part 1 - Tree A  Row  2 Col  3  - Tree B  Row  2 Col  4  - Distance Col     1  - square count     1 - corner_bottom_left       R3C3 - corner_bottom_right       null  
+ * 
+ * Part 1 - Tree A  Row  3 Col  1  - Tree B  Row  3 Col  3  - Distance Col     2  - square count     1 - corner_bottom_left       null - corner_bottom_right       null  
+ * 
+ * Part 1 - Tree A  Row  4 Col  1  - Tree B  Row  4 Col  2  - Distance Col     1  - square count     1 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 1 - Tree A  Row  4 Col  1  - Tree B  Row  4 Col  4  - Distance Col     3  - square count     1 - corner_bottom_left       null - corner_bottom_right       null  
+ * 
+ * Part 1 - Tree A  Row  4 Col  2  - Tree B  Row  4 Col  4  - Distance Col     2  - square count     1 - corner_bottom_left       null - corner_bottom_right       null  
+ * 
+ * 
+ * Part 2 - Tree A  Row  0 Col  0  - Tree B  Row  0 Col  2  - Distance Row     0  Col     2  - square count     0 - corner_bottom_left       R2C0 - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  0 Col  0  - Tree B  Row  0 Col  3  - Distance Row     0  Col     3  - square count     0 - corner_bottom_left       null - corner_bottom_right       R3C3  
+ * Part 2 - Tree A  Row  0 Col  0  - Tree B  Row  0 Col  4  - Distance Row     0  Col     4  - square count     0 - corner_bottom_left       null - corner_bottom_right       R4C4  
+ * Part 2 - Tree A  Row  0 Col  0  - Tree B  Row  1 Col  1  - Distance Row     1  Col     1  - square count     0 - corner_bottom_left       null - corner_bottom_right       R2C0  
+ * Part 2 - Tree A  Row  0 Col  0  - Tree B  Row  1 Col  2  - Distance Row     1  Col     2  - square count     0 - corner_bottom_left       null - corner_bottom_right       R3C1  
+ * Part 2 - Tree A  Row  0 Col  0  - Tree B  Row  1 Col  4  - Distance Row     1  Col     4  - square count     0 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  0 Col  0  - Tree B  Row  2 Col  0  - Distance Row     2  Col     0  - square count     0 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  0 Col  0  - Tree B  Row  2 Col  1  - Distance Row     2  Col     1  - square count     0 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  0 Col  0  - Tree B  Row  2 Col  3  - Distance Row     2  Col     3  - square count     0 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  0 Col  0  - Tree B  Row  2 Col  4  - Distance Row     2  Col     4  - square count     0 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  0 Col  0  - Tree B  Row  3 Col  1  - Distance Row     3  Col     1  - square count     0 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  0 Col  0  - Tree B  Row  3 Col  3  - Distance Row     3  Col     3  - square count     0 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  0 Col  0  - Tree B  Row  4 Col  1  - Distance Row     4  Col     1  - square count     0 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  0 Col  0  - Tree B  Row  4 Col  2  - Distance Row     4  Col     2  - square count     0 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  0 Col  0  - Tree B  Row  4 Col  4  - Distance Row     4  Col     4  - square count     0 - corner_bottom_left       null - corner_bottom_right       null  
+ * 
+ * Part 2 - Tree A  Row  0 Col  2  - Tree B  Row  0 Col  3  - Distance Row     0  Col     1  - square count     0 - corner_bottom_left       R1C2 - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  0 Col  2  - Tree B  Row  0 Col  4  - Distance Row     0  Col     2  - square count     0 - corner_bottom_left       null - corner_bottom_right       R2C4  
+ * Part 2 - Tree A  Row  0 Col  2  - Tree B  Row  1 Col  1  - Distance Row     1  Col    -1  - square count     0 - corner_bottom_left       null - corner_bottom_right       R0C0  
+ * Part 2 - Tree A  Row  0 Col  2  - Tree B  Row  1 Col  2  - Distance Row     1  Col     0  - square count     0 - corner_bottom_left       null - corner_bottom_right       R1C1  
+ * Part 2 - Tree A  Row  0 Col  2  - Tree B  Row  1 Col  4  - Distance Row     1  Col     2  - square count     1 - corner_bottom_left       R2C1 - corner_bottom_right       R3C3  
+ * Part 2 - Tree A  Row  0 Col  2  - Tree B  Row  2 Col  0  - Distance Row     2  Col    -2  - square count     1 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  0 Col  2  - Tree B  Row  2 Col  1  - Distance Row     2  Col    -1  - square count     1 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  0 Col  2  - Tree B  Row  2 Col  3  - Distance Row     2  Col     1  - square count     1 - corner_bottom_left       null - corner_bottom_right       R3C1  
+ * Part 2 - Tree A  Row  0 Col  2  - Tree B  Row  2 Col  4  - Distance Row     2  Col     2  - square count     2 - corner_bottom_left       R2C0 - corner_bottom_right       R4C2  
+ * Part 2 - Tree A  Row  0 Col  2  - Tree B  Row  3 Col  1  - Distance Row     3  Col    -1  - square count     2 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  0 Col  2  - Tree B  Row  3 Col  3  - Distance Row     3  Col     1  - square count     2 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  0 Col  2  - Tree B  Row  4 Col  1  - Distance Row     4  Col    -1  - square count     2 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  0 Col  2  - Tree B  Row  4 Col  2  - Distance Row     4  Col     0  - square count     2 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  0 Col  2  - Tree B  Row  4 Col  4  - Distance Row     4  Col     2  - square count     2 - corner_bottom_left       null - corner_bottom_right       null  
+ * 
+ * Part 2 - Tree A  Row  0 Col  3  - Tree B  Row  0 Col  4  - Distance Row     0  Col     1  - square count     2 - corner_bottom_left       null - corner_bottom_right       R1C4  
+ * Part 2 - Tree A  Row  0 Col  3  - Tree B  Row  1 Col  1  - Distance Row     1  Col    -2  - square count     2 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  0 Col  3  - Tree B  Row  1 Col  2  - Distance Row     1  Col    -1  - square count     2 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  0 Col  3  - Tree B  Row  1 Col  4  - Distance Row     1  Col     1  - square count     3 - corner_bottom_left       R1C2 - corner_bottom_right       R2C3  
+ * Part 2 - Tree A  Row  0 Col  3  - Tree B  Row  2 Col  0  - Distance Row     2  Col    -3  - square count     3 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  0 Col  3  - Tree B  Row  2 Col  1  - Distance Row     2  Col    -2  - square count     3 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  0 Col  3  - Tree B  Row  2 Col  3  - Distance Row     2  Col     0  - square count     3 - corner_bottom_left       null - corner_bottom_right       R2C1  
+ * Part 2 - Tree A  Row  0 Col  3  - Tree B  Row  2 Col  4  - Distance Row     2  Col     1  - square count     3 - corner_bottom_left       R1C1 - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  0 Col  3  - Tree B  Row  3 Col  1  - Distance Row     3  Col    -2  - square count     3 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  0 Col  3  - Tree B  Row  3 Col  3  - Distance Row     3  Col     0  - square count     3 - corner_bottom_left       R0C0 - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  0 Col  3  - Tree B  Row  4 Col  1  - Distance Row     4  Col    -2  - square count     3 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  0 Col  3  - Tree B  Row  4 Col  2  - Distance Row     4  Col    -1  - square count     3 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  0 Col  3  - Tree B  Row  4 Col  4  - Distance Row     4  Col     1  - square count     3 - corner_bottom_left       null - corner_bottom_right       null  
+ * 
+ * Part 2 - Tree A  Row  0 Col  4  - Tree B  Row  1 Col  1  - Distance Row     1  Col    -3  - square count     3 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  0 Col  4  - Tree B  Row  1 Col  2  - Distance Row     1  Col    -2  - square count     3 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  0 Col  4  - Tree B  Row  1 Col  4  - Distance Row     1  Col     0  - square count     3 - corner_bottom_left       R0C3 - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  0 Col  4  - Tree B  Row  2 Col  0  - Distance Row     2  Col    -4  - square count     3 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  0 Col  4  - Tree B  Row  2 Col  1  - Distance Row     2  Col    -3  - square count     3 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  0 Col  4  - Tree B  Row  2 Col  3  - Distance Row     2  Col    -1  - square count     3 - corner_bottom_left       null - corner_bottom_right       R1C1  
+ * Part 2 - Tree A  Row  0 Col  4  - Tree B  Row  2 Col  4  - Distance Row     2  Col     0  - square count     3 - corner_bottom_left       R0C2 - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  0 Col  4  - Tree B  Row  3 Col  1  - Distance Row     3  Col    -3  - square count     3 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  0 Col  4  - Tree B  Row  3 Col  3  - Distance Row     3  Col    -1  - square count     3 - corner_bottom_left       null - corner_bottom_right       R2C0  
+ * Part 2 - Tree A  Row  0 Col  4  - Tree B  Row  4 Col  1  - Distance Row     4  Col    -3  - square count     3 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  0 Col  4  - Tree B  Row  4 Col  2  - Distance Row     4  Col    -2  - square count     3 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  0 Col  4  - Tree B  Row  4 Col  4  - Distance Row     4  Col     0  - square count     3 - corner_bottom_left       R0C0 - corner_bottom_right       null  
+ * 
+ * Part 2 - Tree A  Row  1 Col  1  - Tree B  Row  1 Col  2  - Distance Row     0  Col     1  - square count     3 - corner_bottom_left       R2C1 - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  1 Col  1  - Tree B  Row  1 Col  4  - Distance Row     0  Col     3  - square count     4 - corner_bottom_left       R4C1 - corner_bottom_right       R4C4  
+ * Part 2 - Tree A  Row  1 Col  1  - Tree B  Row  2 Col  0  - Distance Row     1  Col    -1  - square count     4 - corner_bottom_left       R0C0 - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  1 Col  1  - Tree B  Row  2 Col  1  - Distance Row     1  Col     0  - square count     4 - corner_bottom_left       null - corner_bottom_right       R2C0  
+ * Part 2 - Tree A  Row  1 Col  1  - Tree B  Row  2 Col  3  - Distance Row     1  Col     2  - square count     4 - corner_bottom_left       null - corner_bottom_right       R4C2  
+ * Part 2 - Tree A  Row  1 Col  1  - Tree B  Row  2 Col  4  - Distance Row     1  Col     3  - square count     4 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  1 Col  1  - Tree B  Row  3 Col  1  - Distance Row     2  Col     0  - square count     4 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  1 Col  1  - Tree B  Row  3 Col  3  - Distance Row     2  Col     2  - square count     4 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  1 Col  1  - Tree B  Row  4 Col  1  - Distance Row     3  Col     0  - square count     4 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  1 Col  1  - Tree B  Row  4 Col  2  - Distance Row     3  Col     1  - square count     4 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  1 Col  1  - Tree B  Row  4 Col  4  - Distance Row     3  Col     3  - square count     4 - corner_bottom_left       null - corner_bottom_right       null  
+ * 
+ * Part 2 - Tree A  Row  1 Col  2  - Tree B  Row  1 Col  4  - Distance Row     0  Col     2  - square count     4 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  1 Col  2  - Tree B  Row  2 Col  0  - Distance Row     1  Col    -2  - square count     4 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  1 Col  2  - Tree B  Row  2 Col  1  - Distance Row     1  Col    -1  - square count     4 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  1 Col  2  - Tree B  Row  2 Col  3  - Distance Row     1  Col     1  - square count     4 - corner_bottom_left       R2C1 - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  1 Col  2  - Tree B  Row  2 Col  4  - Distance Row     1  Col     2  - square count     4 - corner_bottom_left       R3C1 - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  1 Col  2  - Tree B  Row  3 Col  1  - Distance Row     2  Col    -1  - square count     4 - corner_bottom_left       R0C0 - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  1 Col  2  - Tree B  Row  3 Col  3  - Distance Row     2  Col     1  - square count     5 - corner_bottom_left       R2C0 - corner_bottom_right       R4C1  
+ * Part 2 - Tree A  Row  1 Col  2  - Tree B  Row  4 Col  1  - Distance Row     3  Col    -1  - square count     5 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  1 Col  2  - Tree B  Row  4 Col  2  - Distance Row     3  Col     0  - square count     5 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  1 Col  2  - Tree B  Row  4 Col  4  - Distance Row     3  Col     2  - square count     5 - corner_bottom_left       null - corner_bottom_right       null  
+ * 
+ * Part 2 - Tree A  Row  1 Col  4  - Tree B  Row  2 Col  0  - Distance Row     1  Col    -4  - square count     5 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  1 Col  4  - Tree B  Row  2 Col  1  - Distance Row     1  Col    -3  - square count     5 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  1 Col  4  - Tree B  Row  2 Col  3  - Distance Row     1  Col    -1  - square count     6 - corner_bottom_left       R0C3 - corner_bottom_right       R1C2  
+ * Part 2 - Tree A  Row  1 Col  4  - Tree B  Row  2 Col  4  - Distance Row     1  Col     0  - square count     6 - corner_bottom_left       null - corner_bottom_right       R2C3  
+ * Part 2 - Tree A  Row  1 Col  4  - Tree B  Row  3 Col  1  - Distance Row     2  Col    -3  - square count     6 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  1 Col  4  - Tree B  Row  3 Col  3  - Distance Row     2  Col    -1  - square count     7 - corner_bottom_left       R0C2 - corner_bottom_right       R2C1  
+ * Part 2 - Tree A  Row  1 Col  4  - Tree B  Row  4 Col  1  - Distance Row     3  Col    -3  - square count     7 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  1 Col  4  - Tree B  Row  4 Col  2  - Distance Row     3  Col    -2  - square count     7 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  1 Col  4  - Tree B  Row  4 Col  4  - Distance Row     3  Col     0  - square count     8 - corner_bottom_left       R1C1 - corner_bottom_right       R4C1  
+ * 
+ * Part 2 - Tree A  Row  2 Col  0  - Tree B  Row  2 Col  1  - Distance Row     0  Col     1  - square count     8 - corner_bottom_left       null - corner_bottom_right       R3C1  
+ * Part 2 - Tree A  Row  2 Col  0  - Tree B  Row  2 Col  3  - Distance Row     0  Col     3  - square count     8 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  2 Col  0  - Tree B  Row  2 Col  4  - Distance Row     0  Col     4  - square count     8 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  2 Col  0  - Tree B  Row  3 Col  1  - Distance Row     1  Col     1  - square count     8 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  2 Col  0  - Tree B  Row  3 Col  3  - Distance Row     1  Col     3  - square count     8 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  2 Col  0  - Tree B  Row  4 Col  1  - Distance Row     2  Col     1  - square count     8 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  2 Col  0  - Tree B  Row  4 Col  2  - Distance Row     2  Col     2  - square count     8 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  2 Col  0  - Tree B  Row  4 Col  4  - Distance Row     2  Col     4  - square count     8 - corner_bottom_left       null - corner_bottom_right       null  
+ * 
+ * Part 2 - Tree A  Row  2 Col  1  - Tree B  Row  2 Col  3  - Distance Row     0  Col     2  - square count     8 - corner_bottom_left       R4C1 - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  2 Col  1  - Tree B  Row  2 Col  4  - Distance Row     0  Col     3  - square count     8 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  2 Col  1  - Tree B  Row  3 Col  1  - Distance Row     1  Col     0  - square count     8 - corner_bottom_left       R2C0 - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  2 Col  1  - Tree B  Row  3 Col  3  - Distance Row     1  Col     2  - square count     8 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  2 Col  1  - Tree B  Row  4 Col  1  - Distance Row     2  Col     0  - square count     8 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  2 Col  1  - Tree B  Row  4 Col  2  - Distance Row     2  Col     1  - square count     8 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  2 Col  1  - Tree B  Row  4 Col  4  - Distance Row     2  Col     3  - square count     8 - corner_bottom_left       null - corner_bottom_right       null  
+ * 
+ * Part 2 - Tree A  Row  2 Col  3  - Tree B  Row  2 Col  4  - Distance Row     0  Col     1  - square count     8 - corner_bottom_left       R3C3 - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  2 Col  3  - Tree B  Row  3 Col  1  - Distance Row     1  Col    -2  - square count     8 - corner_bottom_left       R0C2 - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  2 Col  3  - Tree B  Row  3 Col  3  - Distance Row     1  Col     0  - square count     8 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  2 Col  3  - Tree B  Row  4 Col  1  - Distance Row     2  Col    -2  - square count     8 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  2 Col  3  - Tree B  Row  4 Col  2  - Distance Row     2  Col    -1  - square count     8 - corner_bottom_left       R1C1 - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  2 Col  3  - Tree B  Row  4 Col  4  - Distance Row     2  Col     1  - square count     8 - corner_bottom_left       R3C1 - corner_bottom_right       null  
+ * 
+ * Part 2 - Tree A  Row  2 Col  4  - Tree B  Row  3 Col  1  - Distance Row     1  Col    -3  - square count     8 - corner_bottom_left       null - corner_bottom_right       R0C0  
+ * Part 2 - Tree A  Row  2 Col  4  - Tree B  Row  3 Col  3  - Distance Row     1  Col    -1  - square count     8 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  2 Col  4  - Tree B  Row  4 Col  1  - Distance Row     2  Col    -3  - square count     8 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  2 Col  4  - Tree B  Row  4 Col  2  - Distance Row     2  Col    -2  - square count     9 - corner_bottom_left       R0C2 - corner_bottom_right       R2C0  
+ * Part 2 - Tree A  Row  2 Col  4  - Tree B  Row  4 Col  4  - Distance Row     2  Col     0  - square count     9 - corner_bottom_left       null - corner_bottom_right       R4C2  
+ * 
+ * Part 2 - Tree A  Row  3 Col  1  - Tree B  Row  3 Col  3  - Distance Row     0  Col     2  - square count     9 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  3 Col  1  - Tree B  Row  4 Col  1  - Distance Row     1  Col     0  - square count     9 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  3 Col  1  - Tree B  Row  4 Col  2  - Distance Row     1  Col     1  - square count     9 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  3 Col  1  - Tree B  Row  4 Col  4  - Distance Row     1  Col     3  - square count     9 - corner_bottom_left       null - corner_bottom_right       null  
+ * 
+ * Part 2 - Tree A  Row  3 Col  3  - Tree B  Row  4 Col  1  - Distance Row     1  Col    -2  - square count    10 - corner_bottom_left       R1C2 - corner_bottom_right       R2C0  
+ * Part 2 - Tree A  Row  3 Col  3  - Tree B  Row  4 Col  2  - Distance Row     1  Col    -1  - square count    10 - corner_bottom_left       null - corner_bottom_right       R3C1  
+ * Part 2 - Tree A  Row  3 Col  3  - Tree B  Row  4 Col  4  - Distance Row     1  Col     1  - square count    10 - corner_bottom_left       R4C2 - corner_bottom_right       null  
+ * 
+ * Part 2 - Tree A  Row  4 Col  1  - Tree B  Row  4 Col  2  - Distance Row     0  Col     1  - square count    10 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  4 Col  1  - Tree B  Row  4 Col  4  - Distance Row     0  Col     3  - square count    10 - corner_bottom_left       null - corner_bottom_right       null  
+ * 
+ * Part 2 - Tree A  Row  4 Col  2  - Tree B  Row  4 Col  4  - Distance Row     0  Col     2  - square count    10 - corner_bottom_left       null - corner_bottom_right       null  
+ * 
+ * 
+ * Result Part 1:  1
+ * Result Part 2: 10 / 2 = 5
  * 
  * ----------------------------------------
- * #.#.#
- * .....
- * #.#.#
- * .....
- * #.#.#
+ * ..#....
+ * ....#..
+ * .#....#
+ * ...#...
+ * #....#.
+ * ..#....
+ * ....#..
+ * 
+ * Part 1 - Tree A  Row  2 Col  1  - Tree B  Row  2 Col  6  - Distance Col     5  - square count     0 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 1 - Tree A  Row  4 Col  0  - Tree B  Row  4 Col  5  - Distance Col     5  - square count     0 - corner_bottom_left       null - corner_bottom_right       null  
+ *
+ * 
+ * Part 2 - Tree A  Row  0 Col  2  - Tree B  Row  1 Col  4  - Distance Row     1  Col     2  - square count     1 - corner_bottom_left       R2C1 - corner_bottom_right       R3C3  
+ * Part 2 - Tree A  Row  0 Col  2  - Tree B  Row  2 Col  1  - Distance Row     2  Col    -1  - square count     1 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  0 Col  2  - Tree B  Row  2 Col  6  - Distance Row     2  Col     4  - square count     2 - corner_bottom_left       R4C0 - corner_bottom_right       R6C4  
+ * Part 2 - Tree A  Row  0 Col  2  - Tree B  Row  3 Col  3  - Distance Row     3  Col     1  - square count     2 - corner_bottom_left       null - corner_bottom_right       R4C0  
+ * Part 2 - Tree A  Row  0 Col  2  - Tree B  Row  4 Col  0  - Distance Row     4  Col    -2  - square count     2 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  0 Col  2  - Tree B  Row  4 Col  5  - Distance Row     4  Col     3  - square count     2 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  0 Col  2  - Tree B  Row  5 Col  2  - Distance Row     5  Col     0  - square count     2 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  0 Col  2  - Tree B  Row  6 Col  4  - Distance Row     6  Col     2  - square count     2 - corner_bottom_left       null - corner_bottom_right       null  
+ * 
+ * Part 2 - Tree A  Row  1 Col  4  - Tree B  Row  2 Col  1  - Distance Row     1  Col    -3  - square count     2 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  1 Col  4  - Tree B  Row  2 Col  6  - Distance Row     1  Col     2  - square count     3 - corner_bottom_left       R3C3 - corner_bottom_right       R4C5  
+ * Part 2 - Tree A  Row  1 Col  4  - Tree B  Row  3 Col  3  - Distance Row     2  Col    -1  - square count     4 - corner_bottom_left       R0C2 - corner_bottom_right       R2C1  
+ * Part 2 - Tree A  Row  1 Col  4  - Tree B  Row  4 Col  0  - Distance Row     3  Col    -4  - square count     4 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  1 Col  4  - Tree B  Row  4 Col  5  - Distance Row     3  Col     1  - square count     5 - corner_bottom_left       R2C1 - corner_bottom_right       R5C2  
+ * Part 2 - Tree A  Row  1 Col  4  - Tree B  Row  5 Col  2  - Distance Row     4  Col    -2  - square count     5 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  1 Col  4  - Tree B  Row  6 Col  4  - Distance Row     5  Col     0  - square count     5 - corner_bottom_left       null - corner_bottom_right       null  
+ * 
+ * Part 2 - Tree A  Row  2 Col  1  - Tree B  Row  2 Col  6  - Distance Row     0  Col     5  - square count     5 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  2 Col  1  - Tree B  Row  3 Col  3  - Distance Row     1  Col     2  - square count     6 - corner_bottom_left       R4C0 - corner_bottom_right       R5C2  
+ * Part 2 - Tree A  Row  2 Col  1  - Tree B  Row  4 Col  0  - Distance Row     2  Col    -1  - square count     6 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  2 Col  1  - Tree B  Row  4 Col  5  - Distance Row     2  Col     4  - square count     6 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  2 Col  1  - Tree B  Row  5 Col  2  - Distance Row     3  Col     1  - square count     6 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  2 Col  1  - Tree B  Row  6 Col  4  - Distance Row     4  Col     3  - square count     6 - corner_bottom_left       null - corner_bottom_right       null  
+ * 
+ * Part 2 - Tree A  Row  2 Col  6  - Tree B  Row  3 Col  3  - Distance Row     1  Col    -3  - square count     6 - corner_bottom_left       null - corner_bottom_right       R0C2  
+ * Part 2 - Tree A  Row  2 Col  6  - Tree B  Row  4 Col  0  - Distance Row     2  Col    -6  - square count     6 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  2 Col  6  - Tree B  Row  4 Col  5  - Distance Row     2  Col    -1  - square count     7 - corner_bottom_left       R1C4 - corner_bottom_right       R3C3  
+ * Part 2 - Tree A  Row  2 Col  6  - Tree B  Row  5 Col  2  - Distance Row     3  Col    -4  - square count     7 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  2 Col  6  - Tree B  Row  6 Col  4  - Distance Row     4  Col    -2  - square count     8 - corner_bottom_left       R0C2 - corner_bottom_right       R4C0  
+ * 
+ * Part 2 - Tree A  Row  3 Col  3  - Tree B  Row  4 Col  0  - Distance Row     1  Col    -3  - square count     8 - corner_bottom_left       R0C2 - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  3 Col  3  - Tree B  Row  4 Col  5  - Distance Row     1  Col     2  - square count     9 - corner_bottom_left       R5C2 - corner_bottom_right       R6C4  
+ * Part 2 - Tree A  Row  3 Col  3  - Tree B  Row  5 Col  2  - Distance Row     2  Col    -1  - square count    10 - corner_bottom_left       R2C1 - corner_bottom_right       R4C0  
+ * Part 2 - Tree A  Row  3 Col  3  - Tree B  Row  6 Col  4  - Distance Row     3  Col     1  - square count    10 - corner_bottom_left       R4C0 - corner_bottom_right       null  
+ * 
+ * Part 2 - Tree A  Row  4 Col  0  - Tree B  Row  4 Col  5  - Distance Row     0  Col     5  - square count    10 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  4 Col  0  - Tree B  Row  5 Col  2  - Distance Row     1  Col     2  - square count    10 - corner_bottom_left       null - corner_bottom_right       null  
+ * Part 2 - Tree A  Row  4 Col  0  - Tree B  Row  6 Col  4  - Distance Row     2  Col     4  - square count    10 - corner_bottom_left       null - corner_bottom_right       null  
+ * 
+ * Part 2 - Tree A  Row  4 Col  5  - Tree B  Row  5 Col  2  - Distance Row     1  Col    -3  - square count    11 - corner_bottom_left       R1C4 - corner_bottom_right       R2C1  
+ * Part 2 - Tree A  Row  4 Col  5  - Tree B  Row  6 Col  4  - Distance Row     2  Col    -1  - square count    12 - corner_bottom_left       R3C3 - corner_bottom_right       R5C2  
+ * 
+ * Part 2 - Tree A  Row  5 Col  2  - Tree B  Row  6 Col  4  - Distance Row     1  Col     2  - square count    12 - corner_bottom_left       null - corner_bottom_right       null  
  * 
  * 
- * Result Part 1:  5
- * 
- * ----------------------------------------
- * #####
- * #####
- * #####
- * #####
- * #####
- * 
- * 
- * Result Part 1:  30
- * 
- * ----------------------------------------
- * Result Part 1:  279
+ * Result Part 1:  0
+ * Result Part 2: 12 / 2 = 6
  * 
  * </pre>
  */
 public class Day03_FoggyForest
 {
-  private static final char CHAR_TREE      = '#';
-
-  private static final char CHAR_SPACE     = '.';
+  private static final char CHAR_TREE = '#';
 
   public static void main( String[] args )
   {
-    calculate01( "#...#,.....,.....,.....,#...#", 1, true );
-    calculate01( ".#..#,.....,.....,.#..#,.....", 1, true );
-    calculate01( ".....,.....,.##..,.##..,.....", 1, true );
-    calculate01( "#.###,.##.#,##.##,.#.#.,.##.#", 1, true );
+    calculate01( "#...#,.....,.....,.....,#...#", true );
+    //calculate01( ".#..#,.....,.....,.#..#,.....", true );
+    //calculate01( ".....,.....,.##..,.##..,.....", true );
+    //calculate01( "#.###,.##.#,##.##,.#.#.,.##.#", true );
+    //
+    //calculate01( "#..#,.##.,.##.,#..#",           true );
+    calculate01( "#...#,.....,..#.#,.....,#.#.#", true );
+    //
+    //calculate01( "#...#..,.......,..#...#,.......,#...#..,.......,..#...#", 2, true );
+    //
+    //calculate01( ".##..,.##.#,.....,#.##.,..##.", 2, true );
+    //
+    //calculate01( "#.#.#,.....,#.#.#,.....,#.#.#", true );
+    //calculate01( "#####,#####,#####,#####,#####", true );
 
-    calculate01( "#..#,.##.,.##.,#..#", 2, true );
-    calculate01( "#...#,.....,..#.#,.....,#.#.#", 2, true );
-    calculate01( "#...#..,.......,..#...#,.......,#...#..,.......,..#...#", 2, true );
-    calculate01( ".##..,.##.#,.....,#.##.,..##.", 2, true );
+    //calculate01( "..#..,.....,#...#,.....,..#..", true );
+    //calculate01( ".#...,....#,.....,#....,...#.", true );
+    //calculate01( "#.###,.##.#,##.##,.#.#.,.##.#", true );
+    //calculate01( "....#..,.......,#......,.......,......#,.......,..#....", true );
 
-    calculate01( "#.#.#,.....,#.#.#,.....,#.#.#", 5, true );
-    calculate01( "#####,#####,#####,#####,#####", 30, true );
+    //calculate01( "..#....,....#..,.#....#,...#...,#....#.,..#....,....#..", true );
 
-    calculate01( getListProd(), -1, false );
-    
+    //calculate01( getListProd(), false );
+
     System.exit( 0 );
   }
 
-
-  private static void calculate01( List< String > string_list, int pExpectedSquareCount, boolean pKnzDebug )
+  private static void calculate01( List< String > string_list, boolean pKnzDebug )
   {
-    calculate01( String.join(",", string_list), pExpectedSquareCount, pKnzDebug );
+    calculate01( String.join( ",", string_list ), pKnzDebug );
   }
 
-  private static void calculate01( String pString, int pExpectedSquareCount, boolean pKnzDebug )
+  private static void calculate01( String pString, boolean pKnzDebug )
   {
     wl( "----------------------------------------" );
 
-    /*
-     * *******************************************************************************************************
-     * Create a forrest map from the input string
-     * *******************************************************************************************************
-     */
-    ForrestMap fmap = new ForrestMap( pString );
+    String[] rows = pString.split( "," );
 
-    if ( pKnzDebug )
-    {
-      wl( fmap.getDebugMap() );
-      wl( "" );
-    }
+    int map_height = rows.length;
 
-    /*
-     * *******************************************************************************************************
-     * Save "width" and "height" in local variables (ForrestMap needed?)  
-     * *******************************************************************************************************
-     */
-    int map_height = fmap.getHeight();
-    int map_width = fmap.getWidth();
+    int map_width = rows[ 0 ].length();
+
+    char[] map_data = pString.replace( ",", "" ).toCharArray();
 
     /*
      * *******************************************************************************************************
@@ -185,72 +431,156 @@ public class Day03_FoggyForest
      * *******************************************************************************************************
      */
 
-    Properties prop_trees = new Properties();
+    StringBuilder map_debug_string = new StringBuilder();
 
-    List< TreeCoordinate > clist = new ArrayList< TreeCoordinate >();
+    Properties tree_propertie_map = new Properties();
+
+    List< TreeCoordinate > tree_list_coordinates = new ArrayList< TreeCoordinate >();
 
     for ( int cur_row = 0; cur_row < map_height; cur_row++ )
     {
       for ( int cur_col = 0; cur_col < map_width; cur_col++ )
       {
-        if ( fmap.get( cur_row, cur_col ) == CHAR_TREE )
+
+        map_debug_string.append( map_data[ ( cur_row * map_width ) + cur_col ] );
+
+        if ( map_data[ ( cur_row * map_width ) + cur_col ] == CHAR_TREE )
         {
           /*
            * Add a new Tree-Coordinate to the List
            */
-          clist.add( new TreeCoordinate( cur_row, cur_col ) );
+          tree_list_coordinates.add( new TreeCoordinate( cur_row, cur_col ) );
 
           /*
            * Add a marker position to the properties
            */
-          prop_trees.setProperty( "R" + cur_row + "C" + cur_col, "#" );
+          tree_propertie_map.setProperty( "R" + cur_row + "C" + cur_col, "R" + cur_row + "C" + cur_col );
         }
       }
+
+      map_debug_string.append( "\n" );
     }
+
+    if ( pKnzDebug )
+    {
+      wl( map_debug_string.toString() );
+      wl( "" );
+    }
+
+    //for ( TreeCoordinate cur_tree : tree_list_coordinates )
+    //{
+    //  wl( "Tree Row " + cur_tree.row() + " Col " + cur_tree.column() );
+    //}
 
     /*
      * *******************************************************************************************************
-     * Get all tree positions and save them to a list 
+     * Part 1: Aligned Squares  
      * *******************************************************************************************************
      */
 
-    int tree_square_count = 0;
-    
-    for ( int index_a = 0; index_a < clist.size(); index_a++ )
-    {
-      TreeCoordinate tree_a = clist.get( index_a );
+    int tree_square_count_part_1 = 0;
 
-      for ( int index_b = index_a + 1; index_b < clist.size(); index_b++ )
+    for ( int index_a = 0; index_a < tree_list_coordinates.size(); index_a++ )
+    {
+      TreeCoordinate tree_a = tree_list_coordinates.get( index_a );
+
+      for ( int index_b = index_a + 1; index_b < tree_list_coordinates.size(); index_b++ )
       {
-        TreeCoordinate tree_b = clist.get( index_b );
-        
+        TreeCoordinate tree_b = tree_list_coordinates.get( index_b );
+
         if ( tree_a.isSameRow( tree_b ) )
         {
           /*
            * Calc the distance in the column
            */
           int distance_col = tree_a.getDistanceCol( tree_b );
-          
+
           /*
            * Check for the matching corners
            */
-          String corner_bottom_left = prop_trees.getProperty( "R" + ( tree_a.row() + distance_col ) + "C" + tree_a.column(), null );
-          
-          String corner_bottom_right = prop_trees.getProperty( "R" + ( tree_b.row() + distance_col ) + "C" + tree_b.column(), null );
-          
+          String corner_bottom_left  = tree_propertie_map.getProperty( "R" + ( tree_a.row() + distance_col ) + "C" + tree_a.column(), null );
+
+          String corner_bottom_right = tree_propertie_map.getProperty( "R" + ( tree_b.row() + distance_col ) + "C" + tree_b.column(), null );
+
           /*
            * If both corners are present, a square is found
            */
           if ( ( corner_bottom_left != null ) && ( corner_bottom_right != null ) )
           {
-            tree_square_count++;
+            tree_square_count_part_1++;
+          }
+
+          if ( pKnzDebug )
+          {
+            wl( String.format( "Part 1 - Tree A  Row %2d Col %2d  - Tree B  Row %2d Col %2d  - Distance Col %5d  - square count %5d - corner_bottom_left %10s - corner_bottom_right %10s  ", tree_a.row(), tree_a.column(), tree_b.row(), tree_b.column(), distance_col, tree_square_count_part_1, corner_bottom_left, corner_bottom_right ) );
           }
         }
       }
     }
 
-    wl( "Result Part 1:  " + tree_square_count );
-    //wl( "Result Part 2 " + result_part_02 );
+    if ( pKnzDebug )
+    {
+      wl( "" );
+      wl( "" );
+    }
+
+    /*
+     * *******************************************************************************************************
+     * Part 2: Rotated Squares   
+     * *******************************************************************************************************
+     */
+
+    int tree_square_count_part_2 = 0;
+
+    for ( int index_a = 0; index_a < tree_list_coordinates.size(); index_a++ )
+    {
+      TreeCoordinate tree_a = tree_list_coordinates.get( index_a );
+
+      for ( int index_b = index_a + 1; index_b < tree_list_coordinates.size(); index_b++ )
+      {
+        TreeCoordinate tree_b = tree_list_coordinates.get( index_b );
+
+        /*
+         * Calc the distance for both column and row
+         */
+        int distance_col = tree_a.getDistanceCol( tree_b );
+
+        int distance_row = tree_a.getDistanceRow( tree_b );
+
+        /*
+         * Check for the matching corners
+         * The Column is now part of the check.
+         */
+        String corner_bottom_left  = tree_propertie_map.getProperty( "R" + ( tree_a.row() + distance_col ) + "C" + ( tree_a.column() - distance_row ), null );
+
+        String corner_bottom_right = tree_propertie_map.getProperty( "R" + ( tree_b.row() + distance_col ) + "C" + ( tree_b.column() - distance_row ), null );
+
+        /*
+         * If both corners are present, a square is found
+         */
+        if ( ( corner_bottom_left != null ) && ( corner_bottom_right != null ) )
+        {
+          tree_square_count_part_2++;
+        }
+
+        if ( pKnzDebug )
+        {
+          wl( String.format( "Part 2 - Tree A  Row %2d Col %2d  - Tree B  Row %2d Col %2d  - Distance Row %5d  Col %5d  - square count %5d - corner_bottom_left %10s - corner_bottom_right %10s  ", tree_a.row(), tree_a.column(), tree_b.row(), tree_b.column(), distance_row, distance_col, tree_square_count_part_2, corner_bottom_left, corner_bottom_right ) );
+        }
+      }
+
+      if ( pKnzDebug )
+      {
+        wl( "" );
+      }
+    }
+
+    wl( "Result Part 1:  " + tree_square_count_part_1 );
+
+    /*
+     * Part 2 will count double, so divide by two does the trick 
+     */
+    wl( "Result Part 2:  " + tree_square_count_part_2 + " / 2 = " + ( tree_square_count_part_2 / 2 ) );
     wl( "" );
   }
 
@@ -272,7 +602,6 @@ public class Day03_FoggyForest
     return string_array;
   }
 
-
   private static void wl( String pString ) // wl = short for "write log"
   {
     System.out.println( pString );
@@ -280,73 +609,19 @@ public class Day03_FoggyForest
 
   private record TreeCoordinate( int row, int column )
   {
-    public boolean isSameRow( TreeCoordinate pB )
+    public boolean isSameRow( TreeCoordinate pTreeCoordinateB )
     {
-      return this.row == pB.row();
-    }
-    
-    public int getDistanceRow( TreeCoordinate pB ) 
-    {
-      return pB.row() - this.row;
-    }
-    
-    public int getDistanceCol( TreeCoordinate pB ) 
-    {
-      return pB.column() - this.column;
-    }    
-  }
-
-  private static class ForrestMap
-  {
-    private int    m_width  = -1;
-
-    private int    m_height = -1;
-
-    private char[] m_data   = null;
-
-    public ForrestMap( String input )
-    {
-      String[] rows = input.split( "," );
-
-      m_height = rows.length;
-      
-      m_width = rows[ 0 ].length();
-
-      m_data = input.replace( ",", "" ).toCharArray();
+      return this.row == pTreeCoordinateB.row();
     }
 
-    public int getWidth()
+    public int getDistanceRow( TreeCoordinate pTreeCoordinateB )
     {
-      return m_width;
+      return pTreeCoordinateB.row() - this.row;
     }
 
-    public int getHeight()
+    public int getDistanceCol( TreeCoordinate pTreeCoordinateB )
     {
-      return m_height;
-    }
-
-    public char get( int pRow, int pColumn )
-    {
-      return m_data[ ( pRow * m_width ) + pColumn ];
-    }
-
-    public String getDebugMap()
-    {
-      StringBuilder result_str = new StringBuilder();
-
-      for ( int cur_row = 0; cur_row < m_height; cur_row++ )
-      {
-
-        for ( int cur_col = 0; cur_col < m_width; cur_col++ )
-        {
-          result_str.append( get( cur_row, cur_col ) );
-        }
-
-        result_str.append( "\n" );
-      }
-
-      return result_str.toString();
+      return pTreeCoordinateB.column() - this.column;
     }
   }
-
 }
