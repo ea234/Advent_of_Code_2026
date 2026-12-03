@@ -15,6 +15,8 @@ import java.util.List;
  * 
  * YSAP-Video https://www.youtube.com/watch?v=VO451Ct4IpQ
  * 
+ * https://github.com/ea234/Advent_of_Code_2026/blob/main/src/de/ea234/aoc2026/day02/Day02_FulminatingFarmland.java
+ *
  * ---- Calculate Part 01 ----
  * 
  * Programm 'obbvb' expected distance 16
@@ -134,7 +136,7 @@ public class Day02_FulminatingFarmland
 
   public static void main( String[] args )
   {
-    calculate01( "obbvb", 16, true );
+    calculate01( "obbvb",  16, true );
 
     calculate01( "roygbv", 11, true );
 
@@ -178,7 +180,7 @@ public class Day02_FulminatingFarmland
     /*
      * The last visited waypoint starts with initial 'r' for Red
      */
-    char way_point_last = 'r';
+    char waypoint_last = 'r';
 
     /*
      * Loop over the total input string 
@@ -188,13 +190,13 @@ public class Day02_FulminatingFarmland
       /*
        * Get the next waypoint from the input 
        */
-      char way_point_next = pProgramm.charAt( cur_pgm_index );
+      char waypoint_next = pProgramm.charAt( cur_pgm_index );
 
       /*
        * Create a key for the hash-map.
        * The key is "From waypoint To waypoint" 
        */
-      String hash_map_key = way_point_last + " -> " + way_point_next;
+      String hash_map_key = waypoint_last + " -> " + waypoint_next;
 
       /*
        * Check the hashmap for a value with that key. 
@@ -211,8 +213,8 @@ public class Day02_FulminatingFarmland
          * If there is no value for the key, than calculate the distance.
          * The distance ist difference between the index of the second waypoint and the index of the first waypoint.
          */
-        int index_a = COLOR_MAP.indexOf( way_point_last );
-        int index_b = COLOR_MAP.indexOf( way_point_next, index_a + 1 );
+        int index_a = COLOR_MAP.indexOf( waypoint_last );
+        int index_b = COLOR_MAP.indexOf( waypoint_next, index_a + 1 );
 
         distance_cur = index_b - index_a;
 
@@ -238,10 +240,10 @@ public class Day02_FulminatingFarmland
        */
       if ( pKnzDebug )
       {
-        wl( String.format( "Step %5d  Distance Traveled %5d    WayPoint Last '%s' Next '%s'    HashMap key '%s' Value %4d    %s ", cur_pgm_index, distance_total_part_01, way_point_last, way_point_next, hash_map_key, hash_map_value, debug_string ) );
+        wl( String.format( "Step %5d  Distance Traveled %5d    WayPoint Last '%s' Next '%s'    HashMap key '%s' Value %4d    %s ", cur_pgm_index, distance_total_part_01, waypoint_last, waypoint_next, hash_map_key, hash_map_value, debug_string ) );
       }
 
-      way_point_last = way_point_next;
+      waypoint_last = waypoint_next;
     }
 
     if ( pExpectDistance > 0 )
@@ -300,14 +302,14 @@ public class Day02_FulminatingFarmland
 
     pProgramm.chars().filter( c -> c != ' ' ).forEach( c -> {
 
-      char way_point_next = (char) c;
+      char waypoint_next = (char) c;
 
-            if ( way_point_next == 'r' ) { instruction_map[ INDEX_RED     ]++; }
-      else  if ( way_point_next == 'o' ) { instruction_map[ INDEX_ORANGE  ]++; }
-      else  if ( way_point_next == 'y' ) { instruction_map[ INDEX_YELLOW  ]++; }
-      else  if ( way_point_next == 'g' ) { instruction_map[ INDEX_GREEN   ]++; }
-      else  if ( way_point_next == 'b' ) { instruction_map[ INDEX_BLUE    ]++; }
-      else  if ( way_point_next == 'v' ) { instruction_map[ INDEX_VILOET  ]++; }
+           if ( waypoint_next == 'r' ) { instruction_map[ INDEX_RED     ]++; }
+      else if ( waypoint_next == 'o' ) { instruction_map[ INDEX_ORANGE  ]++; }
+      else if ( waypoint_next == 'y' ) { instruction_map[ INDEX_YELLOW  ]++; }
+      else if ( waypoint_next == 'g' ) { instruction_map[ INDEX_GREEN   ]++; }
+      else if ( waypoint_next == 'b' ) { instruction_map[ INDEX_BLUE    ]++; }
+      else if ( waypoint_next == 'v' ) { instruction_map[ INDEX_VILOET  ]++; }
     } );
 
     if ( pKnzDebug )
@@ -334,13 +336,13 @@ public class Day02_FulminatingFarmland
      */
     String pgm_rearranged = "";
 
-    char way_point_last = 'r';
+    char waypoint_last = 'r';
 
     int distance_total_part_2 = 0;
 
     for ( int cur_pgm_index = 0; cur_pgm_index < pProgramm.length(); cur_pgm_index++ )
     {
-      char way_point_next = ' ';
+      char waypoint_next = ' ';
 
       int distance_red    = 0;
       int distance_orange = 0;
@@ -357,79 +359,79 @@ public class Day02_FulminatingFarmland
       
       if ( instruction_map[ INDEX_RED ] > 0 )
       {
-        distance_red = calcDistance( way_point_last, 'r' );
+        distance_red = calcDistance( waypoint_last, 'r' );
 
         if ( distance_red > distance_best )
         {
           distance_best = distance_red;
-          way_point_next = 'r';
+          waypoint_next = 'r';
         }
       }
 
       if ( instruction_map[ INDEX_ORANGE ] > 0 )
       {
-        distance_orange = calcDistance( way_point_last, 'o' );
+        distance_orange = calcDistance( waypoint_last, 'o' );
 
         if ( distance_orange > distance_best )
         {
           distance_best = distance_orange;
-          way_point_next = 'o';
+          waypoint_next = 'o';
         }
       }
 
       if ( instruction_map[ INDEX_YELLOW ] > 0 )
       {
-        distance_yellow = calcDistance( way_point_last, 'y' );
+        distance_yellow = calcDistance( waypoint_last, 'y' );
 
         if ( distance_yellow > distance_best )
         {
           distance_best = distance_yellow;
-          way_point_next = 'y';
+          waypoint_next = 'y';
         }
       }
 
       if ( instruction_map[ INDEX_GREEN ] > 0 )
       {
-        distance_green = calcDistance( way_point_last, 'g' );
+        distance_green = calcDistance( waypoint_last, 'g' );
 
         if ( distance_green > distance_best )
         {
           distance_best = distance_green;
-          way_point_next = 'g';
+          waypoint_next = 'g';
         }
       }
 
       if ( instruction_map[ INDEX_BLUE ] > 0 )
       {
-        distance_blue = calcDistance( way_point_last, 'b' );
+        distance_blue = calcDistance( waypoint_last, 'b' );
 
         if ( distance_blue > distance_best )
         {
           distance_best = distance_blue;
-          way_point_next = 'b';
+          waypoint_next = 'b';
         }
       }
 
       if ( instruction_map[ INDEX_VILOET ] > 0 )
       {
-        distance_v = calcDistance( way_point_last, 'v' );
+        distance_v = calcDistance( waypoint_last, 'v' );
 
         if ( distance_v > distance_best )
         {
           distance_best = distance_v;
-          way_point_next = 'v';
+          waypoint_next = 'v';
         }
       }
       
       /*
        * Decrease the number of available instructions for the next waypoint.
        */
-            if ( way_point_next == 'r' ) { instruction_map[ INDEX_RED     ]--; }
-      else  if ( way_point_next == 'o' ) { instruction_map[ INDEX_ORANGE  ]--; }
-      else  if ( way_point_next == 'y' ) { instruction_map[ INDEX_YELLOW  ]--; }
-      else  if ( way_point_next == 'g' ) { instruction_map[ INDEX_GREEN   ]--; }
-      else  if ( way_point_next == 'b' ) { instruction_map[ INDEX_BLUE    ]--; }
-      else  if ( way_point_next == 'v' ) { instruction_map[ INDEX_VILOET  ]--; }
+           if ( waypoint_next == 'r' ) { instruction_map[ INDEX_RED     ]--; }
+      else if ( waypoint_next == 'o' ) { instruction_map[ INDEX_ORANGE  ]--; }
+      else if ( waypoint_next == 'y' ) { instruction_map[ INDEX_YELLOW  ]--; }
+      else if ( waypoint_next == 'g' ) { instruction_map[ INDEX_GREEN   ]--; }
+      else if ( waypoint_next == 'b' ) { instruction_map[ INDEX_BLUE    ]--; }
+      else if ( waypoint_next == 'v' ) { instruction_map[ INDEX_VILOET  ]--; }
 
       /*
        * Add up the total distance traveled for part 2.
@@ -438,12 +440,12 @@ public class Day02_FulminatingFarmland
 
       if ( pKnzDebug )
       {
-        wl( String.format( "Step %5d  Distance Traveled %5d    WayPoint Last '%s' Next '%s'   r %d  o %d  y %d  g %d  b %d  v %d", cur_pgm_index, distance_total_part_2, way_point_last, way_point_next, distance_red, distance_orange, distance_yellow, distance_green, distance_blue, distance_v ) );
+        wl( String.format( "Step %5d  Distance Traveled %5d    WayPoint Last '%s' Next '%s'   r %d  o %d  y %d  g %d  b %d  v %d", cur_pgm_index, distance_total_part_2, waypoint_last, waypoint_next, distance_red, distance_orange, distance_yellow, distance_green, distance_blue, distance_v ) );
       }
 
-      pgm_rearranged += way_point_next;
+      pgm_rearranged += waypoint_next;
 
-      way_point_last = way_point_next;
+      waypoint_last = waypoint_next;
     }
 
     if ( pKnzDebug )
