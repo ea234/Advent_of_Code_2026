@@ -3,6 +3,7 @@ package de.ea234.aoc2026.day04;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.HashMap;
 import java.util.List;
 
 /**
@@ -14,6 +15,13 @@ import java.util.List;
  * 
  * https://www.reddit.com/r/adventofcode/comments/5gdvve/2016_day_4_solutions
  * 
+ * https://github.com/ea234/Advent_of_Code_2026/blob/main/src/de/ea234/aoc2026/day04/Day04_PerilousPier.java
+ * 
+ * Pattern Challenge 2025
+ * --- Day 2: Gift Shop ---
+ * https://adventofcode.com/2025/day/2
+ * https://github.com/ea234/Advent_of_Code_2025/blob/main/src/de/ea234/day2/Day2GiftShop.java
+ * 
  * 
  * checkPattern( "o??v???y", "ovyvo" ) = 1
  * checkPattern( "o??v???y", "ovybo" ) = -1
@@ -24,12 +32,40 @@ import java.util.List;
  * 
  * checkPattern( "?rv", "vr" ) = 1
  * 
+ * ---------------------------------------------------------
  * 
+ * recursion_nr       1   - pCurPattern  
+ * recursion_nr       2   - pCurPattern r 
+ * recursion_nr       3   - pCurPattern rg 
+ * recursion_nr       4   - pCurPattern rgb 
+ * 
+ * getPattern( "rgbrgbrgbr", 0 ) = rgb
+ * 
+ * recursion_nr       1   - pCurPattern  
+ * recursion_nr       2   - pCurPattern o 
+ * recursion_nr       3   - pCurPattern or 
+ * recursion_nr       4   - pCurPattern orr 
+ * recursion_nr       5   - pCurPattern orrv 
+ * recursion_nr       6   - pCurPattern orrvr 
+ * recursion_nr       7   - pCurPattern orrvrr 
+ * recursion_nr       8   - pCurPattern orrvrrr 
+ * recursion_nr       9   - pCurPattern orrvrrry 
+ * 
+ * getPattern( "o??v???y", 0 ) = orrvrrry
+ * 
+ * recursion_nr       1   - pCurPattern  
+ * recursion_nr       2   - pCurPattern r 
+ * recursion_nr       3   - pCurPattern rr 
+ * recursion_nr       4   - pCurPattern rrb 
+ * 
+ * getPattern( "??b?????", 0 ) = rrb
  * 
  * </pre>
  */
 public class Day04_PerilousPier
 {
+  private static final String COLOR_MAP = "roygbv";
+
   public static void main( String[] args )
   {
     //calculate01( "rgbrgbrgbr,?rv,o??v???y,??bg?v??,??b?????,???", 16, true );
@@ -57,6 +93,15 @@ public class Day04_PerilousPier
  *  
  *  o??v???y
  *  
+ *  rekusion
+ *  für jedes fragezeichen eine rekursion starten und sehen, ob das muster erreicht wird.
+ *  
+ *  
+ *  Array check_positions 
+ *  
+ *  int 
+ *  
+ *  
  *  oXXvXX
  *  
  *  
@@ -76,16 +121,30 @@ public class Day04_PerilousPier
  *  
  *  ????r??b
  *  
+ *  checkPattern( "o??v???y", "ovyvo" ) = 1
+ *  checkPattern( "o??v???y", "ovybo" ) = -1
+ *  checkPattern( "o??v???y", "o" ) = -1
+ *  
+ *  
+ *  das gesuchte muster ist kleiner als die länge der eingabe
+ *  ist kein wildcard zeichen vorhanden...
+ *  
  */
 
-    startTestCheckPattern();
-    
+    // startTestCheckPattern();
+
+    startTestGetPattern( "rgbrgbrgbr" );
+    startTestGetPattern( "o??v???y"   );
+    startTestGetPattern( "??b?????"   );
+
     System.exit( 0 );
   }
 
   private static void test01()
   {
     String input_string = "o??v???y";
+
+    int nr_of_wild_card_chars = 0;
 
     int[] check_positions = new int[ input_string.length() ];
 
@@ -94,13 +153,103 @@ public class Day04_PerilousPier
       char cur_char = input_string.charAt( input_index );
 
       check_positions[ input_index ] = cur_char == '?' ? -1 : input_index;
+
+      nr_of_wild_card_chars += cur_char == '?' ? 1 : 0;
     }
   }
-  
-  private static String recursion_string = "";
-  
 
-  private static void calculate01( String pProgramm, boolean pKnzDebug )
+  private static final String PATTERN_WILDCARD = "roygbv";
+
+  private static int          recursion_nr     = 0;
+
+  private static String       recursion_string = "";
+
+  private static String startTestGetPattern( String pString )
+  {
+    recursion_nr = 0;
+    recursion_string = pString;
+
+    String result_string = getPattern( "", 0 );
+
+    wl( "" );
+    wl( "getPattern( \"" + pString + "\", 0 ) = " + result_string );
+    wl( "" );
+
+    return result_string;
+  }
+
+  private static String getPattern( String pCurPattern, int pIndexInputStr )
+  {
+    recursion_nr++;
+
+    wl( String.format( "recursion_nr  %6d   - pCurPattern %s ", recursion_nr, pCurPattern ) );
+
+    if ( recursion_nr > 1000 )
+    {
+      wl( "Recursion End" );
+
+      System.exit( 0 );
+    }
+
+    if ( pIndexInputStr != 0 )
+    {
+      if ( pCurPattern.length() > recursion_string.length() )
+      {
+        return null;
+      }
+
+      /*
+       * Check the pattern "pCurPattern" with the recursion string.
+       * 
+       * If the pattern occurs in the recursion string one or more times, 
+       * the result pattern was found.
+       */
+      if ( checkPattern( recursion_string, pCurPattern ) > 0 )
+      {
+        return pCurPattern;
+      }
+    }
+
+    String return_string = null;
+
+    /*
+     * If the char at the current position is a wildcard, then
+     * check all the other colors.
+     */
+
+    if ( recursion_string.charAt( pIndexInputStr ) == '?' )
+    {
+      /*
+       * Check for a new pattern 
+       */
+      for ( char pattern_char : PATTERN_WILDCARD.toCharArray() )
+      {
+        return_string = getPattern( pCurPattern + pattern_char, pIndexInputStr + 1 );
+
+        if ( return_string != null )
+        {
+          return return_string;
+        }
+      }
+    }
+    else
+    {
+      /*
+       * The Pattern was not found, 
+       * and the input has no wildcard at the position
+       */
+      return_string = getPattern( pCurPattern + recursion_string.charAt( pIndexInputStr ), pIndexInputStr + 1 );
+
+      if ( return_string != null )
+      {
+        return return_string;
+      }
+    }
+
+    return return_string;
+  }
+
+  private static void calculate01( String pProgramm, int pExpectDistance, boolean pKnzDebug )
   {
     wl( "---- Calculate Part 01 ----" );
 
@@ -136,7 +285,7 @@ public class Day04_PerilousPier
       int input_length = pInputString.length();
 
       int pattern_length = pPatternString.length();
-      
+
       /*
        * Pattern length must be lower or equal the input string length
        */
@@ -190,7 +339,7 @@ public class Day04_PerilousPier
           if ( pattern_index == pattern_length )
           {
             pattern_index = 0;
-            
+
             pattern_count++;
           }
 
