@@ -14,6 +14,10 @@ import java.util.stream.Collectors;
  * 
  * https://www.reddit.com/r/adventofcode/comments/1yd9869/2026_day_5_solutions/
  * 
+ * https://github.com/ea234/Advent_of_Code_2026/blob/main/src/de/ea234/aoc2026/day05/Day5_RhythmicFactory.java
+ * 
+ * Test FancyMicrowaveButtons -------------------------------------------------------------
+ * 
  * Button APPEND_NUMBER   [1]          Number A   1  - Display from          to        1
  * Button APPEND_NUMBER   [2]          Number A   2  - Display from        1 to       12
  * Button APPEND_NUMBER   [3]          Number A   3  - Display from       12 to      123
@@ -31,6 +35,51 @@ import java.util.stream.Collectors;
  * Button BACKSPACE       [bksp]         - Display from        1 to        0
  * Button BACKSPACE       [bksp]         - Display from        0 to        0
  * 
+ * 
+ * Test Backtracking ----------------------------------------------------------------------
+ * 
+ * [A]
+ * [A, B]
+ * [A, B, C]
+ * [A, B, D]
+ * [A, B, E]
+ * [A, B, F]
+ * [A, C]
+ * [A, C, D]
+ * [A, C, E]
+ * [A, C, F]
+ * [A, D]
+ * [A, D, E]
+ * [A, D, F]
+ * [A, E]
+ * [A, E, F]
+ * [A, F]
+ * [B]
+ * [B, C]
+ * [B, C, D]
+ * [B, C, E]
+ * [B, C, F]
+ * [B, D]
+ * [B, D, E]
+ * [B, D, F]
+ * [B, E]
+ * [B, E, F]
+ * [B, F]
+ * [C]
+ * [C, D]
+ * [C, D, E]
+ * [C, D, F]
+ * [C, E]
+ * [C, E, F]
+ * [C, F]
+ * [D]
+ * [D, E]
+ * [D, E, F]
+ * [D, F]
+ * [E]
+ * [E, F]
+ * [F]
+ *
  * </pre>
  */
 public class Day5_RhythmicFactory
@@ -39,7 +88,28 @@ public class Day5_RhythmicFactory
   {
     startTestButtons();
 
+    startTestBackTracking();
+
     System.exit( 0 );
+  }
+
+  private static void startTestBackTracking()
+  {
+    wl( "" );
+    wl( "Test Backtracking ----------------------------------------------------------------------" );
+    wl( "" );
+
+    //List< String > input_list = List.of( "[9]", "[*9]", "[/2]", "[1->9]", "[oct]", "[bksp]" );
+    
+    List< String > input_list = List.of( "A", "B", "C", "D", "E", "F" );
+
+    Combinations combinations = new Combinations( input_list, 3 );
+
+    List< List< String > > ergebnis = combinations.calcList();
+
+    ergebnis.forEach( System.out::println );
+
+    wl( "" );
   }
 
   private static void startTestButtons()
@@ -289,4 +359,60 @@ public class Day5_RhythmicFactory
       return String.format( "Button %-15s %-10s   %s%s", m_type, m_label, ( m_number_a >= 0 ? String.format( "Number A %3d", m_number_a ) : "" ), ( m_number_b >= 0 ? String.format( "   Number B %3d", m_number_b ) : "" ) );
     }
   }
+
+
+  private static class Combinations
+  {
+    private final List< String > m_list;
+
+    private final int            m_max_combination_length;
+
+    public Combinations( List< String > menge, int laenge )
+    {
+      this.m_list = new ArrayList<>( menge );
+
+      this.m_max_combination_length = laenge;
+    }
+
+    public List< List< String > > calcList()
+    {
+      List< List< String > > result_list = new ArrayList<>();
+
+      backtrack( 0, new ArrayList<>(), result_list );
+
+      return result_list;
+    }
+
+    private void backtrack( int pStartElement, List< String > pCurrentList, List< List< String > > pResultList )
+    {
+      if ( !pCurrentList.isEmpty() )
+      {
+        pResultList.add( new ArrayList<>( pCurrentList ) );
+      }
+
+      /*
+       * Check for termination
+       */
+      if ( pCurrentList.size() == m_max_combination_length )
+      {
+        return;
+      }
+
+      for ( int i = pStartElement; i < m_list.size(); i++ )
+      {
+
+        pCurrentList.add( m_list.get( i ) );
+
+        backtrack( i + 1, pCurrentList, pResultList );
+
+        /*
+         * Backtracking
+         */
+        pCurrentList.remove( pCurrentList.size() - 1 );
+      }
+    }
+  }
+
+
+
 }
