@@ -176,12 +176,11 @@ public class Day5_RhythmicFactory
       hash_map_buttons.forEach( ( key, value ) -> wl( value.toString() ) );
     }
 
-    /*
-     * 
-     */
     wl( "" );
     wl( "Calculating the numbers according to the combination list ------------------------------" );
     wl( "" );
+
+    var distinct_numbers = new Properties();
 
     var list_value = new ArrayList< String >();
 
@@ -206,7 +205,12 @@ public class Day5_RhythmicFactory
       {
         list_value.add( String.format( "Result: %4s   Buttons %s", display_value, cur_list.toString() ) );
 
-        result_part_01 += Long.valueOf( display_value );
+        if ( distinct_numbers.getProperty( display_value, null ) == null )
+        {
+          distinct_numbers.setProperty( display_value, cur_list.toString() );
+
+          result_part_01 += Long.valueOf( display_value );
+        }
       }
     }
 
@@ -534,14 +538,12 @@ public class Day5_RhythmicFactory
         return;
       }
 
-      for ( int i = pStartElement; i < m_list.size(); i++ )
+      for ( int i = 0; i < m_list.size(); i++ )
       {
-
         pCurrentList.add( m_list.get( i ) );
 
-        backtrack( i, pCurrentList, pResultList ); // reuse the current element, to allow multiple double elements
-
-        //backtrack( i + 1, pCurrentList, pResultList ); // no reuse of an element (no element twice in result)
+        // Reuse elements and allow different element orders
+        backtrack( 0, pCurrentList, pResultList );
 
         /*
          * Backtracking
@@ -602,6 +604,10 @@ public class Day5_RhythmicFactory
  * 
  * Button APPEND_NUMBER   [9]          Number A   9  - Display from        0 to        9
  * Button MULTIPLICATION  [*9]         Number A   9  - Display from        9 to       81
+ * Button APPEND_NUMBER   [9]          Number A   9  - Display from       81 to      819
+ * 
+ * Button APPEND_NUMBER   [9]          Number A   9  - Display from        0 to        9
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        9 to       81
  * Button MULTIPLICATION  [*9]         Number A   9  - Display from       81 to      729
  * 
  * Button APPEND_NUMBER   [9]          Number A   9  - Display from        0 to        9
@@ -625,6 +631,14 @@ public class Day5_RhythmicFactory
  * 
  * Button APPEND_NUMBER   [9]          Number A   9  - Display from        0 to        9
  * Button DIVISION        [/2]         Number A   2  - Display from        9 to        4
+ * Button APPEND_NUMBER   [9]          Number A   9  - Display from        4 to       49
+ * 
+ * Button APPEND_NUMBER   [9]          Number A   9  - Display from        0 to        9
+ * Button DIVISION        [/2]         Number A   2  - Display from        9 to        4
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        4 to       36
+ * 
+ * Button APPEND_NUMBER   [9]          Number A   9  - Display from        0 to        9
+ * Button DIVISION        [/2]         Number A   2  - Display from        9 to        4
  * Button DIVISION        [/2]         Number A   2  - Display from        4 to        2
  * 
  * Button APPEND_NUMBER   [9]          Number A   9  - Display from        0 to        9
@@ -644,6 +658,18 @@ public class Day5_RhythmicFactory
  * 
  * Button APPEND_NUMBER   [9]          Number A   9  - Display from        0 to        9
  * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        9 to        9
+ * Button APPEND_NUMBER   [9]          Number A   9  - Display from        9 to       99
+ * 
+ * Button APPEND_NUMBER   [9]          Number A   9  - Display from        0 to        9
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        9 to        9
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        9 to       81
+ * 
+ * Button APPEND_NUMBER   [9]          Number A   9  - Display from        0 to        9
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        9 to        9
+ * Button DIVISION        [/2]         Number A   2  - Display from        9 to        4
+ * 
+ * Button APPEND_NUMBER   [9]          Number A   9  - Display from        0 to        9
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        9 to        9
  * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        9 to        9
  * 
  * Button APPEND_NUMBER   [9]          Number A   9  - Display from        0 to        9
@@ -656,6 +682,22 @@ public class Day5_RhythmicFactory
  * 
  * Button APPEND_NUMBER   [9]          Number A   9  - Display from        0 to        9
  * Button TO_OCTAL        [oct]          - Display from        9 to       11
+ * 
+ * Button APPEND_NUMBER   [9]          Number A   9  - Display from        0 to        9
+ * Button TO_OCTAL        [oct]          - Display from        9 to       11
+ * Button APPEND_NUMBER   [9]          Number A   9  - Display from       11 to      119
+ * 
+ * Button APPEND_NUMBER   [9]          Number A   9  - Display from        0 to        9
+ * Button TO_OCTAL        [oct]          - Display from        9 to       11
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from       11 to       99
+ * 
+ * Button APPEND_NUMBER   [9]          Number A   9  - Display from        0 to        9
+ * Button TO_OCTAL        [oct]          - Display from        9 to       11
+ * Button DIVISION        [/2]         Number A   2  - Display from       11 to        5
+ * 
+ * Button APPEND_NUMBER   [9]          Number A   9  - Display from        0 to        9
+ * Button TO_OCTAL        [oct]          - Display from        9 to       11
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from       11 to       99
  * 
  * Button APPEND_NUMBER   [9]          Number A   9  - Display from        0 to        9
  * Button TO_OCTAL        [oct]          - Display from        9 to       11
@@ -670,12 +712,63 @@ public class Day5_RhythmicFactory
  * 
  * Button APPEND_NUMBER   [9]          Number A   9  - Display from        0 to        9
  * Button BACKSPACE       [bksp]         - Display from        9 to        0
+ * Button APPEND_NUMBER   [9]          Number A   9  - Display from        0 to        9
+ * 
+ * Button APPEND_NUMBER   [9]          Number A   9  - Display from        0 to        9
+ * Button BACKSPACE       [bksp]         - Display from        9 to        0
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
+ * 
+ * Button APPEND_NUMBER   [9]          Number A   9  - Display from        0 to        9
+ * Button BACKSPACE       [bksp]         - Display from        9 to        0
+ * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
+ * 
+ * Button APPEND_NUMBER   [9]          Number A   9  - Display from        0 to        9
+ * Button BACKSPACE       [bksp]         - Display from        9 to        0
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * 
+ * Button APPEND_NUMBER   [9]          Number A   9  - Display from        0 to        9
+ * Button BACKSPACE       [bksp]         - Display from        9 to        0
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * 
+ * Button APPEND_NUMBER   [9]          Number A   9  - Display from        0 to        9
+ * Button BACKSPACE       [bksp]         - Display from        9 to        0
  * Button BACKSPACE       [bksp]         - Display from        0 to        0
  * 
  * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
  * 
  * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
+ * Button APPEND_NUMBER   [9]          Number A   9  - Display from        0 to        9
+ * 
  * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
+ * Button APPEND_NUMBER   [9]          Number A   9  - Display from        0 to        9
+ * Button APPEND_NUMBER   [9]          Number A   9  - Display from        9 to       99
+ * 
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
+ * Button APPEND_NUMBER   [9]          Number A   9  - Display from        0 to        9
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        9 to       81
+ * 
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
+ * Button APPEND_NUMBER   [9]          Number A   9  - Display from        0 to        9
+ * Button DIVISION        [/2]         Number A   2  - Display from        9 to        4
+ * 
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
+ * Button APPEND_NUMBER   [9]          Number A   9  - Display from        0 to        9
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        9 to        9
+ * 
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
+ * Button APPEND_NUMBER   [9]          Number A   9  - Display from        0 to        9
+ * Button TO_OCTAL        [oct]          - Display from        9 to       11
+ * 
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
+ * Button APPEND_NUMBER   [9]          Number A   9  - Display from        0 to        9
+ * Button BACKSPACE       [bksp]         - Display from        9 to        0
+ * 
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
+ * 
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
+ * Button APPEND_NUMBER   [9]          Number A   9  - Display from        0 to        9
  * 
  * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
  * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
@@ -694,65 +787,183 @@ public class Day5_RhythmicFactory
  * Button TO_OCTAL        [oct]          - Display from        0 to        0
  * 
  * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
- * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
- * Button BACKSPACE       [bksp]         - Display from        0 to        0
- * 
- * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
- * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
- * 
- * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
- * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
- * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
- * 
- * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
- * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
- * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
- * 
- * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
- * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
- * Button TO_OCTAL        [oct]          - Display from        0 to        0
- * 
- * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
- * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
- * Button BACKSPACE       [bksp]         - Display from        0 to        0
- * 
- * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
- * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
- * 
- * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
- * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
- * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
- * 
- * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
- * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
- * Button TO_OCTAL        [oct]          - Display from        0 to        0
- * 
- * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
- * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
- * Button BACKSPACE       [bksp]         - Display from        0 to        0
- * 
- * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
- * Button TO_OCTAL        [oct]          - Display from        0 to        0
- * 
- * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
- * Button TO_OCTAL        [oct]          - Display from        0 to        0
- * Button TO_OCTAL        [oct]          - Display from        0 to        0
- * 
- * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
- * Button TO_OCTAL        [oct]          - Display from        0 to        0
- * Button BACKSPACE       [bksp]         - Display from        0 to        0
- * 
  * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
  * Button BACKSPACE       [bksp]         - Display from        0 to        0
  * 
  * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
+ * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
+ * 
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
+ * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
+ * Button APPEND_NUMBER   [9]          Number A   9  - Display from        0 to        9
+ * 
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
+ * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
+ * 
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
+ * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
+ * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
+ * 
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
+ * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * 
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
+ * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * 
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
+ * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * 
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * 
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * Button APPEND_NUMBER   [9]          Number A   9  - Display from        0 to        9
+ * 
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
+ * 
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
+ * 
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * 
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * 
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * 
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * 
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * Button APPEND_NUMBER   [9]          Number A   9  - Display from        0 to        9
+ * 
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
+ * 
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
+ * 
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * 
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * 
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * 
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * 
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * Button APPEND_NUMBER   [9]          Number A   9  - Display from        0 to        9
+ * 
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
+ * 
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
+ * 
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * 
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * 
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
  * Button BACKSPACE       [bksp]         - Display from        0 to        0
  * Button BACKSPACE       [bksp]         - Display from        0 to        0
  * 
  * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
  * 
  * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
+ * Button APPEND_NUMBER   [9]          Number A   9  - Display from        0 to        9
+ * 
  * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
+ * Button APPEND_NUMBER   [9]          Number A   9  - Display from        0 to        9
+ * Button APPEND_NUMBER   [9]          Number A   9  - Display from        9 to       99
+ * 
+ * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
+ * Button APPEND_NUMBER   [9]          Number A   9  - Display from        0 to        9
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        9 to       81
+ * 
+ * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
+ * Button APPEND_NUMBER   [9]          Number A   9  - Display from        0 to        9
+ * Button DIVISION        [/2]         Number A   2  - Display from        9 to        4
+ * 
+ * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
+ * Button APPEND_NUMBER   [9]          Number A   9  - Display from        0 to        9
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        9 to        9
+ * 
+ * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
+ * Button APPEND_NUMBER   [9]          Number A   9  - Display from        0 to        9
+ * Button TO_OCTAL        [oct]          - Display from        9 to       11
+ * 
+ * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
+ * Button APPEND_NUMBER   [9]          Number A   9  - Display from        0 to        9
+ * Button BACKSPACE       [bksp]         - Display from        9 to        0
+ * 
+ * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
+ * 
+ * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
+ * Button APPEND_NUMBER   [9]          Number A   9  - Display from        0 to        9
+ * 
+ * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
+ * 
+ * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
+ * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
+ * 
+ * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * 
+ * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * 
+ * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * 
+ * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
+ * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
+ * 
+ * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
+ * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
+ * Button APPEND_NUMBER   [9]          Number A   9  - Display from        0 to        9
+ * 
+ * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
+ * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
  * 
  * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
  * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
@@ -775,6 +986,18 @@ public class Day5_RhythmicFactory
  * 
  * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
  * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * Button APPEND_NUMBER   [9]          Number A   9  - Display from        0 to        9
+ * 
+ * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
+ * 
+ * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
+ * 
+ * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
  * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
  * 
  * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
@@ -790,6 +1013,22 @@ public class Day5_RhythmicFactory
  * 
  * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
  * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * Button APPEND_NUMBER   [9]          Number A   9  - Display from        0 to        9
+ * 
+ * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
+ * 
+ * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
+ * 
+ * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * 
+ * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
  * Button TO_OCTAL        [oct]          - Display from        0 to        0
  * 
  * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
@@ -801,47 +1040,320 @@ public class Day5_RhythmicFactory
  * 
  * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
  * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * Button APPEND_NUMBER   [9]          Number A   9  - Display from        0 to        9
+ * 
+ * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
  * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
  * 
- * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
- * 
- * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
- * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
- * 
- * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
- * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
- * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
- * 
- * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
- * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
- * Button TO_OCTAL        [oct]          - Display from        0 to        0
- * 
- * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
- * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
  * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
  * 
- * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
- * Button TO_OCTAL        [oct]          - Display from        0 to        0
- * 
- * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
- * Button TO_OCTAL        [oct]          - Display from        0 to        0
- * Button TO_OCTAL        [oct]          - Display from        0 to        0
- * 
- * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
- * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
  * Button BACKSPACE       [bksp]         - Display from        0 to        0
- * 
  * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * 
+ * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
  * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
  * 
- * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
  * Button BACKSPACE       [bksp]         - Display from        0 to        0
  * Button BACKSPACE       [bksp]         - Display from        0 to        0
  * 
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * 
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * Button APPEND_NUMBER   [9]          Number A   9  - Display from        0 to        9
+ * 
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * Button APPEND_NUMBER   [9]          Number A   9  - Display from        0 to        9
+ * Button APPEND_NUMBER   [9]          Number A   9  - Display from        9 to       99
+ * 
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * Button APPEND_NUMBER   [9]          Number A   9  - Display from        0 to        9
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        9 to       81
+ * 
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * Button APPEND_NUMBER   [9]          Number A   9  - Display from        0 to        9
+ * Button DIVISION        [/2]         Number A   2  - Display from        9 to        4
+ * 
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * Button APPEND_NUMBER   [9]          Number A   9  - Display from        0 to        9
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        9 to        9
+ * 
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * Button APPEND_NUMBER   [9]          Number A   9  - Display from        0 to        9
+ * Button TO_OCTAL        [oct]          - Display from        9 to       11
+ * 
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * Button APPEND_NUMBER   [9]          Number A   9  - Display from        0 to        9
+ * Button BACKSPACE       [bksp]         - Display from        9 to        0
+ * 
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
+ * 
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
+ * Button APPEND_NUMBER   [9]          Number A   9  - Display from        0 to        9
+ * 
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
+ * 
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
+ * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
+ * 
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * 
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * 
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * 
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
+ * 
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
+ * Button APPEND_NUMBER   [9]          Number A   9  - Display from        0 to        9
+ * 
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
+ * 
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
+ * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
+ * 
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * 
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * 
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * 
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * 
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * Button APPEND_NUMBER   [9]          Number A   9  - Display from        0 to        9
+ * 
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
+ * 
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
+ * 
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * 
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * 
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * 
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * 
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * Button APPEND_NUMBER   [9]          Number A   9  - Display from        0 to        9
+ * 
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
+ * 
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
+ * 
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * 
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * 
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * 
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * 
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * Button APPEND_NUMBER   [9]          Number A   9  - Display from        0 to        9
+ * 
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
+ * 
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
+ * 
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * 
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * 
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * 
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * 
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * Button APPEND_NUMBER   [9]          Number A   9  - Display from        0 to        9
+ * 
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * Button APPEND_NUMBER   [9]          Number A   9  - Display from        0 to        9
+ * Button APPEND_NUMBER   [9]          Number A   9  - Display from        9 to       99
+ * 
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * Button APPEND_NUMBER   [9]          Number A   9  - Display from        0 to        9
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        9 to       81
+ * 
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * Button APPEND_NUMBER   [9]          Number A   9  - Display from        0 to        9
+ * Button DIVISION        [/2]         Number A   2  - Display from        9 to        4
+ * 
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * Button APPEND_NUMBER   [9]          Number A   9  - Display from        0 to        9
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        9 to        9
+ * 
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * Button APPEND_NUMBER   [9]          Number A   9  - Display from        0 to        9
+ * Button TO_OCTAL        [oct]          - Display from        9 to       11
+ * 
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * Button APPEND_NUMBER   [9]          Number A   9  - Display from        0 to        9
+ * Button BACKSPACE       [bksp]         - Display from        9 to        0
+ * 
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
+ * 
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
+ * Button APPEND_NUMBER   [9]          Number A   9  - Display from        0 to        9
+ * 
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
+ * 
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
+ * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
+ * 
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * 
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * 
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * 
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
+ * 
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
+ * Button APPEND_NUMBER   [9]          Number A   9  - Display from        0 to        9
+ * 
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
+ * 
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
+ * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
+ * 
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * 
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * 
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * 
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * 
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * Button APPEND_NUMBER   [9]          Number A   9  - Display from        0 to        9
+ * 
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
+ * 
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
+ * 
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * 
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * 
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * 
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
  * Button TO_OCTAL        [oct]          - Display from        0 to        0
  * 
  * Button TO_OCTAL        [oct]          - Display from        0 to        0
  * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * Button APPEND_NUMBER   [9]          Number A   9  - Display from        0 to        9
+ * 
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
+ * 
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
+ * 
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
  * 
  * Button TO_OCTAL        [oct]          - Display from        0 to        0
  * Button TO_OCTAL        [oct]          - Display from        0 to        0
@@ -856,12 +1368,257 @@ public class Day5_RhythmicFactory
  * 
  * Button TO_OCTAL        [oct]          - Display from        0 to        0
  * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * Button APPEND_NUMBER   [9]          Number A   9  - Display from        0 to        9
+ * 
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
+ * 
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
+ * 
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * 
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * 
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
  * Button BACKSPACE       [bksp]         - Display from        0 to        0
  * 
  * Button BACKSPACE       [bksp]         - Display from        0 to        0
  * 
  * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * Button APPEND_NUMBER   [9]          Number A   9  - Display from        0 to        9
+ * 
  * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * Button APPEND_NUMBER   [9]          Number A   9  - Display from        0 to        9
+ * Button APPEND_NUMBER   [9]          Number A   9  - Display from        9 to       99
+ * 
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * Button APPEND_NUMBER   [9]          Number A   9  - Display from        0 to        9
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        9 to       81
+ * 
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * Button APPEND_NUMBER   [9]          Number A   9  - Display from        0 to        9
+ * Button DIVISION        [/2]         Number A   2  - Display from        9 to        4
+ * 
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * Button APPEND_NUMBER   [9]          Number A   9  - Display from        0 to        9
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        9 to        9
+ * 
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * Button APPEND_NUMBER   [9]          Number A   9  - Display from        0 to        9
+ * Button TO_OCTAL        [oct]          - Display from        9 to       11
+ * 
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * Button APPEND_NUMBER   [9]          Number A   9  - Display from        0 to        9
+ * Button BACKSPACE       [bksp]         - Display from        9 to        0
+ * 
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
+ * 
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
+ * Button APPEND_NUMBER   [9]          Number A   9  - Display from        0 to        9
+ * 
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
+ * 
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
+ * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
+ * 
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * 
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * 
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * 
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
+ * 
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
+ * Button APPEND_NUMBER   [9]          Number A   9  - Display from        0 to        9
+ * 
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
+ * 
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
+ * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
+ * 
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * 
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * 
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * 
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * 
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * Button APPEND_NUMBER   [9]          Number A   9  - Display from        0 to        9
+ * 
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
+ * 
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
+ * 
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * 
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * 
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * 
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * 
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * Button APPEND_NUMBER   [9]          Number A   9  - Display from        0 to        9
+ * 
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
+ * 
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
+ * 
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * 
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
+ * Button APPEND_NUMBER   [9]          Number A   9  - Display from        0 to        9
+ * 
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
+ * 
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
+ * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
+ * 
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * 
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * 
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * 
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * 
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * Button APPEND_NUMBER   [9]          Number A   9  - Display from        0 to        9
+ * 
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
+ * 
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
+ * 
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * 
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * 
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * 
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * 
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * Button APPEND_NUMBER   [9]          Number A   9  - Display from        0 to        9
+ * 
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
+ * 
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
+ * 
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * 
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * 
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * 
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * 
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * Button APPEND_NUMBER   [9]          Number A   9  - Display from        0 to        9
+ * 
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * Button MULTIPLICATION  [*9]         Number A   9  - Display from        0 to        0
+ * 
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * Button DIVISION        [/2]         Number A   2  - Display from        0 to        0
+ * 
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * Button REPLACE         [1->9]       Number A   1   Number B   9  - Display from        0 to        0
+ * 
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * Button BACKSPACE       [bksp]         - Display from        0 to        0
+ * Button TO_OCTAL        [oct]          - Display from        0 to        0
  * 
  * Button BACKSPACE       [bksp]         - Display from        0 to        0
  * Button BACKSPACE       [bksp]         - Display from        0 to        0
@@ -879,83 +1636,258 @@ public class Day5_RhythmicFactory
  * Result:  143   Buttons [[9], [9], [oct]]
  * Result:    9   Buttons [[9], [9], [bksp]]
  * Result:   81   Buttons [[9], [*9]]
+ * Result:  819   Buttons [[9], [*9], [9]]
  * Result:  729   Buttons [[9], [*9], [*9]]
  * Result:   40   Buttons [[9], [*9], [/2]]
  * Result:   89   Buttons [[9], [*9], [1->9]]
  * Result:  121   Buttons [[9], [*9], [oct]]
  * Result:    8   Buttons [[9], [*9], [bksp]]
  * Result:    4   Buttons [[9], [/2]]
+ * Result:   49   Buttons [[9], [/2], [9]]
+ * Result:   36   Buttons [[9], [/2], [*9]]
  * Result:    2   Buttons [[9], [/2], [/2]]
  * Result:    4   Buttons [[9], [/2], [1->9]]
  * Result:    4   Buttons [[9], [/2], [oct]]
  * Result:    0   Buttons [[9], [/2], [bksp]]
  * Result:    9   Buttons [[9], [1->9]]
+ * Result:   99   Buttons [[9], [1->9], [9]]
+ * Result:   81   Buttons [[9], [1->9], [*9]]
+ * Result:    4   Buttons [[9], [1->9], [/2]]
  * Result:    9   Buttons [[9], [1->9], [1->9]]
  * Result:   11   Buttons [[9], [1->9], [oct]]
  * Result:    0   Buttons [[9], [1->9], [bksp]]
  * Result:   11   Buttons [[9], [oct]]
+ * Result:  119   Buttons [[9], [oct], [9]]
+ * Result:   99   Buttons [[9], [oct], [*9]]
+ * Result:    5   Buttons [[9], [oct], [/2]]
+ * Result:   99   Buttons [[9], [oct], [1->9]]
  * Result:   13   Buttons [[9], [oct], [oct]]
  * Result:    1   Buttons [[9], [oct], [bksp]]
  * Result:    0   Buttons [[9], [bksp]]
+ * Result:    9   Buttons [[9], [bksp], [9]]
+ * Result:    0   Buttons [[9], [bksp], [*9]]
+ * Result:    0   Buttons [[9], [bksp], [/2]]
+ * Result:    0   Buttons [[9], [bksp], [1->9]]
+ * Result:    0   Buttons [[9], [bksp], [oct]]
  * Result:    0   Buttons [[9], [bksp], [bksp]]
  * Result:    0   Buttons [[*9]]
+ * Result:    9   Buttons [[*9], [9]]
+ * Result:   99   Buttons [[*9], [9], [9]]
+ * Result:   81   Buttons [[*9], [9], [*9]]
+ * Result:    4   Buttons [[*9], [9], [/2]]
+ * Result:    9   Buttons [[*9], [9], [1->9]]
+ * Result:   11   Buttons [[*9], [9], [oct]]
+ * Result:    0   Buttons [[*9], [9], [bksp]]
  * Result:    0   Buttons [[*9], [*9]]
+ * Result:    9   Buttons [[*9], [*9], [9]]
  * Result:    0   Buttons [[*9], [*9], [*9]]
  * Result:    0   Buttons [[*9], [*9], [/2]]
  * Result:    0   Buttons [[*9], [*9], [1->9]]
  * Result:    0   Buttons [[*9], [*9], [oct]]
  * Result:    0   Buttons [[*9], [*9], [bksp]]
  * Result:    0   Buttons [[*9], [/2]]
+ * Result:    9   Buttons [[*9], [/2], [9]]
+ * Result:    0   Buttons [[*9], [/2], [*9]]
  * Result:    0   Buttons [[*9], [/2], [/2]]
  * Result:    0   Buttons [[*9], [/2], [1->9]]
  * Result:    0   Buttons [[*9], [/2], [oct]]
  * Result:    0   Buttons [[*9], [/2], [bksp]]
  * Result:    0   Buttons [[*9], [1->9]]
+ * Result:    9   Buttons [[*9], [1->9], [9]]
+ * Result:    0   Buttons [[*9], [1->9], [*9]]
+ * Result:    0   Buttons [[*9], [1->9], [/2]]
  * Result:    0   Buttons [[*9], [1->9], [1->9]]
  * Result:    0   Buttons [[*9], [1->9], [oct]]
  * Result:    0   Buttons [[*9], [1->9], [bksp]]
  * Result:    0   Buttons [[*9], [oct]]
+ * Result:    9   Buttons [[*9], [oct], [9]]
+ * Result:    0   Buttons [[*9], [oct], [*9]]
+ * Result:    0   Buttons [[*9], [oct], [/2]]
+ * Result:    0   Buttons [[*9], [oct], [1->9]]
  * Result:    0   Buttons [[*9], [oct], [oct]]
  * Result:    0   Buttons [[*9], [oct], [bksp]]
  * Result:    0   Buttons [[*9], [bksp]]
+ * Result:    9   Buttons [[*9], [bksp], [9]]
+ * Result:    0   Buttons [[*9], [bksp], [*9]]
+ * Result:    0   Buttons [[*9], [bksp], [/2]]
+ * Result:    0   Buttons [[*9], [bksp], [1->9]]
+ * Result:    0   Buttons [[*9], [bksp], [oct]]
  * Result:    0   Buttons [[*9], [bksp], [bksp]]
  * Result:    0   Buttons [[/2]]
+ * Result:    9   Buttons [[/2], [9]]
+ * Result:   99   Buttons [[/2], [9], [9]]
+ * Result:   81   Buttons [[/2], [9], [*9]]
+ * Result:    4   Buttons [[/2], [9], [/2]]
+ * Result:    9   Buttons [[/2], [9], [1->9]]
+ * Result:   11   Buttons [[/2], [9], [oct]]
+ * Result:    0   Buttons [[/2], [9], [bksp]]
+ * Result:    0   Buttons [[/2], [*9]]
+ * Result:    9   Buttons [[/2], [*9], [9]]
+ * Result:    0   Buttons [[/2], [*9], [*9]]
+ * Result:    0   Buttons [[/2], [*9], [/2]]
+ * Result:    0   Buttons [[/2], [*9], [1->9]]
+ * Result:    0   Buttons [[/2], [*9], [oct]]
+ * Result:    0   Buttons [[/2], [*9], [bksp]]
  * Result:    0   Buttons [[/2], [/2]]
+ * Result:    9   Buttons [[/2], [/2], [9]]
+ * Result:    0   Buttons [[/2], [/2], [*9]]
  * Result:    0   Buttons [[/2], [/2], [/2]]
  * Result:    0   Buttons [[/2], [/2], [1->9]]
  * Result:    0   Buttons [[/2], [/2], [oct]]
  * Result:    0   Buttons [[/2], [/2], [bksp]]
  * Result:    0   Buttons [[/2], [1->9]]
+ * Result:    9   Buttons [[/2], [1->9], [9]]
+ * Result:    0   Buttons [[/2], [1->9], [*9]]
+ * Result:    0   Buttons [[/2], [1->9], [/2]]
  * Result:    0   Buttons [[/2], [1->9], [1->9]]
  * Result:    0   Buttons [[/2], [1->9], [oct]]
  * Result:    0   Buttons [[/2], [1->9], [bksp]]
  * Result:    0   Buttons [[/2], [oct]]
+ * Result:    9   Buttons [[/2], [oct], [9]]
+ * Result:    0   Buttons [[/2], [oct], [*9]]
+ * Result:    0   Buttons [[/2], [oct], [/2]]
+ * Result:    0   Buttons [[/2], [oct], [1->9]]
  * Result:    0   Buttons [[/2], [oct], [oct]]
  * Result:    0   Buttons [[/2], [oct], [bksp]]
  * Result:    0   Buttons [[/2], [bksp]]
+ * Result:    9   Buttons [[/2], [bksp], [9]]
+ * Result:    0   Buttons [[/2], [bksp], [*9]]
+ * Result:    0   Buttons [[/2], [bksp], [/2]]
+ * Result:    0   Buttons [[/2], [bksp], [1->9]]
+ * Result:    0   Buttons [[/2], [bksp], [oct]]
  * Result:    0   Buttons [[/2], [bksp], [bksp]]
  * Result:    0   Buttons [[1->9]]
+ * Result:    9   Buttons [[1->9], [9]]
+ * Result:   99   Buttons [[1->9], [9], [9]]
+ * Result:   81   Buttons [[1->9], [9], [*9]]
+ * Result:    4   Buttons [[1->9], [9], [/2]]
+ * Result:    9   Buttons [[1->9], [9], [1->9]]
+ * Result:   11   Buttons [[1->9], [9], [oct]]
+ * Result:    0   Buttons [[1->9], [9], [bksp]]
+ * Result:    0   Buttons [[1->9], [*9]]
+ * Result:    9   Buttons [[1->9], [*9], [9]]
+ * Result:    0   Buttons [[1->9], [*9], [*9]]
+ * Result:    0   Buttons [[1->9], [*9], [/2]]
+ * Result:    0   Buttons [[1->9], [*9], [1->9]]
+ * Result:    0   Buttons [[1->9], [*9], [oct]]
+ * Result:    0   Buttons [[1->9], [*9], [bksp]]
+ * Result:    0   Buttons [[1->9], [/2]]
+ * Result:    9   Buttons [[1->9], [/2], [9]]
+ * Result:    0   Buttons [[1->9], [/2], [*9]]
+ * Result:    0   Buttons [[1->9], [/2], [/2]]
+ * Result:    0   Buttons [[1->9], [/2], [1->9]]
+ * Result:    0   Buttons [[1->9], [/2], [oct]]
+ * Result:    0   Buttons [[1->9], [/2], [bksp]]
  * Result:    0   Buttons [[1->9], [1->9]]
+ * Result:    9   Buttons [[1->9], [1->9], [9]]
+ * Result:    0   Buttons [[1->9], [1->9], [*9]]
+ * Result:    0   Buttons [[1->9], [1->9], [/2]]
  * Result:    0   Buttons [[1->9], [1->9], [1->9]]
  * Result:    0   Buttons [[1->9], [1->9], [oct]]
  * Result:    0   Buttons [[1->9], [1->9], [bksp]]
  * Result:    0   Buttons [[1->9], [oct]]
+ * Result:    9   Buttons [[1->9], [oct], [9]]
+ * Result:    0   Buttons [[1->9], [oct], [*9]]
+ * Result:    0   Buttons [[1->9], [oct], [/2]]
+ * Result:    0   Buttons [[1->9], [oct], [1->9]]
  * Result:    0   Buttons [[1->9], [oct], [oct]]
  * Result:    0   Buttons [[1->9], [oct], [bksp]]
  * Result:    0   Buttons [[1->9], [bksp]]
+ * Result:    9   Buttons [[1->9], [bksp], [9]]
+ * Result:    0   Buttons [[1->9], [bksp], [*9]]
+ * Result:    0   Buttons [[1->9], [bksp], [/2]]
+ * Result:    0   Buttons [[1->9], [bksp], [1->9]]
+ * Result:    0   Buttons [[1->9], [bksp], [oct]]
  * Result:    0   Buttons [[1->9], [bksp], [bksp]]
  * Result:    0   Buttons [[oct]]
+ * Result:    9   Buttons [[oct], [9]]
+ * Result:   99   Buttons [[oct], [9], [9]]
+ * Result:   81   Buttons [[oct], [9], [*9]]
+ * Result:    4   Buttons [[oct], [9], [/2]]
+ * Result:    9   Buttons [[oct], [9], [1->9]]
+ * Result:   11   Buttons [[oct], [9], [oct]]
+ * Result:    0   Buttons [[oct], [9], [bksp]]
+ * Result:    0   Buttons [[oct], [*9]]
+ * Result:    9   Buttons [[oct], [*9], [9]]
+ * Result:    0   Buttons [[oct], [*9], [*9]]
+ * Result:    0   Buttons [[oct], [*9], [/2]]
+ * Result:    0   Buttons [[oct], [*9], [1->9]]
+ * Result:    0   Buttons [[oct], [*9], [oct]]
+ * Result:    0   Buttons [[oct], [*9], [bksp]]
+ * Result:    0   Buttons [[oct], [/2]]
+ * Result:    9   Buttons [[oct], [/2], [9]]
+ * Result:    0   Buttons [[oct], [/2], [*9]]
+ * Result:    0   Buttons [[oct], [/2], [/2]]
+ * Result:    0   Buttons [[oct], [/2], [1->9]]
+ * Result:    0   Buttons [[oct], [/2], [oct]]
+ * Result:    0   Buttons [[oct], [/2], [bksp]]
+ * Result:    0   Buttons [[oct], [1->9]]
+ * Result:    9   Buttons [[oct], [1->9], [9]]
+ * Result:    0   Buttons [[oct], [1->9], [*9]]
+ * Result:    0   Buttons [[oct], [1->9], [/2]]
+ * Result:    0   Buttons [[oct], [1->9], [1->9]]
+ * Result:    0   Buttons [[oct], [1->9], [oct]]
+ * Result:    0   Buttons [[oct], [1->9], [bksp]]
  * Result:    0   Buttons [[oct], [oct]]
+ * Result:    9   Buttons [[oct], [oct], [9]]
+ * Result:    0   Buttons [[oct], [oct], [*9]]
+ * Result:    0   Buttons [[oct], [oct], [/2]]
+ * Result:    0   Buttons [[oct], [oct], [1->9]]
  * Result:    0   Buttons [[oct], [oct], [oct]]
  * Result:    0   Buttons [[oct], [oct], [bksp]]
  * Result:    0   Buttons [[oct], [bksp]]
+ * Result:    9   Buttons [[oct], [bksp], [9]]
+ * Result:    0   Buttons [[oct], [bksp], [*9]]
+ * Result:    0   Buttons [[oct], [bksp], [/2]]
+ * Result:    0   Buttons [[oct], [bksp], [1->9]]
+ * Result:    0   Buttons [[oct], [bksp], [oct]]
  * Result:    0   Buttons [[oct], [bksp], [bksp]]
  * Result:    0   Buttons [[bksp]]
+ * Result:    9   Buttons [[bksp], [9]]
+ * Result:   99   Buttons [[bksp], [9], [9]]
+ * Result:   81   Buttons [[bksp], [9], [*9]]
+ * Result:    4   Buttons [[bksp], [9], [/2]]
+ * Result:    9   Buttons [[bksp], [9], [1->9]]
+ * Result:   11   Buttons [[bksp], [9], [oct]]
+ * Result:    0   Buttons [[bksp], [9], [bksp]]
+ * Result:    0   Buttons [[bksp], [*9]]
+ * Result:    9   Buttons [[bksp], [*9], [9]]
+ * Result:    0   Buttons [[bksp], [*9], [*9]]
+ * Result:    0   Buttons [[bksp], [*9], [/2]]
+ * Result:    0   Buttons [[bksp], [*9], [1->9]]
+ * Result:    0   Buttons [[bksp], [*9], [oct]]
+ * Result:    0   Buttons [[bksp], [*9], [bksp]]
+ * Result:    0   Buttons [[bksp], [/2]]
+ * Result:    9   Buttons [[bksp], [/2], [9]]
+ * Result:    0   Buttons [[bksp], [/2], [*9]]
+ * Result:    0   Buttons [[bksp], [/2], [/2]]
+ * Result:    0   Buttons [[bksp], [/2], [1->9]]
+ * Result:    0   Buttons [[bksp], [/2], [oct]]
+ * Result:    0   Buttons [[bksp], [/2], [bksp]]
+ * Result:    0   Buttons [[bksp], [1->9]]
+ * Result:    9   Buttons [[bksp], [1->9], [9]]
+ * Result:    0   Buttons [[bksp], [1->9], [*9]]
+ * Result:    0   Buttons [[bksp], [1->9], [/2]]
+ * Result:    0   Buttons [[bksp], [1->9], [1->9]]
+ * Result:    0   Buttons [[bksp], [1->9], [oct]]
+ * Result:    0   Buttons [[bksp], [1->9], [bksp]]
+ * Result:    0   Buttons [[bksp], [oct]]
+ * Result:    9   Buttons [[bksp], [oct], [9]]
+ * Result:    0   Buttons [[bksp], [oct], [*9]]
+ * Result:    0   Buttons [[bksp], [oct], [/2]]
+ * Result:    0   Buttons [[bksp], [oct], [1->9]]
+ * Result:    0   Buttons [[bksp], [oct], [oct]]
+ * Result:    0   Buttons [[bksp], [oct], [bksp]]
  * Result:    0   Buttons [[bksp], [bksp]]
+ * Result:    9   Buttons [[bksp], [bksp], [9]]
+ * Result:    0   Buttons [[bksp], [bksp], [*9]]
+ * Result:    0   Buttons [[bksp], [bksp], [/2]]
+ * Result:    0   Buttons [[bksp], [bksp], [1->9]]
+ * Result:    0   Buttons [[bksp], [bksp], [oct]]
  * Result:    0   Buttons [[bksp], [bksp], [bksp]]
  * 
  * 
- * Result Part 1 3434
+ * Result Part 1 4268
  * Result Part 2 0
  */
 
