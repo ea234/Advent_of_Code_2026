@@ -159,12 +159,62 @@ import java.util.stream.Collectors;
  * Hier werden danach auch alle Knoten mit weniger als 4 Verbindungen betrachtet.
  * 
  * 
-
+ * Input 7-8;6-9,8;1-4,6;5-7,6,2;9-2,4;3-1;8-3
+ * 
+ * creating light list from input ---------------------------------------------------------
+ * 
+ * Input String 7-8
+ * Input String 6-9,8
+ * Input String 1-4,6
+ * Input String 5-7,6,2
+ * Input String 9-2,4
+ * Input String 3-1
+ * Input String 8-3
+ * 
+ * Light-ID    2   Connections  2   Connects to    5      9   null   null
+ * 2 node 7
+ * Light-ID    9   Connections  3   Connects to    6      2      4   null
+ * Light-ID    4   Connections  2   Connects to    1      9   null   null
+ * 
+ * 
+ * Edge 1 Light-ID    2   Connections  2   Connects to    5      9   null   null
+ * Edge 2 Light-ID    3   Connections  2   Connects to    1      8   null   null
+ * Edge 3 Light-ID    4   Connections  2   Connects to    1      9   null   null
+ * Edge 4 Light-ID    7   Connections  2   Connects to    8      5   null   null
+ * 
+ * 
+ * AirPortLight List ----------------------------------------------------------------------
+ * 
+ * Light-ID null   Connections  0   Connects to null   null   null   null
+ * Light-ID    1   Connections  3   Connects to    4      6      3   null
+ * Light-ID    2   Connections  2   Connects to    5      9   null   null
+ * Light-ID    3   Connections  2   Connects to    1      8   null   null
+ * Light-ID    4   Connections  2   Connects to    1      9   null   null
+ * Light-ID    5   Connections  3   Connects to    7      6      2   null
+ * Light-ID    6   Connections  4   Connects to    9      8      1      5
+ * Light-ID    7   Connections  2   Connects to    8      5   null   null
+ * Light-ID    8   Connections  3   Connects to    7      6      3   null
+ * Light-ID    9   Connections  3   Connects to    6      2      4   null
+ * 
+ * Number of Lights 10
+ * 
+ * 
+ * Result Part 1 0
+ * Result Part 2 0
+ * 
+ * 
+ *    2   5   7   .
+ *    9   .   .   .
+ *    4   .   .   .
+ *    .   .   .   .
+ * 
  * </pre>
  */
 public class Day06_ObscuredAirfield
 {
   private static HashMap< String, AirPortLight > hash_map_light = new HashMap< String, AirPortLight >();
+
+  private static Properties                      prop_map       = null;
 
   public static void main( String[] args )
   {
@@ -177,7 +227,6 @@ public class Day06_ObscuredAirfield
     catch ( Exception e )
     {
       wl( e.getMessage() );
-
       e.printStackTrace();
     }
 
@@ -239,6 +288,7 @@ public class Day06_ObscuredAirfield
              * Connect the inner light instance to the outer light id (inner -> outer)
              */
             inner_light_instance.addConnection( light_id_cur );
+
           }
         }
       }
@@ -246,10 +296,8 @@ public class Day06_ObscuredAirfield
 
     wl( "" );
 
-    hash_map_light.forEach( ( s, air_port_light ) -> {  air_port_light.resetVisitedFrom();  } );
-
     /*
-     * determine the edges
+     * Find the edges
      */
 
     AirPortLight edge_1 = null;
@@ -263,46 +311,31 @@ public class Day06_ObscuredAirfield
 
       if ( air_port_light.getConnectCount() == 2 )
       {
-             if ( edge_1 == null ) { edge_1 = air_port_light; }
-        else if ( edge_2 == null ) { edge_2 = air_port_light; }
-        else if ( edge_3 == null ) { edge_3 = air_port_light; }
-        else if ( edge_4 == null ) { edge_4 = air_port_light; }
+        if ( edge_1 == null )
+        {
+          edge_1 = air_port_light;
+        }
+        else if ( edge_2 == null )
+        {
+          edge_2 = air_port_light;
+        }
+        else if ( edge_3 == null )
+        {
+          edge_3 = air_port_light;
+        }
+        else if ( edge_4 == null )
+        {
+          edge_4 = air_port_light;
+        }
       }
     }
 
-//    
-//    edge_1.incVisitCount( null, 0, 0, hash_map_light.size() / 2 );
-//    edge_2.incVisitCount( null, 0, 0, hash_map_light.size() / 2 );
-//    edge_3.incVisitCount( null, 0, 0, hash_map_light.size() / 2 );
-//    edge_4.incVisitCount( null, 0, 0, hash_map_light.size() / 2 );
-//
+    prop_map = null;
 
-    edge_1.incVisitCount( null, 0, 0, hash_map_light.size() );
-
-    hash_map_light.forEach( ( s, air_port_light ) -> { air_port_light.resetVisitedFrom(); } );
-
-    edge_2.incVisitCount( null, 0, 0, hash_map_light.size() );
-    
-    hash_map_light.forEach( ( s, air_port_light ) -> { air_port_light.resetVisitedFrom(); } );
-
-    edge_3.incVisitCount( null, 0, 0, hash_map_light.size() );
-    
-    hash_map_light.forEach( ( s, air_port_light ) -> { air_port_light.resetVisitedFrom(); } );
-
-    edge_4.incVisitCount( null, 0, 0, hash_map_light.size() );
-
-
-    AirPortLight max_visided = edge_1;
-
-    for ( Map.Entry< String, AirPortLight > entry : hash_map_light.entrySet() )
-    {
-      AirPortLight air_port_light = entry.getValue();
-
-      if ( air_port_light.getVisitCount() > max_visided.getVisitCount() )
-      {
-        max_visided = air_port_light;
-      }
-    }
+    /*
+     * Start the grid creation search 
+     */
+    edge_1.startCreateGrid( null, 0, 0 );
 
     wl( "" );
     wl( "" );
@@ -310,8 +343,6 @@ public class Day06_ObscuredAirfield
     wl( "Edge 2 " + edge_2.toString() );
     wl( "Edge 3 " + edge_3.toString() );
     wl( "Edge 4 " + edge_4.toString() );
-    wl( "" );
-    wl( "Max V " + max_visided.toString() );
     wl( "" );
 
     if ( pKnzDebug )
@@ -331,6 +362,53 @@ public class Day06_ObscuredAirfield
     wl( "Result Part 2 " + result_part_02 );
     wl( "" );
     wl( "" );
+
+    wl( getDebugGrid( "", " %3s", prop_map, 0, 0, max_row + 2, max_col + 2 ) );
+
+  }
+
+  private static int max_col = 0;
+
+  private static int max_row = 0;
+
+  public static void setGrid( int pRow, int pCol, String pID )
+  {
+    if ( prop_map == null )
+    {
+      prop_map = new Properties();
+
+      max_col = 0;
+      max_row = 0;
+    }
+
+    prop_map.setProperty( "R" + pRow + "C" + pCol, pID );
+
+    if ( pCol > max_col )
+    {
+      max_col = pCol;
+    }
+
+    if ( pRow > max_row )
+    {
+      max_row = pRow;
+    }
+  }
+
+  private static String getDebugGrid( String pPrefix, String pFormat, Properties pProperties, long pFromRow, long pFromCol, long pToRow, long pToCol )
+  {
+    String result_key = "";
+
+    for ( int cur_row = (int) pFromRow; cur_row < pToRow; cur_row++ )
+    {
+      for ( int cur_col = (int) pFromCol; cur_col < pToCol; cur_col++ )
+      {
+        result_key += String.format( pFormat, pProperties.getProperty( pPrefix + "R" + cur_row + "C" + cur_col, "." ) );
+      }
+
+      result_key += "\n";
+    }
+
+    return result_key;
   }
 
   private static List< String > getListProd()
@@ -392,76 +470,21 @@ public class Day06_ObscuredAirfield
 
     private String connect_id_4  = null;
 
+    private int    node_row      = 0;
+
+    private int    node_col      = 0;
+
+    private String node_top      = null;
+
+    private String node_left     = null;
+
+    private String node_bottom   = null;
+
+    private String node_right    = null;
+
     private String connect_save  = "";
 
     private int    connect_count = 0;
-
-    private int    visit_count   = 0;
-
-    private String visited_from  = "";
-
-    public void resetVisitedFrom()
-    {
-      visited_from = "";
-    }
-
-    public int getVisitCount()
-    {
-      return visit_count;
-    }
-
-    public String getID()
-    {
-      return id;
-    }
-
-    public void incVisitCount( AirPortLight pVisitedFrom, int pAddAmount, int pCurNr, int pMaxNr )
-    {
-      if ( pVisitedFrom != null )
-      {
-        /*
-         * Dont save doubles
-         */
-        if ( visited_from.contains( "," + pVisitedFrom.getID() + "," ) )
-        {
-          return;
-        }
-
-        visited_from += "," + pVisitedFrom.getID() + ",";
-      }
-
-      if ( pCurNr > pMaxNr )
-      {
-        return;
-      }
-
-      visit_count += pCurNr;
-
-      var conn_light = getHashMapLight( connect_id_1 );
-
-      conn_light.incVisitCount( this, pCurNr + 1, pCurNr + 1, pMaxNr );
-
-      if ( connect_id_2 != null )
-      {
-        conn_light = getHashMapLight( connect_id_2 );
-
-        conn_light.incVisitCount( this, pCurNr + 1, pCurNr + 1, pMaxNr );
-      }
-
-      if ( connect_id_3 != null )
-      {
-        conn_light = getHashMapLight( connect_id_3 );
-
-        conn_light.incVisitCount( this, pCurNr + 1, pCurNr + 1, pMaxNr );
-      }
-
-      if ( connect_id_4 != null )
-      {
-        conn_light = getHashMapLight( connect_id_4 );
-
-        conn_light.incVisitCount( this, pCurNr + 1, pCurNr + 1, pMaxNr );
-      }
-    }
 
     public AirPortLight( String pID )
     {
@@ -482,10 +505,22 @@ public class Day06_ObscuredAirfield
       /*
        * Find a variable to store this connection
        */
-           if ( connect_id_1 == null ) { connect_id_1 = pID; }
-      else if ( connect_id_2 == null ) { connect_id_2 = pID; }
-      else if ( connect_id_3 == null ) { connect_id_3 = pID; }
-      else if ( connect_id_4 == null ) { connect_id_4 = pID; }
+      if ( connect_id_1 == null )
+      {
+        connect_id_1 = pID;
+      }
+      else if ( connect_id_2 == null )
+      {
+        connect_id_2 = pID;
+      }
+      else if ( connect_id_3 == null )
+      {
+        connect_id_3 = pID;
+      }
+      else if ( connect_id_4 == null )
+      {
+        connect_id_4 = pID;
+      }
 
       /*
        * Save the ID to prevent double savings
@@ -512,8 +547,358 @@ public class Day06_ObscuredAirfield
 
     public String toString()
     {
-      return String.format( "Vcount %5d  Light-ID %4s   Connections %2d   Connects to %4s   %4s   %4s   %4s", visit_count, id, connect_count, connect_id_1, connect_id_2, connect_id_3, connect_id_4 );
+      return String.format( "Light-ID %4s   Connections %2d   Connects to %4s   %4s   %4s   %4s", id, connect_count, connect_id_1, connect_id_2, connect_id_3, connect_id_4 );
     }
+
+    public String getFirstID( String pAusschlussID )
+    {
+      if ( ( connect_id_1 == null ) && ( !connect_id_1.equals( pAusschlussID ) ) ) { return connect_id_1; }
+
+      if ( ( connect_id_2 == null ) && ( !connect_id_2.equals( pAusschlussID ) ) ) { return connect_id_2; }
+
+      if ( ( connect_id_3 == null ) && ( !connect_id_3.equals( pAusschlussID ) ) ) { return connect_id_3; }
+
+      if ( ( connect_id_4 == null ) && ( !connect_id_4.equals( pAusschlussID ) ) ) { return connect_id_4; }
+
+      return null;
+
+    }
+
+    public String getFirstIDWithXConnection( String pAusschlussID, int pConnectionCount )
+    {
+      if ( ( connect_id_1 != null ) && ( !connect_id_1.equals( pAusschlussID ) ) )
+      {
+        var air_port_light = getHashMapLight( connect_id_1 );
+
+        if ( air_port_light.getConnectCount() == pConnectionCount )
+        {
+          return connect_id_1;
+        }
+      }
+
+      if ( ( connect_id_2 != null ) && ( !connect_id_2.equals( pAusschlussID ) ) )
+      {
+        var air_port_light = getHashMapLight( connect_id_2 );
+
+        if ( air_port_light.getConnectCount() == pConnectionCount )
+        {
+          return connect_id_2;
+        }
+      }
+
+      if ( ( connect_id_3 != null ) && ( !connect_id_3.equals( pAusschlussID ) ) )
+      {
+        var air_port_light = getHashMapLight( connect_id_3 );
+
+        if ( air_port_light.getConnectCount() == pConnectionCount )
+        {
+          return connect_id_3;
+        }
+      }
+
+      if ( ( connect_id_4 != null ) && ( !connect_id_4.equals( pAusschlussID ) ) )
+      {
+        var air_port_light = getHashMapLight( connect_id_4 );
+
+        if ( air_port_light.getConnectCount() == pConnectionCount )
+        {
+          return connect_id_4;
+        }
+      }
+
+      return null;
+
+    }
+
+    public int startCreateGrid( String pFromID, int pRow, int pCol )
+    {
+      setGrid( pRow, pCol, id );
+
+      wl( this.toString() );
+
+      if ( pCol > 2000 ) return 0;
+
+      /*
+       * The ID for the top node comes from the parameter "pFromID"
+       */
+      node_top = pFromID;
+
+      /*
+       * For Column 0 there is no left node.
+       */
+      node_left = null;
+
+      if ( node_top == null )
+      {
+        node_right = getFirstID( "no_exception_id" );
+
+        node_bottom = getFirstID( node_right );
+      }
+      else
+      {
+
+        if ( this.getConnectCount() == 2 )
+        {
+          /*
+           * If this instance only has 2 Connections and it is not 
+           * the start edge (that would be row 0 and with a null reference 
+           * to the top node), the second edge is found.
+           * 
+           * There is no bottom node
+           */
+          node_bottom = null;
+        }
+        else
+        {
+          /*
+           * Bottom ID
+           * First try to find a node with 3 Connections.
+           * If there is no node with 3 connections, than find
+           * a node with 2 connections.
+           */
+          node_bottom = getFirstIDWithXConnection( pFromID, 3 );
+
+          if ( node_bottom == null )
+          {
+            node_bottom = getFirstIDWithXConnection( pFromID, 2 );
+          }
+        }
+      }
+      
+      /*
+       * ************************************************************
+       * COL Search
+       * ************************************************************
+       */
+
+      var air_port_light = getHashMapLight( node_right );
+
+      if ( node_top == null )
+      {
+        air_port_light.startColSearchForRow0( id, pRow, pCol + 1 );
+      }
+      else
+      {
+        //air_port_light.startColSearchForRowX( id, pRow + 1, pCol );
+      }
+
+      /*
+       * ************************************************************
+       * ROW Search
+       * ************************************************************
+       */
+      if ( node_bottom != null )
+      {
+        air_port_light = getHashMapLight( node_bottom );
+
+        air_port_light.startCreateGrid( id, pRow + 1, pCol );
+      }
+
+      return 0;
+    }
+
+    public void startColSearchForRow0( String pFromID, int pRow, int pCol )
+    {
+      setGrid( pRow, pCol, id );
+
+      if ( pCol > 2000 ) return;
+
+      /*
+       * top node from the properties
+       * The key for the top is: "R" + ( pRow - 1 )  + "C" + pCol 
+       * Is there is no value, the id for the top node will be null.
+       * If there is a value, than its the value from a previous row search
+       */
+      node_top = prop_map.getProperty( "R" + ( pRow - 1 ) + "C" + pCol );
+
+      /*
+       * left node 
+       * The left node is the node from which the process entered this function.
+       */
+      node_left = pFromID;
+
+      /*
+       * 
+       */
+
+      if ( getConnectCount() == 2 )
+      {
+        /*
+         * Since the Algorithm is in the first row  
+         * and the current node only has 2 Connections, 
+         * an Edge is found. 
+         * 
+         * There is no right node.
+         * 
+         */
+
+        node_right = null;
+
+        node_bottom = null;
+
+        return;
+      }
+
+      int max_node_count = 3;
+
+      /*
+       * right node
+       * Get the first node with 3 connections, which isnt the from id
+       */
+      node_right = getFirstIDWithXConnection( pFromID, max_node_count );
+
+      /*
+       * If there is no node with 3 connections, try a node with 2 connections
+       */
+      if ( node_right == null )
+      {
+        max_node_count--;
+
+        node_right = getFirstIDWithXConnection( pFromID, max_node_count );
+
+        if ( node_right != null )
+        {
+          wl( "2 node " + node_right );
+        }
+      }
+
+      node_bottom = null;
+
+      /*
+       * Next Colum 
+       */
+      var air_port_light = getHashMapLight( node_right );
+
+      air_port_light.startColSearchForRow0( id, pRow, pCol + 1 );
+    }
+
+    public void startColSearchForRowX( String pFromID, int pRow, int pCol )
+    {
+      setGrid( pRow, pCol, id );
+
+      wl( this.toString() );
+
+      if ( pCol > 4 ) return;
+
+      /*
+       * top node from the properties
+       * The key for the top is: "R" + ( pRow - 1 )  + "C" + pCol 
+       * Is there is no value, the id for the top node will be null.
+       * If there is a value, than its the value from a previous row search
+       */
+      node_top = prop_map.getProperty( "R" + ( pRow - 1 ) + "C" + pCol );
+
+      /*
+       * left node 
+       * The left node is the node from which the process entered this function.
+       */
+      node_left = pFromID;
+
+      /*
+       * 
+       */
+
+      if ( getConnectCount() == 3 )
+      {
+        /*
+         * Since the Algorithm is in the first row  
+         * and the current node only has 2 Connections, 
+         * an Edge is found. 
+         * 
+         * There is no right node.
+         * 
+         */
+
+        node_right = null;
+
+        node_bottom = null;
+
+        return;
+      }
+
+      int max_node_count = 3;
+
+      /*
+       * right node
+       * Get the first node with 3 connections, which isnt the from id
+       */
+      node_right = getFirstIDWithXConnection( pFromID, max_node_count );
+
+      /*
+       * If there is no node with 3 connections, try a node with 2 connections
+       */
+      if ( node_right == null )
+      {
+        max_node_count--;
+
+        node_right = getFirstIDWithXConnection( pFromID, max_node_count );
+
+        if ( node_right != null )
+        {
+          wl( "2 node " + node_right );
+        }
+      }
+
+      node_bottom = null;
+
+      /*
+       * Next Colum 
+       */
+      var air_port_light = getHashMapLight( node_right );
+
+      air_port_light.startColSearchForRow0( id, pRow, pCol + 1 );
+    }
+
+    /*
+     * EckpunktAusgang = die erste Ecke mit nur 2 Verbindungen
+     * EckpunktSpalte1 = die mit dem ersten Algorithmus gefundene Ecke
+     * EckpunktZeile1  = die mit dem zweiten Algorithmus gefundene Ecke
+     * 
+     * Demnach ist 
+     * EckpunktAusgang = R0S0     - Row 0 und Spalte 0
+     * EckpunktSpalte1 = R0S(n)   - Row 0 und Spalte n, wobei n die durch rekursion ermittelte Anzahl von Spalten ist
+     * EckpunktZeile1  = R(n)S0   - Row n und Spalte 0, wobei n die durch rekurstion ermittelte Anzahl von Zeilen ist.
+     * 
+     * ----------------------------------------------------------------------
+     * Startpunkt ist EckpunktAusgang
+     * 
+     * Dieser Eckpunkt wird bei Row 0 und Spalte 0 platziert.
+     * 
+     * Dieser Eckpunkt hat 2 Verbindungen.
+     * Diese 2 Verbindungen kennen sich nicht, da es keine diagonalen Verbindungen gibt. 
+     * 
+     * Eine dieser Verbindungen wird ausgewählt um Koordinate R0C1 zu werden.
+     * 
+     * ---- Ermittlung der Spaltenanzahl ----
+     * 
+     * Suche die beiden Verbindungen, welche ihrerseits nur 3 Verbindungen haben
+     * Es wird intern die erste Zeile erstellt.
+     * Die Ausrichtung der Ecken ist egal, daher kann mit einer Ecke angefangen werden.
+     * 
+     * Davon wird eine Verbindung ausgesucht, und zur nächsten spalte gekürt.
+     * 
+     * Es wird zu der eben erwählten ID gewechselt.
+     * 
+     * Dort werden die beiden verbindungen gesucht, welche weniger als 4 Verbindungen habe.
+     * 
+     * Die Verbindung, von der man gekommen ist wird ausgeschlossen.
+     * Das wäre ein Rückschritt zum Vorgänger.
+     * Es muss aber der Schritt zum Nachfolger gemacht werden.
+     * 
+     * Der aktuelle Knoten wird als "R" + pCurRow + "C" + pCurCol einer Propertie map gespeichert.
+     * (= aufbau einer Map in einer Hashmap)
+     * 
+     * Es werden diese Schritte solange ausgeführt, bis ein Knoten mit nur 2 Verbindungen gefunden wird.
+     * Das ist die erste Ecke auf die man gestossen ist.
+     * 
+     * Es wird die Rekursion aufgelöst. Es wird die Anzahl der Spalten zurückgegeben.
+     * 
+     * ---- Ermittlung der Zeilenanzahl ----
+     * Danach wird bei der Ausgangsecke die andere Verbindung gewählt.
+     * 
+     * Hier werden danach auch alle Knoten mit weniger als 4 Verbindungen betrachtet.
+     */
   }
+
 
 }
