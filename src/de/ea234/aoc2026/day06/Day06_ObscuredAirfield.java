@@ -1,9 +1,12 @@
 package de.ea234.aoc2026.day06;
 
-import java.util.ArrayList;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
@@ -12,11 +15,10 @@ import java.util.stream.Collectors;
  * --- Day 6: Obscured Airfield ---
  * https://adventofcode.com/2026/day/6
  * 
+ * https://www.reddit.com/r/adventofcode/comments/1ye1n5c/2026_day_6_solutions
  * 
+ * https://github.com/ea234/Advent_of_Code_2026/blob/main/src/de/ea234/aoc2026/day06/Day06_ObscuredAirfield.java
  * 
- * 
- * 
- * -----------------------------------------------
  * Grundlegend
  * - Gesucht wird ein Grid mit einer ungeraden Anzahl von zeilen und spalten, 
  *   da es sonst keinen mittelpunkt geben würde.
@@ -42,7 +44,6 @@ import java.util.stream.Collectors;
  * Lichter an den Kannten haben 3 Verbindungen
  * 
  *  
- * 
  * Input 7-8;6-9,8;1-4,6;5-7,6,2;9-2,4;3-1;8-3
  * 
  * creating light list from input ---------------------------------------------------------
@@ -56,19 +57,32 @@ import java.util.stream.Collectors;
  * Input String 8-3
  * 
  * 
+ * 
+ * Edge 1 Vcount     8  Light-ID    2   Connections  2   Connects to    5      9   null   null
+ * Edge 2 Vcount     0  Light-ID    3   Connections  2   Connects to    1      8   null   null
+ * Edge 3 Vcount     0  Light-ID    4   Connections  2   Connects to    1      9   null   null
+ * Edge 4 Vcount     6  Light-ID    7   Connections  2   Connects to    8      5   null   null
+ * 
+ * Max V Vcount    17  Light-ID    9   Connections  3   Connects to    6      2      4   null
+ * 
+ * 
  * AirPortLight List ----------------------------------------------------------------------
  * 
- * Light-ID    1   Connections  3   Connects to    4      6      3   null
- * Light-ID    2   Connections  2   Connects to    5      9   null   null
- * Light-ID    3   Connections  2   Connects to    1      8   null   null
- * Light-ID    4   Connections  2   Connects to    1      9   null   null
- * Light-ID    5   Connections  3   Connects to    7      6      2   null
- * Light-ID    6   Connections  4   Connects to    9      8      1      5
- * Light-ID    7   Connections  2   Connects to    8      5   null   null
- * Light-ID    8   Connections  3   Connects to    7      6      3   null
- * Light-ID    9   Connections  3   Connects to    6      2      4   null
+ * Vcount    11  Light-ID    1   Connections  3   Connects to    4      6      3   null
+ * Vcount     8  Light-ID    2   Connections  2   Connects to    5      9   null   null
+ * Vcount     0  Light-ID    3   Connections  2   Connects to    1      8   null   null
+ * Vcount     0  Light-ID    4   Connections  2   Connects to    1      9   null   null
+ * Vcount    15  Light-ID    5   Connections  3   Connects to    7      6      2   null
+ * Vcount    14  Light-ID    6   Connections  4   Connects to    9      8      1      5
+ * Vcount     6  Light-ID    7   Connections  2   Connects to    8      5   null   null
+ * Vcount    13  Light-ID    8   Connections  3   Connects to    7      6      3   null
+ * Vcount    17  Light-ID    9   Connections  3   Connects to    6      2      4   null
  * 
  * Number of Lights 9
+ * 
+ * 
+ * Result Part 1 0
+ * Result Part 2 0
  * 
  * 
  * 4--9--2     4--1--3     3--8--7     3--8--7
@@ -78,15 +92,25 @@ import java.util.stream.Collectors;
  * 3--8--7     2--5--7     4--9--2     4--9--2
  * 
  * 
- * Result Part 1 0
- * Result Part 2 0
+ * ---------------------------------------------------------------------------------------------- 
+ * Edge 1 Vcount    30  Light-ID  294   Connections  2   Connects to  690     76   null   null
+ * Edge 2 Vcount  1308  Light-ID 1136   Connections  2   Connects to  555   1341   null   null
+ * Edge 3 Vcount  2658  Light-ID 1674   Connections  2   Connects to  460    354   null   null
+ * Edge 4 Vcount    26  Light-ID  491   Connections  2   Connects to 1349   1586   null   null
+ * 
+ * Max V Vcount  6722  Light-ID  621   Connections  4   Connects to  961    780    142    761
+ * 
+ * 
+ * Number of Lights 1681
+ * 
+ * 
+ *  621 - To Low
+ * 1463 - To High
  * 
  * </pre>
  */
 public class Day06_ObscuredAirfield
 {
-  private static final char SEPERATOR_CHAR = '-';
-
   private static HashMap< String, AirPortLight > hash_map_light = new HashMap< String, AirPortLight >();
 
   public static void main( String[] args )
@@ -94,10 +118,13 @@ public class Day06_ObscuredAirfield
     try
     {
       calculatePart01( "7-8;6-9,8;1-4,6;5-7,6,2;9-2,4;3-1;8-3", true );
+
+      //calculate01( getListProd(), false );
     }
     catch ( Exception e )
     {
       wl( e.getMessage() );
+
       e.printStackTrace();
     }
 
@@ -112,6 +139,8 @@ public class Day06_ObscuredAirfield
 
     calculate01( converted_string_list, pKnzDebug );
   }
+
+  private static final char SEPERATOR_CHAR = '-';
 
   private static void calculate01( List< String > pListInput, boolean pKnzDebug ) throws Exception
   {
@@ -128,7 +157,7 @@ public class Day06_ObscuredAirfield
       if ( !input_str.isBlank() )
       {
         wl( "Input String " + input_str );
-        
+
         var index_dash = input_str.indexOf( SEPERATOR_CHAR );
 
         if ( index_dash > 0 )
@@ -140,37 +169,104 @@ public class Day06_ObscuredAirfield
           var light_conected_to_list = Arrays.stream( light_conected_to_str.split( "," ) ).map( String::trim ).collect( Collectors.toList() );
 
           var outer_light_instance = getHashMapLight( light_id_cur );
-          
-          for (String light_id_connected : light_conected_to_list)
+
+          for ( String light_id_connected : light_conected_to_list )
           {
             /*
              * Set a connection to the light id (outer -> inner)
              */
             outer_light_instance.addConnection( light_id_connected );
-            
+
             /*
              * Get the instance for the connected light id from the hashmap.
              */
             var inner_light_instance = getHashMapLight( light_id_connected );
-            
+
             /*
              * Connect the inner light instance to the outer light id (inner -> outer)
              */
             inner_light_instance.addConnection( light_id_cur );
-            
-          } 
+          }
         }
       }
     }
 
     wl( "" );
+
+    hash_map_light.forEach( ( s, air_port_light ) -> {  air_port_light.resetVisitedFrom();  } );
+
+    /*
+     * determine the edges
+     */
+
+    AirPortLight edge_1 = null;
+    AirPortLight edge_2 = null;
+    AirPortLight edge_3 = null;
+    AirPortLight edge_4 = null;
+
+    for ( Map.Entry< String, AirPortLight > entry : hash_map_light.entrySet() )
+    {
+      AirPortLight air_port_light = entry.getValue();
+
+      if ( air_port_light.getConnectCount() == 2 )
+      {
+             if ( edge_1 == null ) { edge_1 = air_port_light; }
+        else if ( edge_2 == null ) { edge_2 = air_port_light; }
+        else if ( edge_3 == null ) { edge_3 = air_port_light; }
+        else if ( edge_4 == null ) { edge_4 = air_port_light; }
+      }
+    }
+
+//    
+//    edge_1.incVisitCount( null, 0, 0, hash_map_light.size() / 2 );
+//    edge_2.incVisitCount( null, 0, 0, hash_map_light.size() / 2 );
+//    edge_3.incVisitCount( null, 0, 0, hash_map_light.size() / 2 );
+//    edge_4.incVisitCount( null, 0, 0, hash_map_light.size() / 2 );
+//
+
+    edge_1.incVisitCount( null, 0, 0, hash_map_light.size() );
+
+    hash_map_light.forEach( ( s, air_port_light ) -> { air_port_light.resetVisitedFrom(); } );
+
+    edge_2.incVisitCount( null, 0, 0, hash_map_light.size() );
     
-    if ( pKnzDebug ) 
+    hash_map_light.forEach( ( s, air_port_light ) -> { air_port_light.resetVisitedFrom(); } );
+
+    edge_3.incVisitCount( null, 0, 0, hash_map_light.size() );
+    
+    hash_map_light.forEach( ( s, air_port_light ) -> { air_port_light.resetVisitedFrom(); } );
+
+    edge_4.incVisitCount( null, 0, 0, hash_map_light.size() );
+
+
+    AirPortLight max_visided = edge_1;
+
+    for ( Map.Entry< String, AirPortLight > entry : hash_map_light.entrySet() )
+    {
+      AirPortLight air_port_light = entry.getValue();
+
+      if ( air_port_light.getVisitCount() > max_visided.getVisitCount() )
+      {
+        max_visided = air_port_light;
+      }
+    }
+
+    wl( "" );
+    wl( "" );
+    wl( "Edge 1 " + edge_1.toString() );
+    wl( "Edge 2 " + edge_2.toString() );
+    wl( "Edge 3 " + edge_3.toString() );
+    wl( "Edge 4 " + edge_4.toString() );
+    wl( "" );
+    wl( "Max V " + max_visided.toString() );
+    wl( "" );
+
+    if ( pKnzDebug )
     {
       wl( "" );
       wl( "AirPortLight List ----------------------------------------------------------------------" );
       wl( "" );
-      
+
       hash_map_light.forEach( ( s, air_port_light ) -> wl( air_port_light.toString() ) );
     }
 
@@ -184,35 +280,51 @@ public class Day06_ObscuredAirfield
     wl( "" );
   }
 
+  private static List< String > getListProd()
+  {
+    List< String > string_array = null;
+
+    String datei_input = "/mnt/hd4tbb/daten/zdownload/advent_of_code_2026__day06_input.txt";
+
+    try
+    {
+      string_array = Files.readAllLines( Path.of( datei_input ) );
+    }
+    catch ( IOException e )
+    {
+      e.printStackTrace();
+    }
+
+    return string_array;
+  }
+
   private static void wl( String pString ) // wl = short for "write log"
   {
     System.out.println( pString );
   }
-  
-  
-  private static AirPortLight getHashMapLight( String pID ) 
+
+  private static AirPortLight getHashMapLight( String pID )
   {
     /*
      * Try to get the AirPortLight from the hash map.
      */
     var airport_light = hash_map_light.get( pID );
-    
+
     /*
      * If the AirPortLight with that ID was not found,
      * create it and save it in the hash map.
      */
-    if ( airport_light == null ) 
+    if ( airport_light == null )
     {
       airport_light = new AirPortLight( pID );
-      
+
       hash_map_light.put( pID, airport_light );
     }
-    
+
     /*
      * Return the instance 
      */
     return airport_light;
-
   }
 
   private static class AirPortLight
@@ -231,6 +343,73 @@ public class Day06_ObscuredAirfield
 
     private int    connect_count = 0;
 
+    private int    visit_count   = 0;
+
+    private String visited_from  = "";
+
+    public void resetVisitedFrom()
+    {
+      visited_from = "";
+    }
+
+    public int getVisitCount()
+    {
+      return visit_count;
+    }
+
+    public String getID()
+    {
+      return id;
+    }
+
+    public void incVisitCount( AirPortLight pVisitedFrom, int pAddAmount, int pCurNr, int pMaxNr )
+    {
+      if ( pVisitedFrom != null )
+      {
+        /*
+         * Dont save doubles
+         */
+        if ( visited_from.contains( "," + pVisitedFrom.getID() + "," ) )
+        {
+          return;
+        }
+
+        visited_from += "," + pVisitedFrom.getID() + ",";
+      }
+
+      if ( pCurNr > pMaxNr )
+      {
+        return;
+      }
+
+      visit_count += pCurNr;
+
+      var conn_light = getHashMapLight( connect_id_1 );
+
+      conn_light.incVisitCount( this, pCurNr + 1, pCurNr + 1, pMaxNr );
+
+      if ( connect_id_2 != null )
+      {
+        conn_light = getHashMapLight( connect_id_2 );
+
+        conn_light.incVisitCount( this, pCurNr + 1, pCurNr + 1, pMaxNr );
+      }
+
+      if ( connect_id_3 != null )
+      {
+        conn_light = getHashMapLight( connect_id_3 );
+
+        conn_light.incVisitCount( this, pCurNr + 1, pCurNr + 1, pMaxNr );
+      }
+
+      if ( connect_id_4 != null )
+      {
+        conn_light = getHashMapLight( connect_id_4 );
+
+        conn_light.incVisitCount( this, pCurNr + 1, pCurNr + 1, pMaxNr );
+      }
+    }
+
     public AirPortLight( String pID )
     {
       id = pID;
@@ -246,11 +425,11 @@ public class Day06_ObscuredAirfield
       {
         return;
       }
-      
+
       /*
        * Find a variable to store this connection
        */
-      if ( connect_id_1 == null ) { connect_id_1 = pID; }
+           if ( connect_id_1 == null ) { connect_id_1 = pID; }
       else if ( connect_id_2 == null ) { connect_id_2 = pID; }
       else if ( connect_id_3 == null ) { connect_id_3 = pID; }
       else if ( connect_id_4 == null ) { connect_id_4 = pID; }
@@ -264,23 +443,23 @@ public class Day06_ObscuredAirfield
        * Increase connection count
        */
       connect_count++;
-      
-      if ( connect_count > 4 ) 
+
+      if ( connect_count > 4 )
       {
         wl( "ERROR - Connection count > 4 " + id );
-        
+
         throw new Exception( "ERROR - Connection count > 4 " + id );
       }
     }
-    
+
     public int getConnectCount()
     {
       return connect_count;
     }
-    
+
     public String toString()
     {
-      return String.format( "Light-ID %4s   Connections %2d   Connects to %4s   %4s   %4s   %4s", id, connect_count, connect_id_1, connect_id_2, connect_id_3, connect_id_4 );
+      return String.format( "Vcount %5d  Light-ID %4s   Connections %2d   Connects to %4s   %4s   %4s   %4s", visit_count, id, connect_count, connect_id_1, connect_id_2, connect_id_3, connect_id_4 );
     }
   }
 
