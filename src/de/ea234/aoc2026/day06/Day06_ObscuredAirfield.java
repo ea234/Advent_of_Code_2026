@@ -107,6 +107,59 @@ import java.util.stream.Collectors;
  *  621 - To Low
  * 1463 - To High
  * 
+ * ----------------------------------------------------------------------------------------------------------------
+ * Neuer Algorithmus:
+ * 
+ * EckpunktAusgang = die erste Ecke mit nur 2 Verbindungen
+ * EckpunktSpalte1 = die mit dem ersten Algorithmus gefundene Ecke
+ * EckpunktZeile1  = die mit dem zweiten Algorithmus gefundene Ecke
+ * 
+ * Demnach ist 
+ * EckpunktAusgang = R0S0     - Row 0 und Spalte 0
+ * EckpunktSpalte1 = R0S(n)   - Row 0 und Spalte n, wobei n die durch rekursion ermittelte Anzahl von Spalten ist
+ * EckpunktZeile1  = R(n)S0   - Row n und Spalte 0, wobei n die durch rekurstion ermittelte Anzahl von Zeilen ist.
+ * 
+ * ----------------------------------------------------------------------
+ * Startpunkt ist EckpunktAusgang
+ * 
+ * Dieser Eckpunkt wird bei Row 0 und Spalte 0 platziert.
+ * 
+ * Dieser Eckpunkt hat 2 Verbindungen.
+ * Diese 2 Verbindungen kennen sich nicht, da es keine diagonalen Verbindungen gibt. 
+ * 
+ * Eine dieser Verbindungen wird ausgewählt um Koordinate R0C1 zu werden.
+ * 
+ * ---- Ermittlung der Spaltenanzahl ----
+ * 
+ * Suche die beiden Verbindungen, welche ihrerseits nur 3 Verbindungen haben
+ * Es wird intern die erste Zeile erstellt.
+ * Die Ausrichtung der Ecken ist egal, daher kann mit einer Ecke angefangen werden.
+ * 
+ * Davon wird eine Verbindung ausgesucht, und zur nächsten spalte gekürt.
+ * 
+ * Es wird zu der eben erwählten ID gewechselt.
+ * 
+ * Dort werden die beiden verbindungen gesucht, welche weniger als 4 Verbindungen habe.
+ * 
+ * Die Verbindung, von der man gekommen ist wird ausgeschlossen.
+ * Das wäre ein Rückschritt zum Vorgänger.
+ * Es muss aber der Schritt zum Nachfolger gemacht werden.
+ * 
+ * Der aktuelle Knoten wird als "R" + pCurRow + "C" + pCurCol einer Propertie map gespeichert.
+ * (= aufbau einer Map in einer Hashmap)
+ * 
+ * Es werden diese Schritte solange ausgeführt, bis ein Knoten mit nur 2 Verbindungen gefunden wird.
+ * Das ist die erste Ecke auf die man gestossen ist.
+ * 
+ * Es wird die Rekursion aufgelöst. Es wird die Anzahl der Spalten zurückgegeben.
+ * 
+ * ---- Ermittlung der Zeilenanzahl ----
+ * Danach wird bei der Ausgangsecke die andere Verbindung gewählt.
+ * 
+ * Hier werden danach auch alle Knoten mit weniger als 4 Verbindungen betrachtet.
+ * 
+ * 
+
  * </pre>
  */
 public class Day06_ObscuredAirfield
