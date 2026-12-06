@@ -172,9 +172,13 @@ import java.util.stream.Collectors;
  * Input String 8-3
  * 
  * Light-ID    2   Connections  2   Connects to    5      9   null   null
- * 2 node 7
+ * Row   0  Col   1 Light-ID    5   Connections  3   Connects to    7      6      2   null
+ * Row   0  Col   2 Light-ID    7   Connections  2   Connects to    8      5   null   null
  * Light-ID    9   Connections  3   Connects to    6      2      4   null
+ * Row   1  Col   1 Light-ID    6   Connections  4   Connects to    9      8      1      5
+ * Row   1  Col   2 Light-ID    8   Connections  3   Connects to    7      6      3   null
  * Light-ID    4   Connections  2   Connects to    1      9   null   null
+ * Row   2  Col   1 Light-ID    1   Connections  3   Connects to    4      6      3   null
  * 
  * 
  * Edge 1 Light-ID    2   Connections  2   Connects to    5      9   null   null
@@ -185,7 +189,6 @@ import java.util.stream.Collectors;
  * 
  * AirPortLight List ----------------------------------------------------------------------
  * 
- * Light-ID null   Connections  0   Connects to null   null   null   null
  * Light-ID    1   Connections  3   Connects to    4      6      3   null
  * Light-ID    2   Connections  2   Connects to    5      9   null   null
  * Light-ID    3   Connections  2   Connects to    1      8   null   null
@@ -196,18 +199,77 @@ import java.util.stream.Collectors;
  * Light-ID    8   Connections  3   Connects to    7      6      3   null
  * Light-ID    9   Connections  3   Connects to    6      2      4   null
  * 
- * Number of Lights 10
+ * Number of Lights 9
  * 
+ * Result Part 1 2 / 2 1
+ * Result Part 1 3 / 2 1
+ * 
+ * Result Part 1 6
  * 
  * Result Part 1 0
  * Result Part 2 0
  * 
  * 
  *    2   5   7   .
- *    9   .   .   .
- *    4   .   .   .
+ *    9   6   8   .
+ *    4   1   3   .
+ *    .   3   .   .
  *    .   .   .   .
+
+
  * 
+ * Light-ID  294   Connections  2   Connects to  690     76   null   null
+ * Row   0  Col   1 Light-ID  690   Connections  3   Connects to   85     99    294   null
+ * Row   0  Col   2 Light-ID   99   Connections  3   Connects to  690    458   1119   null
+ * Row   0  Col   3 Light-ID 1119   Connections  3   Connects to   99    550    355   null
+ * Row   0  Col   4 Light-ID  550   Connections  3   Connects to  985    700   1119   null
+ * Row   0  Col   5 Light-ID  985   Connections  3   Connects to  550    368   1156   null
+ * Row   0  Col   6 Light-ID  368   Connections  3   Connects to  592    985    689   null
+ * Row   0  Col   7 Light-ID  689   Connections  3   Connects to  368    921    228   null
+ * Row   0  Col   8 Light-ID  921   Connections  3   Connects to 1551    372    689   null
+ * Row   0  Col   9 Light-ID  372   Connections  3   Connects to  921    576   1469   null
+ * Row   0  Col  10 Light-ID 1469   Connections  3   Connects to 1544    718    372   null
+ * Row   0  Col  11 Light-ID  718   Connections  3   Connects to 1469    754    591   null
+ * Row   0  Col  12 Light-ID  754   Connections  3   Connects to 1314    718     42   null
+ * Row   0  Col  13 Light-ID   42   Connections  3   Connects to  265    754     79   null
+ * Row   0  Col  14 Light-ID  265   Connections  3   Connects to   42   1407    240   null
+ * Row   0  Col  15 Light-ID  240   Connections  3   Connects to 1262    265   1124   null
+ * Row   0  Col  16 Light-ID 1262   Connections  3   Connects to  240    138    613   null
+ * Row   0  Col  17 Light-ID  138   Connections  3   Connects to 1478    407   1262   null
+ * Row   0  Col  18 Light-ID 1478   Connections  3   Connects to 1475     98    138   null
+ * Row   0  Col  19 Light-ID 1475   Connections  3   Connects to 1679   1478   1109   null
+ * Row   0  Col  20 Light-ID 1679   Connections  3   Connects to   32   1475   1436   null
+ * Row   0  Col  21 Light-ID 1436   Connections  3   Connects to 1450   1679   1283   null
+ * Row   0  Col  22 Light-ID 1283   Connections  3   Connects to  758   1436    910   null
+ * Row   0  Col  23 Light-ID  910   Connections  3   Connects to  639    929   1283   null
+ * Row   0  Col  24 Light-ID  929   Connections  3   Connects to  910   1556    482   null
+ * Row   0  Col  25 Light-ID 1556   Connections  3   Connects to  929    954   1264   null
+ * Row   0  Col  26 Light-ID  954   Connections  3   Connects to 1556   1309   1324   null
+ * Row   0  Col  27 Light-ID 1324   Connections  3   Connects to  954    448    753   null
+ * Row   0  Col  28 Light-ID  753   Connections  3   Connects to  129     92   1324   null
+ * Row   0  Col  29 Light-ID  129   Connections  3   Connects to 1350    753   1193   null
+ * Row   0  Col  30 Light-ID 1350   Connections  3   Connects to  129    978   1468   null
+ * Row   0  Col  31 Light-ID 1468   Connections  3   Connects to 1350   1094    382   null
+ * Row   0  Col  32 Light-ID  382   Connections  3   Connects to  601    428   1468   null
+ * Row   0  Col  33 Light-ID  428   Connections  3   Connects to  999    382   1306   null
+ * Row   0  Col  34 Light-ID 1306   Connections  3   Connects to 1273    428   1279   null
+ * Row   0  Col  35 Light-ID 1279   Connections  3   Connects to 1142   1306     91   null
+ * Row   0  Col  36 Light-ID 1142   Connections  3   Connects to 1230   1012   1279   null
+ * Row   0  Col  37 Light-ID 1012   Connections  3   Connects to 1142   1678   1017   null
+ * Row   0  Col  38 Light-ID 1678   Connections  3   Connects to 1012    460    839   null
+ * Row   0  Col  39 Light-ID  460   Connections  3   Connects to  306   1678   1674   null
+ * Row   0  Col  40 Light-ID 1674   Connections  2   Connects to  460    354   null   null
+ * Light-ID   76   Connections  3   Connects to  310     85    294   null
+ * Row   1  Col   1 Light-ID   85   Connections  4   Connects to  458    690   1503     76
+ * Row   1  Col   2 Light-ID  458   Connections  4   Connects to   85     99   1395    355
+ * Row   1  Col   3 Light-ID  355   Connections  4   Connects to  700    687    458   1119
+ * Row   1  Col   4 Light-ID  700   Connections  4   Connects to  550   1156    355   1129
+ * Row   1  Col   5 Light-ID 1156   Connections  4   Connects to  700    592    985    588
+ * Light-ID  310   Connections  3   Connects to 1604     76   1503   null
+ * Row   2  Col   1 Light-ID 1503   Connections  4   Connects to  983     85    310   1395
+ * Row   2  Col   2 Light-ID 1395   Connections  4   Connects to  687   1503   1076    458
+ * Row   2  Col   3 Light-ID  687   Connections  4   Connects to 1395    355    536   1129
+
  * </pre>
  */
 public class Day06_ObscuredAirfield
@@ -222,11 +284,14 @@ public class Day06_ObscuredAirfield
     {
       calculatePart01( "7-8;6-9,8;1-4,6;5-7,6,2;9-2,4;3-1;8-3", true );
 
+      //calculatePart01(  "12-15;23-27,34-39;41-46,52-58;63-69,74-81;85-92",      true    );
+
       //calculate01( getListProd(), false );
     }
     catch ( Exception e )
     {
       wl( e.getMessage() );
+
       e.printStackTrace();
     }
 
@@ -274,6 +339,8 @@ public class Day06_ObscuredAirfield
 
           for ( String light_id_connected : light_conected_to_list )
           {
+            //wl( String.format( "Light ID %-5s   Connected to %s", light_id_cur, light_id_connected ) );
+
             /*
              * Set a connection to the light id (outer -> inner)
              */
@@ -288,7 +355,6 @@ public class Day06_ObscuredAirfield
              * Connect the inner light instance to the outer light id (inner -> outer)
              */
             inner_light_instance.addConnection( light_id_cur );
-
           }
         }
       }
@@ -357,6 +423,10 @@ public class Day06_ObscuredAirfield
     wl( "" );
     wl( "Number of Lights " + hash_map_light.size() );
     wl( "" );
+    wl( "Result Part 1 " + max_col + " / 2 " + ( max_col / 2 ) );
+    wl( "Result Part 1 " + max_row + " / 2 " + ( max_row / 2 ) );
+    wl( "" );
+    wl( "Result Part 1 " + prop_map.getProperty( "R" + ( max_row / 2 ) + "C" + ( max_col / 2 ) ) );
     wl( "" );
     wl( "Result Part 1 " + result_part_01 );
     wl( "Result Part 2 " + result_part_02 );
@@ -364,7 +434,6 @@ public class Day06_ObscuredAirfield
     wl( "" );
 
     wl( getDebugGrid( "", " %3s", prop_map, 0, 0, max_row + 2, max_col + 2 ) );
-
   }
 
   private static int max_col = 0;
@@ -373,6 +442,21 @@ public class Day06_ObscuredAirfield
 
   public static void setGrid( int pRow, int pCol, String pID )
   {
+    if ( pCol > max_col )
+    {
+      max_col = pCol;
+    }
+
+    if ( pRow > max_row )
+    {
+      max_row = pRow;
+    }
+
+    if ( pID == null )
+    {
+      return;
+    }
+
     if ( prop_map == null )
     {
       prop_map = new Properties();
@@ -383,15 +467,6 @@ public class Day06_ObscuredAirfield
 
     prop_map.setProperty( "R" + pRow + "C" + pCol, pID );
 
-    if ( pCol > max_col )
-    {
-      max_col = pCol;
-    }
-
-    if ( pRow > max_row )
-    {
-      max_row = pRow;
-    }
   }
 
   private static String getDebugGrid( String pPrefix, String pFormat, Properties pProperties, long pFromRow, long pFromCol, long pToRow, long pToCol )
@@ -460,6 +535,7 @@ public class Day06_ObscuredAirfield
 
   private static class AirPortLight
   {
+
     private String id            = "";
 
     private String connect_id_1  = null;
@@ -469,10 +545,6 @@ public class Day06_ObscuredAirfield
     private String connect_id_3  = null;
 
     private String connect_id_4  = null;
-
-    private int    node_row      = 0;
-
-    private int    node_col      = 0;
 
     private String node_top      = null;
 
@@ -552,16 +624,55 @@ public class Day06_ObscuredAirfield
 
     public String getFirstID( String pAusschlussID )
     {
-      if ( ( connect_id_1 == null ) && ( !connect_id_1.equals( pAusschlussID ) ) ) { return connect_id_1; }
+      if ( ( connect_id_1 != null ) && ( !connect_id_1.equals( pAusschlussID ) ) )
+      {
+        return connect_id_1;
+      }
 
-      if ( ( connect_id_2 == null ) && ( !connect_id_2.equals( pAusschlussID ) ) ) { return connect_id_2; }
+      if ( ( connect_id_2 != null ) && ( !connect_id_2.equals( pAusschlussID ) ) )
+      {
+        return connect_id_2;
+      }
 
-      if ( ( connect_id_3 == null ) && ( !connect_id_3.equals( pAusschlussID ) ) ) { return connect_id_3; }
+      if ( ( connect_id_3 != null ) && ( !connect_id_3.equals( pAusschlussID ) ) )
+      {
+        return connect_id_3;
+      }
 
-      if ( ( connect_id_4 == null ) && ( !connect_id_4.equals( pAusschlussID ) ) ) { return connect_id_4; }
+      if ( ( connect_id_4 != null ) && ( !connect_id_4.equals( pAusschlussID ) ) )
+      {
+        return connect_id_4;
+      }
 
       return null;
 
+    }
+
+    public String getBottomID( String pID1, String pID2, String pID3 )
+    {
+      var pAusschlussIDs = "," + pID1 + "," + pID2 + "," + pID3 + ",";
+
+      if ( ( connect_id_1 != null ) && ( !pAusschlussIDs.contains( "," + connect_id_1 + "," ) ) )
+      {
+        return connect_id_1;
+      }
+
+      if ( ( connect_id_2 != null ) && ( !pAusschlussIDs.contains( "," + connect_id_2 + "," ) ) )
+      {
+        return connect_id_2;
+      }
+
+      if ( ( connect_id_3 != null ) && ( !pAusschlussIDs.contains( "," + connect_id_3 + "," ) ) )
+      {
+        return connect_id_3;
+      }
+
+      if ( ( connect_id_4 != null ) && ( !pAusschlussIDs.contains( "," + connect_id_4 + "," ) ) )
+      {
+        return connect_id_4;
+      }
+
+      return null;
     }
 
     public String getFirstIDWithXConnection( String pAusschlussID, int pConnectionCount )
@@ -662,9 +773,12 @@ public class Day06_ObscuredAirfield
           {
             node_bottom = getFirstIDWithXConnection( pFromID, 2 );
           }
+
         }
+
+        node_right = getBottomID( node_top, node_left, node_bottom );
       }
-      
+
       /*
        * ************************************************************
        * COL Search
@@ -679,7 +793,7 @@ public class Day06_ObscuredAirfield
       }
       else
       {
-        //air_port_light.startColSearchForRowX( id, pRow + 1, pCol );
+        air_port_light.startColSearchForRowX( id, pRow, pCol + 1 );
       }
 
       /*
@@ -699,6 +813,8 @@ public class Day06_ObscuredAirfield
 
     public void startColSearchForRow0( String pFromID, int pRow, int pCol )
     {
+      wl( String.format( "Row %3d  Col %3d ", pRow, pCol ) + this.toString() );
+
       setGrid( pRow, pCol, id );
 
       if ( pCol > 2000 ) return;
@@ -734,7 +850,9 @@ public class Day06_ObscuredAirfield
 
         node_right = null;
 
-        node_bottom = null;
+        node_bottom = getFirstIDWithXConnection( pFromID, 3 );
+
+        setGrid( pRow + 1, pCol, node_bottom );
 
         return;
       }
@@ -755,14 +873,14 @@ public class Day06_ObscuredAirfield
         max_node_count--;
 
         node_right = getFirstIDWithXConnection( pFromID, max_node_count );
-
-        if ( node_right != null )
-        {
-          wl( "2 node " + node_right );
-        }
       }
 
-      node_bottom = null;
+      /*
+       * The bottom ID is the node with 4 connections
+       */
+      node_bottom = getFirstIDWithXConnection( pFromID, 4 );
+
+      setGrid( pRow + 1, pCol, node_bottom );
 
       /*
        * Next Colum 
@@ -776,7 +894,7 @@ public class Day06_ObscuredAirfield
     {
       setGrid( pRow, pCol, id );
 
-      wl( this.toString() );
+      wl( String.format( "Row %3d  Col %3d ", pRow, pCol ) + this.toString() );
 
       if ( pCol > 4 ) return;
 
@@ -795,58 +913,78 @@ public class Day06_ObscuredAirfield
       node_left = pFromID;
 
       /*
-       * 
+       * ************************************************************
+       * Edge Bottom Right
+       * ************************************************************
        */
-
-      if ( getConnectCount() == 3 )
+      if ( getConnectCount() == 2 )
       {
         /*
-         * Since the Algorithm is in the first row  
-         * and the current node only has 2 Connections, 
-         * an Edge is found. 
-         * 
-         * There is no right node.
-         * 
+         * - no node right
+         * - no node bottom
          */
-
         node_right = null;
-
         node_bottom = null;
 
         return;
       }
 
-      int max_node_count = 3;
-
       /*
-       * right node
-       * Get the first node with 3 connections, which isnt the from id
+       * ************************************************************
+       * End node with 3 Connections
+       * ************************************************************
        */
-      node_right = getFirstIDWithXConnection( pFromID, max_node_count );
-
-      /*
-       * If there is no node with 3 connections, try a node with 2 connections
-       */
-      if ( node_right == null )
+      if ( getConnectCount() == 3 )
       {
-        max_node_count--;
+        /*
+         * In the second row, with connection count 3, this is 
+         * the end node. There are no more right nodes.
+         */
+        node_right = null;
 
-        node_right = getFirstIDWithXConnection( pFromID, max_node_count );
+        /*
+         * Get the bottom ID.
+         * This must not the top node or left node
+         * Since there are only 3 connections, there is only one
+         * connection id left.
+         */
+        node_bottom = getBottomID( node_top, node_right, node_left );
 
-        if ( node_right != null )
-        {
-          wl( "2 node " + node_right );
-        }
+        setGrid( pRow + 1, pCol, node_bottom );
+
+        return;
       }
 
-      node_bottom = null;
+      /*
+       * ************************************************************
+       * Node in between
+       * ************************************************************
+       */
+
+      /*
+       * Right Node
+       * Second Row, the right node has been the bottom node from 
+       * another calc-run 
+       */
+
+      node_right = prop_map.getProperty( "R" + pRow + "C" + ( pCol + 1 ) );
+
+      /*
+       * Get the bottom ID.
+       * This must not the top node or left node
+       * Since there are only 3 connections, there is only one
+       * connection id left.
+       */
+      node_bottom = getBottomID( node_top, node_right, node_left );
+
+      setGrid( pRow + 1, pCol, node_bottom );
 
       /*
        * Next Colum 
        */
       var air_port_light = getHashMapLight( node_right );
 
-      air_port_light.startColSearchForRow0( id, pRow, pCol + 1 );
+      air_port_light.startColSearchForRowX( id, pRow, pCol + 1 );
     }
 
     /*
@@ -897,8 +1035,7 @@ public class Day06_ObscuredAirfield
      * Danach wird bei der Ausgangsecke die andere Verbindung gewählt.
      * 
      * Hier werden danach auch alle Knoten mit weniger als 4 Verbindungen betrachtet.
+     * 
      */
   }
-
-
 }
