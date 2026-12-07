@@ -15,48 +15,59 @@ import java.util.regex.Pattern;
  * --- Day 7: Lava Flows ---
  * https://adventofcode.com/2026/day/1
  * 
- *
+ * https://github.com/ea234/Advent_of_Code_2026/blob/main/src/de/ea234/aoc2026/day07/Day07_LavaFlows.java
+ * 
  * 
  * Creating the location hashmap ----------------------------------------------------------
  * 
- * Location A       - x   10606   y   13707  
- * Location B       - x       0   y       0  - relative A      x      17 y    -161 
- * Location C       - x       0   y       0  - relative D      x     -91 y      60 
- * Location D       - x       0   y       0  - relative E      x       0 y       0 - between  E       B      
- * Location E       - x   10379   y   13888  
- * Location F       - x    9960   y   13817  
- * Location G       - x       0   y       0  - relative H      x       0 y       0 
- * Location SHOVEL  - x       0   y       0  - relative F      x       0 y       0 - between  F       C      
+ * Location A      true - x   10606   y   13707  
+ * Location B      false - x       0   y       0  - relative A      x      17 y    -161 
+ * Location C      false - x       0   y       0  - relative D      x     -91 y      60 
+ * Location D      false - x       0   y       0  - relative E      x       0 y       0 - between  E       B      
+ * Location E      true - x   10379   y   13888  
+ * Location F      true - x    9960   y   13817  
+ * Location G      false - x       0   y       0  - relative H      x       0 y       0 
+ * Location SHOVEL false - x       0   y       0  - relative F      x       0 y       0 - between  F       C      
  * 
  * Calculating the location coordinates ---------------------------------------------------
+ * Relative Location A      true - x   10606   y   13707  
+ * Relative Location B      false - x   10623   y   13546  - relative A      x      17 y    -161 
  * 
- * Between A Location E       - x   10379   y   13888  
- * Between B Location B       - x   10623   y   13546  - relative A      x      17 y    -161 
+ * Between Location E      true - x   10379   y   13888  
+ * Between Location B      true - x   10623   y   13546  - relative A      x      17 y    -161 
  * 
- * Between = Location D       - x   10501   y   13717  - relative E      x     122 y     171 - between  E       B      
+ * Between = Location D      false - x   10501   y   13717  - relative E      x     122 y     171 - between  E       B      
  * 
- * Key not present Location G       - x       0   y       0  - relative H      x       0 y       0 
+ * Key not present Location G      false - x       0   y       0  - relative H      x       0 y       0 
+ * Round     0 - Ready Count     5
+ * Relative Location D      true - x   10501   y   13717  - relative E      x     122 y     171 - between  E       B      
+ * Relative Location C      false - x   10410   y   13777  - relative D      x     -91 y      60 
  * 
- * Between A Location F       - x    9960   y   13817  
- * Between B Location C       - x       0   y       0  - relative D      x     -91 y      60 
+ * Between Location F      true - x    9960   y   13817  
+ * Between Location C      true - x   10410   y   13777  - relative D      x     -91 y      60 
  * 
- * Between = Location SHOVEL  - x    4980   y    6908  - relative F      x    4980 y    6908 - between  F       C      
- * Round     0 - Ready Count     6
+ * Between = Location SHOVEL false - x   10185   y   13797  - relative F      x     225 y      20 - between  F       C      
+ * Round     1 - Ready Count     8
  * 
  * 
  * Result location data -------------------------------------------------------------------
  * 
- * Location A       - x   10606   y   13707  
- * Location B       - x   10623   y   13546  - relative A      x      17 y    -161 
- * Location C       - x       0   y       0  - relative D      x     -91 y      60 
- * Location D       - x   10501   y   13717  - relative E      x     122 y     171 - between  E       B      
- * Location E       - x   10379   y   13888  
- * Location F       - x    9960   y   13817  
- * Location G       - x       0   y       0  - relative H      x       0 y       0 
- * Location SHOVEL  - x    4980   y    6908  - relative F      x    4980 y    6908 - between  F       C      
+ * Location A      true - x   10606   y   13707  
+ * Location B      true - x   10623   y   13546  - relative A      x      17 y    -161 
+ * Location C      true - x   10410   y   13777  - relative D      x     -91 y      60 
+ * Location D      true - x   10501   y   13717  - relative E      x     122 y     171 - between  E       B      
+ * Location E      true - x   10379   y   13888  
+ * Location F      true - x    9960   y   13817  
+ * Location G      true - x       0   y       0  - relative H      x       0 y       0 
+ * Location SHOVEL true - x   10185   y   13797  - relative F      x     225 y      20 - between  F       C      
  * 
- * Result Part 1 1
- * Result Part 2 1
+ * 
+ * 
+ * Location A      true - x   10606   y   13707  
+ * Location B      true - x   10623   y   13546  - relative A      x      17 y    -161 
+ * 
+ * Result Part 1 10185,13797
+ * 
  * 
  * 
  * </pre>
@@ -78,6 +89,8 @@ public class Day07_LavaFlows
 
     calculate01( test_input, true );
 
+    calculate01( getListProd(), false );
+
     System.exit( 0 );
   }
 
@@ -85,14 +98,11 @@ public class Day07_LavaFlows
   {
     /*
      * *******************************************************************************************************
-     * Creating a HashMap
+     * Creating a HashMap with the locations
      * *******************************************************************************************************
      */
 
     var hash_map = new HashMap< String, Location >();
-
-    int result_part_01 = 1;
-    int result_part_02 = 1;
 
     if ( pKnzDebug )
     {
@@ -104,12 +114,9 @@ public class Day07_LavaFlows
     {
       if ( !input_str.isBlank() )
       {
-        if ( pKnzDebug )
-        {
-          Location new_location = new Location( input_str );
+        Location new_location = new Location( input_str );
 
-          hash_map.put( new_location.getName(), new_location );
-        }
+        hash_map.put( new_location.getName(), new_location );
       }
     }
 
@@ -123,6 +130,12 @@ public class Day07_LavaFlows
       }
     }
 
+    /*
+     * *******************************************************************************************************
+     * Calculating the coordinates until the node SHOVEL is ready
+     * *******************************************************************************************************
+     */
+    
     if ( pKnzDebug )
     {
       wl( "" );
@@ -133,13 +146,13 @@ public class Day07_LavaFlows
 
     int calc_ready_count = 0;
 
-    for ( int calc_round_nr = 0; calc_round_nr < 10; calc_round_nr++ )
+    for ( int calc_round_nr = 0; calc_round_nr < 1000; calc_round_nr++ )
     {
       calc_ready_count = 0;
 
       for ( Map.Entry< String, Location > entry : hash_map.entrySet() )
       {
-        calc_ready_count += entry.getValue().doCalc( hash_map );
+        calc_ready_count += entry.getValue().doCalc( hash_map, pKnzDebug );
       }
 
       wl( String.format( "Round %5d - Ready Count %5d", calc_round_nr, calc_ready_count ) );
@@ -150,7 +163,11 @@ public class Day07_LavaFlows
       }
     }
 
-    wl( "" );
+    /*
+     * *******************************************************************************************************
+     * Debug after calculation
+     * *******************************************************************************************************
+     */
 
     if ( pKnzDebug )
     {
@@ -164,9 +181,37 @@ public class Day07_LavaFlows
       }
     }
 
+    /*
+     * *******************************************************************************************************
+     * Trying Part 2
+     * *******************************************************************************************************
+     */
+
     wl( "" );
-    wl( "Result Part 1 " + result_part_01 );
-    wl( "Result Part 2 " + result_part_02 );
+
+    Location max_x_location = null;
+
+    long max_x_value = 0;
+
+    for ( Map.Entry< String, Location > entry : hash_map.entrySet() )
+    {
+      Location cur_c = entry.getValue();
+
+      if ( cur_c.getX() > max_x_value )
+      {
+        max_x_value = cur_c.getX();
+
+        max_x_location = cur_c;
+
+        wl( entry.getValue().toString() );
+      }
+    }
+
+    var location_giant_x = hash_map.get( "X" );
+
+    wl( "" );
+    wl( "Result Part 1 " + location_shovel.getCoordinates() );
+    // wl( "Result Part 2 " + location_giant_x.getCoordinates() );
     wl( "" );
   }
 
@@ -215,7 +260,7 @@ public class Day07_LavaFlows
 
     private long    location_x_relative      = 0;
 
-    private long    location_y_relative      = 0; 
+    private long    location_y_relative      = 0;
 
     public Location( String pString )
     {
@@ -267,6 +312,115 @@ public class Day07_LavaFlows
       }
     }
 
+    public int doCalc( HashMap< String, Location > hash_map, boolean pKnzDebug )
+    {
+      /*
+       * If this location is ready, than do nothing
+       */
+      if ( is_ready )
+      {
+        return 1;
+      }
+
+      if ( ( location_relative_name_a != null ) && ( location_relative_name_b == null ) )
+      {
+        Location loc_a = hash_map.get( location_relative_name_a );
+
+        if ( loc_a == null )
+        {
+          if ( pKnzDebug )
+          {
+            wl( "" );
+            wl( "Key not present " + this.toString() );
+          }
+
+          is_ready = true;
+
+          return 0;
+        }
+
+        if ( loc_a.isReady() )
+        {
+          location_x_abs = loc_a.getX() + location_x_relative;
+
+          location_y_abs = loc_a.getY() + location_y_relative;
+
+          wl( "Relative " + loc_a.toString() );
+          wl( "Relative " + this.toString() );
+
+          is_ready = true;
+
+          return 1;
+        }
+
+        return 0;
+      }
+
+      //if ( ( location_relative_name_a != null ) && ( location_relative_name_b != null ) )
+      {
+        Location loc_a = hash_map.get( location_relative_name_a );
+
+        if ( loc_a == null )
+        {
+          if ( pKnzDebug )
+          {
+            wl( "" );
+            wl( "Key A \"" + location_relative_name_a + "\"  not present " + this.toString() );
+          }
+
+          is_ready = true;
+
+          return 0;
+        }
+
+        Location loc_b = hash_map.get( location_relative_name_b );
+
+        if ( loc_b == null )
+        {
+          if ( pKnzDebug )
+          {
+            wl( "" );
+            wl( "Key B \"" + location_relative_name_b + "\"  not present " + this.toString() );
+          }
+
+          is_ready = true;
+
+          return 0;
+        }
+
+        if ( ( loc_a.isReady() ) && ( loc_b.isReady() ) )
+        {
+          if ( pKnzDebug )
+          {
+            wl( "" );
+            wl( "Between " + loc_a.toString() );
+            wl( "Between " + loc_b.toString() );
+          }
+
+          location_x_relative = Math.abs( ( loc_a.getX() - loc_b.getX() ) / 2 );
+          location_y_relative = Math.abs( ( loc_a.getY() - loc_b.getY() ) / 2 );
+
+          location_x_abs = Math.min( loc_a.getX(), loc_b.getX() ) + location_x_relative;
+          location_y_abs = Math.min( loc_a.getY(), loc_b.getY() ) + location_y_relative;
+
+          //location_x_abs = ( loc_a.getX() + loc_b.getX() ) / 2;
+          //location_y_abs = ( loc_a.getY() + loc_b.getY() ) / 2;
+
+          if ( pKnzDebug )
+          {
+            wl( "" );
+            wl( "Between = " + toString() );
+          }
+
+          is_ready = true;
+
+          return 1;
+        }
+      }
+
+      return 0;
+    }
+
     public long getX()
     {
       return location_x_abs;
@@ -287,107 +441,19 @@ public class Day07_LavaFlows
       return is_ready;
     }
 
-    public int doCalc( HashMap< String, Location > hash_map )
+    public String getCoordinates()
     {
-      /*
-       * If this location is ready, than do nothing
-       */
-      if ( is_ready )
-      {
-        return 1;
-      }
-
-      if ( ( location_relative_name_a != null ) && ( location_relative_name_b == null ) )
-      {
-        Location loc_a = hash_map.get( location_relative_name_a );
-
-        if ( loc_a == null )
-        {
-          wl( "" );
-          wl( "Key not present " + this.toString() );
-
-          is_ready = true;
-
-          return 0;
-        }
-
-        if ( loc_a.isReady() )
-        {
-          location_x_abs = loc_a.getX() + location_x_relative;
-
-          location_y_abs = loc_a.getY() + location_y_relative;
-
-          is_ready = true;
-
-          return 1;
-        }
-
-        return 0;
-      }
-
-      //if ( ( location_relative_name_a != null ) && ( location_relative_name_b != null ) )
-      {
-        Location loc_a = hash_map.get( location_relative_name_a );
-
-        if ( loc_a == null )
-        {
-          wl( "" );
-          wl( "Key A \"" + location_relative_name_a + "\"  not present " + this.toString() );
-
-          is_ready = true;
-
-          return 0;
-        }
-
-        Location loc_b = hash_map.get( location_relative_name_b );
-
-        if ( loc_b == null )
-        {
-          wl( "" );
-          wl( "Key B \"" + location_relative_name_b + "\"  not present " + this.toString() );
-
-          is_ready = true;
-
-          return 0;
-        }
-
-        if ( ( loc_a.isReady() ) && ( loc_a.isReady() ) )
-        {
-          wl( "" );
-          wl( "Between A " + loc_a.toString() );
-          wl( "Between B " + loc_b.toString() );
-
-          location_x_relative = Math.abs( ( loc_a.getX() - loc_b.getX() ) / 2 );
-
-          location_y_relative = Math.abs( ( loc_a.getY() - loc_b.getY() ) / 2 );
-
-          location_x_abs = Math.min( loc_a.getX(), loc_b.getX() ) + location_x_relative;
-
-          location_y_abs = Math.min( loc_a.getY(), loc_b.getY() ) + location_y_relative;          
-
-          location_x_abs = ( loc_a.getX() + loc_b.getX() ) / 2;
-
-          location_y_abs = ( loc_a.getY() + loc_b.getY() ) / 2;
-
-          wl( "" );
-          wl( "Between = " + toString() );
-
-          is_ready = true;
-
-          return 1;
-        }
-      }
-
-      return 0;
+      return location_x_abs + "," + location_y_abs;
     }
 
     public String toString()
     {
       String relative_s = location_relative_name_a != null ? String.format( "- relative %-6s x %7d y %7d ", location_relative_name_a, location_x_relative, location_y_relative ) : "";
 
-      String between_s = location_relative_name_b != null ? String.format( "- between  %-6s  %-6s ", location_relative_name_a, location_relative_name_b ) : "";
+      String between_s  = location_relative_name_b != null ? String.format( "- between  %-6s  %-6s ",       location_relative_name_a, location_relative_name_b ) : "";
 
-      return String.format( "Location %-6s  - x %7d   y %7d  %s%s", m_name, location_x_abs, location_y_abs, relative_s, between_s );
+      return String.format( "Location %-6s %b - x %7d   y %7d  %s%s", m_name, is_ready, location_x_abs, location_y_abs, relative_s, between_s );
     }
   }
 }
+
