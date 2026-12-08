@@ -1,5 +1,9 @@
 package de.ea234.aoc2026.day07;
 
+import java.awt.Color;
+import java.awt.Graphics2D;
+import java.awt.image.BufferedImage;
+import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -10,13 +14,18 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import javax.imageio.ImageIO;
+
 /**
  * <pre>
  * --- Day 7: Lava Flows ---
- * https://adventofcode.com/2026/day/1
+ * https://adventofcode.com/2026/day/7
+ * 
+ * https://www.reddit.com/r/adventofcode/comments/1yeuk5m/2026_day_7_solutions
  * 
  * https://github.com/ea234/Advent_of_Code_2026/blob/main/src/de/ea234/aoc2026/day07/Day07_LavaFlows.java
  * 
+
  * 
  * Creating the location hashmap ----------------------------------------------------------
  * 
@@ -68,6 +77,16 @@ import java.util.regex.Pattern;
  * 
  * Result Part 1 10185,13797
  * 
+ * 
+ * max_x_value 18174
+ * max_y_value 17799
+ * min_x_value -320
+ * min_y_value -398
+ * 
+ * center_x    9247
+ * center_y    9098
+ * 
+ * Center Coordinates9247,9098
  * 
  * 
  * </pre>
@@ -135,7 +154,7 @@ public class Day07_LavaFlows
      * Calculating the coordinates until the node SHOVEL is ready
      * *******************************************************************************************************
      */
-    
+
     if ( pKnzDebug )
     {
       wl( "" );
@@ -189,30 +208,109 @@ public class Day07_LavaFlows
 
     wl( "" );
 
-    Location max_x_location = null;
-
-    long max_x_value = 0;
-
-    for ( Map.Entry< String, Location > entry : hash_map.entrySet() )
+    try
     {
-      Location cur_c = entry.getValue();
-
-      if ( cur_c.getX() > max_x_value )
-      {
-        max_x_value = cur_c.getX();
-
-        max_x_location = cur_c;
-
-        wl( entry.getValue().toString() );
-      }
+      paintPngImage( hash_map );
     }
+    catch ( IOException e )
+    {
+      wl( "excption " + e.getMessage() );
 
-    var location_giant_x = hash_map.get( "X" );
+      e.printStackTrace();
+    }
 
     wl( "" );
     wl( "Result Part 1 " + location_shovel.getCoordinates() );
-    // wl( "Result Part 2 " + location_giant_x.getCoordinates() );
     wl( "" );
+  }
+
+  public static void paintPngImage( HashMap< String, Location > pHashMap ) throws IOException
+  {
+    long max_x_value = 0;
+    long max_y_value = 0;
+    long min_x_value = 0;
+    long min_y_value = 0;
+
+    for ( Map.Entry< String, Location > entry : pHashMap.entrySet() )
+    {
+      Location cur_c = entry.getValue();
+
+      max_x_value = Math.max( cur_c.getX(), max_x_value );
+
+      min_x_value = Math.min( cur_c.getX(), min_x_value );
+
+      max_y_value = Math.max( cur_c.getY(), max_y_value );
+
+      min_y_value = Math.min( cur_c.getY(), min_y_value );
+    }
+
+    long center_x = ( Math.abs( min_x_value ) + max_x_value ) / 2;
+    long center_y = ( Math.abs( min_y_value ) + max_y_value ) / 2;
+
+    wl( "max_x_value " + max_x_value );
+    wl( "max_y_value " + max_y_value );
+    wl( "min_x_value " + min_x_value );
+    wl( "min_y_value " + min_y_value );
+    wl( "" );
+    wl( "center_x    " + center_x );
+    wl( "center_y    " + center_y );
+    wl( "" );
+    wl( "Center Coordinates" + center_x + "," + center_y ); // nope: Result part 2 is not the center
+    wl( "" );
+
+    int img_width = Math.min( (int) max_x_value, 1000 );
+    int img_height = Math.min( (int) max_y_value, 1000 );
+
+    boolean knz_full_picture = false;
+
+    if ( knz_full_picture )
+    {
+      img_width = (int) max_x_value;
+      img_height = (int) max_y_value;
+    }
+
+    BufferedImage buffered_image = new BufferedImage( img_width, img_height, BufferedImage.TYPE_INT_RGB );
+
+    Graphics2D graphics_2d = buffered_image.createGraphics();
+
+    /*
+     * Background
+     */
+    graphics_2d.setColor( Color.WHITE );
+    graphics_2d.fillRect( 0, 0, img_width, img_height );
+
+    graphics_2d.setColor( Color.BLUE );
+
+    for ( Map.Entry< String, Location > entry : pHashMap.entrySet() )
+    {
+      Location cur_location = entry.getValue();
+
+      int img_location_x = (int) cur_location.getX();
+      int img_location_y = (int) cur_location.getY();
+
+      if ( !knz_full_picture )
+      {
+        /*
+         * Add an offset for negative locations
+         */
+        img_location_x += 500;
+        img_location_y += 500;
+      }
+
+      if ( ( ( img_location_x > 0 ) && ( img_location_x < img_width ) ) && ( ( img_location_y > 0 ) && ( img_location_y < img_height ) ) )
+      {
+        graphics_2d.fillOval( img_location_x, img_location_y, 5, 5 );
+
+        wl( "x " + cur_location.getX() + "    y " + cur_location.getY() + " -> " + img_location_x + "," + img_location_y );
+      }
+    }
+
+    graphics_2d.dispose();
+
+    /*
+     * Save png
+     */
+    ImageIO.write( buffered_image, "png", new File( "/mnt/hd4tbb/daten/aoc2026_day_7_img_coordinates.png" ) );
   }
 
   private static List< String > getListProd()
@@ -450,7 +548,7 @@ public class Day07_LavaFlows
     {
       String relative_s = location_relative_name_a != null ? String.format( "- relative %-6s x %7d y %7d ", location_relative_name_a, location_x_relative, location_y_relative ) : "";
 
-      String between_s  = location_relative_name_b != null ? String.format( "- between  %-6s  %-6s ",       location_relative_name_a, location_relative_name_b ) : "";
+      String between_s = location_relative_name_b != null ? String.format( "- between  %-6s  %-6s ", location_relative_name_a, location_relative_name_b ) : "";
 
       return String.format( "Location %-6s %b - x %7d   y %7d  %s%s", m_name, is_ready, location_x_abs, location_y_abs, relative_s, between_s );
     }
