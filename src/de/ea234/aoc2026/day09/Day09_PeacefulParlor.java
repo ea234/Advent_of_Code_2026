@@ -9,7 +9,8 @@ import java.util.stream.Collectors;
  * <pre>
  * --- Day 9: Peaceful Parlor ---
  * https://adventofcode.com/2026/day/9
- * 
+ *
+ * https://github.com/ea234/Advent_of_Code_2026/blob/main/src/de/ea234/aoc2026/day09/Day09_PeacefulParlor.java
  * 
  * Challenge 2023 Day 10 - Pipe Maze
  * https://adventofcode.com/2023/day/10
@@ -20,33 +21,53 @@ import java.util.stream.Collectors;
  */
 public class Day09_PeacefulParlor
 {
-  private static final char   CHAR_TRACE_VERTICAL        = '|';
+  private static final char                          CHAR_TRACE_VERTICAL                = '|';
 
-  private static final char   CHAR_TRACE_HORIZONTAL      = '-';
+  private static final char                          CHAR_TRACE_HORIZONTAL              = '-';
 
-  private static final char   CHAR_TRACE_ABOVE_AND_RIGHT = 'L';
+  private static final char                          CHAR_TRACE_ABOVE_AND_RIGHT         = 'L';
 
-  private static final char   CHAR_TRACE_ABOVE_AND_LEFT  = 'J';
+  private static final char                          CHAR_TRACE_ABOVE_AND_LEFT          = 'J';
 
-  private static final char   CHAR_TRACE_BELOW_AND_RIGHT = 'F';
+  private static final char                          CHAR_TRACE_BELOW_AND_RIGHT         = 'F';
 
-  private static final char   CHAR_TRACE_BELOW_AND_LEFT  = '7';
+  private static final char                          CHAR_TRACE_BELOW_AND_LEFT          = '7';
 
-  private static final char   CHAR_NO_TRACE              = '.';
+  private static final char                          CHAR_NO_TRACE                      = '.';
 
-  private static final char   CHAR_NO_MAP                = 'X';
-  
-  private static final char   CHAR_ANY                   = 'C';
+  private static final char                          CHAR_NO_MAP                        = 'X';
 
-  private static final String STRING_NO_TRACE            = ".";
+  private static final char                          CHAR_ANY                           = 'C';
 
-  private static final String STRING_NO_MAP              = "X";
+  private static final int                           MICROSECONDS_TRACE_VERTICAL        = 2;
 
-  private static final char   CHAR_OBSTRUCTION           = '#';
+  private static final int                           MICROSECONDS_TRACE_HORIZONTAL      = 3;
 
-  private static final String STR_COMBINE_SPACER         = "   ";
+  private static final int                           MICROSECONDS_TRACE_ABOVE_AND_RIGHT = 11;
 
-  private static Properties   pcb_map                    = null;
+  private static final int                           MICROSECONDS_TRACE_ABOVE_AND_LEFT  = 13;
+
+  private static final int                           MICROSECONDS_TRACE_BELOW_AND_RIGHT = 5;
+
+  private static final int                           MICROSECONDS_TRACE_BELOW_AND_LEFT  = 7;
+
+  private static final String                        STRING_NO_TRACE                    = ".";
+
+  private static final String                        STRING_NO_MAP                      = "X";
+
+  private static final char                          CHAR_OBSTRUCTION                   = '#';
+
+  private static final String                        STR_COMBINE_SPACER                 = "   ";
+
+  private static final char[]                        VALID_CHARS                        = { CHAR_NO_TRACE, CHAR_NO_MAP, CHAR_OBSTRUCTION, CHAR_TRACE_VERTICAL, CHAR_TRACE_HORIZONTAL, CHAR_TRACE_ABOVE_AND_RIGHT, CHAR_TRACE_ABOVE_AND_LEFT, CHAR_TRACE_BELOW_AND_RIGHT, CHAR_TRACE_BELOW_AND_LEFT };
+
+  private static final Integer                       ZERO_COST                          = Integer.valueOf( 0 );
+
+  private static final HashMap< Character, Integer > hash_map_print_time                = new HashMap< Character, Integer >();
+
+  private static final HashMap< String, Character >  deduce_map                         = new HashMap< String, Character >();
+
+  private static Properties                          pcb_map                            = null;
 
   public static void main( String[] args )
   {
@@ -57,6 +78,13 @@ public class Day09_PeacefulParlor
 
   private static void calculate01( String pString, boolean pKnzDebug )
   {
+    hash_map_print_time.put( CHAR_TRACE_VERTICAL, MICROSECONDS_TRACE_VERTICAL );
+    hash_map_print_time.put( CHAR_TRACE_HORIZONTAL, MICROSECONDS_TRACE_HORIZONTAL );
+    hash_map_print_time.put( CHAR_TRACE_ABOVE_AND_RIGHT, MICROSECONDS_TRACE_ABOVE_AND_RIGHT );
+    hash_map_print_time.put( CHAR_TRACE_ABOVE_AND_LEFT, MICROSECONDS_TRACE_ABOVE_AND_LEFT );
+    hash_map_print_time.put( CHAR_TRACE_BELOW_AND_RIGHT, MICROSECONDS_TRACE_BELOW_AND_RIGHT );
+    hash_map_print_time.put( CHAR_TRACE_BELOW_AND_LEFT, MICROSECONDS_TRACE_BELOW_AND_LEFT );
+
     /*
      * *******************************************************************************************************
      * Converting the input string into an array of int
@@ -98,54 +126,188 @@ public class Day09_PeacefulParlor
       }
     }
 
-    if ( pKnzDebug )
-    {
-      String debug_map_1 = getDebugMap( map_height, map_width, 0 );
-
-      wl( debug_map_1 );
-
-      wl( "" );
-    }
-
     /*
      * *******************************************************************************************************
      * Deduce Row by Row 
      * *******************************************************************************************************
      */
+    setUpDeduceList();
 
+    for ( int cur_row = 0; cur_row < map_height; cur_row++ )
+    {
+      for ( int cur_col = 0; cur_col < map_width; cur_col++ )
+      {
+        deduceTrace( cur_iteration, cur_iteration + 1, cur_row, cur_col );
+      }
+
+      cur_iteration++;
+
+      break;
+    }
+
+    if ( pKnzDebug )
+    {
+      String debug_map_1 = getDebugMap( map_height, map_width, 0 );
+
+      String debug_map_2 = getDebugMap( map_height, map_width, 1 );
+
+      wl( combineStrings( debug_map_1, debug_map_2 ) );
+
+      wl( "" );
+      wl( "" );
+    }
+
+    int result_part_1 = calcCostToPrint( map_height, map_width, 0 );
+
+    wl( "Result Part 1 = " + result_part_1 );
     wl( "" );
   }
 
-  private static void deduceTrace( int pIterationFrom, int pIterationTo, int pRow, int pCol )
+  private static void setPcbChar( int pIteration, int pRow, int pCol, char pChar )
+  {
+    pcb_map.setProperty( "I" + pIteration + "R" + pRow + "C" + pCol, "" + pChar );
+  }
+
+  private static char getPcbChar( int pIteration, int pRow, int pCol )
+  {
+    return pcb_map.getProperty( "I" + pIteration + "R" + pRow + "C" + pCol, STRING_NO_TRACE ).charAt( 0 );
+  }
+
+  private static String getDebugMap( int grid_height, int grid_width, int pMapNr )
+  {
+    var debug_map = new StringBuilder();
+
+    for ( int cur_row = 0; cur_row < grid_height; cur_row++ )
+    {
+      for ( int cur_col = 0; cur_col < grid_width; cur_col++ )
+      {
+        debug_map.append( getPcbChar( pMapNr, cur_row, cur_col ) );
+      }
+
+      debug_map.append( "\n" );
+    }
+
+    return debug_map.toString();
+  }
+
+  private static int calcCostToPrint( int grid_height, int grid_width, int pMapNr )
+  {
+    int amount_cost_to_print = 0;
+
+    for ( int cur_row = 0; cur_row < grid_height; cur_row++ )
+    {
+      for ( int cur_col = 0; cur_col < grid_width; cur_col++ )
+      {
+        amount_cost_to_print += hash_map_print_time.getOrDefault( getPcbChar( pMapNr, cur_row, cur_col ), ZERO_COST ).intValue();
+      }
+    }
+
+    return amount_cost_to_print;
+  }
+
+  private static int deduceTrace( int pIterationFrom, int pIterationTo, int pRow, int pCol )
   {
     var char_cur_position = getPcbChar( pIterationFrom, pRow, pCol );
-    
-    if ( char_cur_position == CHAR_NO_TRACE ) 
+
+    if ( char_cur_position != CHAR_NO_MAP )
     {
-      var char_above = getPcbChar( pIterationFrom, pRow - 1, pCol );
-      var char_below = getPcbChar( pIterationFrom, pRow + 1, pCol );
-      var char_left = getPcbChar( pIterationFrom, pRow, pCol - 1 );
-      var char_right = getPcbChar( pIterationFrom, pRow, pCol + 1 );
-      
-      char_cur_position = getDeduceItem( char_above, char_below, char_left, char_right );
+      if ( char_cur_position == CHAR_NO_TRACE )
+      {
+        var char_above = getPcbChar( pIterationFrom, pRow - 1, pCol );
+        var char_below = getPcbChar( pIterationFrom, pRow + 1, pCol );
+        var char_left = getPcbChar( pIterationFrom, pRow, pCol - 1 );
+        var char_right = getPcbChar( pIterationFrom, pRow, pCol + 1 );
+
+        char_cur_position = getDeduceItem( char_above, char_below, char_left, char_right );
+
+        if ( ( char_cur_position != CHAR_NO_TRACE ) && ( char_cur_position != CHAR_NO_MAP ) )
+        {
+          /*
+           * Set a new character to the map, where before was no character
+           */
+          setPcbChar( pIterationTo, pRow, pCol, char_cur_position );
+
+          return 1;
+        }
+        else
+        {
+          /*
+           * Prohibit the transfer of the character "NO_TRACE" to the new map.
+           * Reduce the amount of memory allocation.
+           * 
+           * The deduced character is "NO_TRACE"
+           */
+          return 0;
+        }
+      }
+
+      /*
+       * Transfer the already known character to the new map
+       */
+
+      setPcbChar( pIterationTo, pRow, pCol, char_cur_position );
     }
-    
-    setPcbChar( pIterationTo, pRow, pCol, char_cur_position );
+
+    return 0;
   }
 
   private static void setDeduceItem( char pCharAbove, char pCharBelow, char pCharLeft, char pCharRight, char pCharResult )
   {
-    if ( pCharBelow == CHAR_ANY ) 
+    deduce_map.put( "" + pCharAbove + pCharBelow + pCharLeft + pCharRight, pCharResult );
+  }
+
+  private static void setDeduceItem1( char[] pCharAbove, char pCharBelow, char pCharLeft, char pCharRight, char pCharResult )
+  {
+    for ( char x : pCharAbove )
     {
-      // Iterate over all possible chars for any
+      deduce_map.put( "" + x + pCharBelow + pCharLeft + pCharRight, pCharResult );
     }
-    
-    pcb_map.setProperty( "" + pCharAbove + pCharBelow + pCharLeft + pCharRight, "" + pCharResult );
   }
 
   private static char getDeduceItem( char pCharAbove, char pCharBelow, char pCharLeft, char pCharRight )
   {
-    return pcb_map.getProperty( "" + pCharAbove + pCharBelow + pCharLeft + pCharRight, "V" ).charAt( 0 );
+    return deduce_map.getOrDefault( "" + pCharAbove + pCharBelow + pCharLeft + pCharRight, 'V' );
+  }
+
+  private static void setDeduceItemRecursive( char above, char below, char left, char right, char result )
+  {
+    char[] input = { above, below, left, right };
+
+    expandDeduceItem( input, 0, new char[ 4 ], result );
+  }
+
+  private static void expandDeduceItem( char[] pInput, int pCharPosition, char[] pExpanded, char pCharResult )
+  {
+    if ( pCharPosition == 4 )
+    {
+      String key = new String( pExpanded );
+
+      Character previous = deduce_map.putIfAbsent( key, pCharResult );
+
+      if ( previous != null && previous != pCharResult )
+      {
+        throw new IllegalStateException( "Illegal Rule: " + key );
+      }
+
+      return;
+    }
+
+    if ( pInput[ pCharPosition ] == CHAR_ANY )
+    {
+      for ( char cur_valid_char : VALID_CHARS )
+      {
+        pExpanded[ pCharPosition ] = cur_valid_char;
+
+        expandDeduceItem( pInput, pCharPosition + 1, pExpanded, pCharResult );
+      }
+
+    }
+    else
+    {
+      pExpanded[ pCharPosition ] = pInput[ pCharPosition ];
+
+      expandDeduceItem( pInput, pCharPosition + 1, pExpanded, pCharResult );
+    }
   }
 
   private static void setUpDeduceList()
@@ -181,15 +343,14 @@ public class Day09_PeacefulParlor
     setDeduceItem( CHAR_NO_MAP, CHAR_ANY, CHAR_TRACE_HORIZONTAL, CHAR_TRACE_BELOW_AND_LEFT, CHAR_TRACE_HORIZONTAL );
     setDeduceItem( CHAR_NO_MAP, CHAR_ANY, CHAR_TRACE_BELOW_AND_RIGHT, CHAR_TRACE_BELOW_AND_LEFT, CHAR_TRACE_HORIZONTAL );
     setDeduceItem( CHAR_NO_MAP, CHAR_ANY, CHAR_TRACE_BELOW_AND_RIGHT, CHAR_TRACE_HORIZONTAL, CHAR_TRACE_HORIZONTAL );
-    
-    
+
     setDeduceItem( CHAR_NO_MAP, CHAR_ANY, CHAR_TRACE_ABOVE_AND_RIGHT, CHAR_TRACE_HORIZONTAL, CHAR_TRACE_HORIZONTAL );
     setDeduceItem( CHAR_NO_MAP, CHAR_ANY, CHAR_TRACE_BELOW_AND_RIGHT, CHAR_TRACE_HORIZONTAL, CHAR_TRACE_HORIZONTAL );
     setDeduceItem( CHAR_NO_MAP, CHAR_ANY, CHAR_TRACE_ABOVE_AND_RIGHT, CHAR_TRACE_ABOVE_AND_LEFT, CHAR_TRACE_HORIZONTAL );
     setDeduceItem( CHAR_NO_MAP, CHAR_ANY, CHAR_TRACE_ABOVE_AND_RIGHT, CHAR_TRACE_BELOW_AND_LEFT, CHAR_TRACE_HORIZONTAL );
     setDeduceItem( CHAR_NO_MAP, CHAR_ANY, CHAR_TRACE_BELOW_AND_RIGHT, CHAR_TRACE_ABOVE_AND_LEFT, CHAR_TRACE_HORIZONTAL );
     setDeduceItem( CHAR_NO_MAP, CHAR_ANY, CHAR_TRACE_BELOW_AND_RIGHT, CHAR_TRACE_BELOW_AND_LEFT, CHAR_TRACE_HORIZONTAL );
-    
+
     /*
      * Top Left Corner (above and left char is no map ) 
      */
@@ -205,38 +366,11 @@ public class Day09_PeacefulParlor
     setDeduceItem( CHAR_NO_MAP, CHAR_NO_TRACE, CHAR_NO_MAP, CHAR_NO_TRACE, CHAR_NO_TRACE ); // Below and right not set
     setDeduceItem( CHAR_NO_MAP, CHAR_NO_TRACE, CHAR_NO_MAP, CHAR_NO_TRACE, CHAR_NO_TRACE ); // Below and right not set
     setDeduceItem( CHAR_NO_MAP, CHAR_NO_TRACE, CHAR_NO_MAP, CHAR_NO_TRACE, CHAR_NO_TRACE ); // Below and right not set
-    
+
     /*
      * Top Row
      */
     setDeduceItem( CHAR_NO_MAP, CHAR_NO_TRACE, CHAR_NO_MAP, CHAR_TRACE_HORIZONTAL, CHAR_TRACE_BELOW_AND_RIGHT ); // might be wrong 
-  }
-
-  private static void setPcbChar( int pIteration, int pRow, int pCol, char pChar )
-  {
-    pcb_map.setProperty( "I" + pIteration + "R" + pRow + "C" + pCol, "" + pChar );
-  }
-
-  private static char getPcbChar( int pIteration, int pRow, int pCol )
-  {
-    return pcb_map.getProperty( "I" + pIteration + "R" + pRow + "C" + pCol, STRING_NO_MAP ).charAt( 0 );
-  }
-
-  private static String getDebugMap( int grid_height, int grid_width, int pMapNr )
-  {
-    var debug_map = new StringBuilder();
-
-    for ( int cur_x = 0; cur_x < grid_height; cur_x++ )
-    {
-      for ( int cur_y = 0; cur_y < grid_width; cur_y++ )
-      {
-        debug_map.append( getPcbChar( pMapNr, cur_x, cur_y ) );
-      }
-
-      debug_map.append( "\n" );
-    }
-
-    return debug_map.toString();
   }
 
   private static String combineStrings( String pString1, String pString2 )
