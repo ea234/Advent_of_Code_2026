@@ -612,7 +612,7 @@ public class Day10_IcyExpanse
     setMapChar( MAP_INDEX_WORK, pRow, pCol, CHAR_PATH_DISCARDED );
 
     /*
-     * Determine the 4 surrounding coordinates
+     * Determine the 4 surrounding characters
      */
     var char_up    = getMapChar( MAP_INDEX_WORK, pRow - 1, pCol     );
     var char_down  = getMapChar( MAP_INDEX_WORK, pRow + 1, pCol     );
@@ -649,7 +649,7 @@ public class Day10_IcyExpanse
       }
 
       /*
-       * If in the shelter is not found, than determine the next move.
+       * If the shelter is not found, than determine the next move.
        * The next move is prohibited, if the according char-variable is 
        * not a path.
        */

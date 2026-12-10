@@ -89,6 +89,9 @@ import javax.imageio.ImageIO;
  * Center Coordinates9247,9098
  * 
  * 
+ * All Locations with "in between" representing a line.
+ * - First draw a picture with those "in betweeen" locations as line, 
+ *   from relativ location a to relative location b.
  * </pre>
  */
 public class Day07_LavaFlows
@@ -200,6 +203,8 @@ public class Day07_LavaFlows
       }
     }
 
+    wl( "Result Part 1 " + location_shovel.getCoordinates() );
+
     /*
      * *******************************************************************************************************
      * Trying Part 2
@@ -207,6 +212,74 @@ public class Day07_LavaFlows
      */
 
     wl( "" );
+
+    var prop_map = new Properties();
+
+    for ( Map.Entry< String, Location > entry : hash_map.entrySet() )
+    {
+      prop_map.setProperty( "R" + entry.getValue().getX() + "C" + entry.getValue().getY(), entry.getValue().getName() );
+    }
+
+    /*
+     * *******************************************************************************************************
+     * Part 1: Aligned Squares  
+     * *******************************************************************************************************
+     */
+
+    var entries_hashmap = new ArrayList< Location >( hash_map.values() );
+
+    String location_giant_x = "";
+
+    long max_distance = 0;
+
+    int tree_square_count_part_1 = 0;
+
+    for ( int index_a = 0; index_a < hash_map.size(); index_a++ )
+    {
+      var location_a = entries_hashmap.get( index_a );
+
+      for ( int index_b = index_a + 1; index_b < hash_map.size(); index_b++ )
+      {
+        var location_b = entries_hashmap.get( index_b );
+
+        //if ( location_b == null ) continue;
+
+        if ( location_a.isSameX( location_b ) )
+        {
+          /*
+           * Calc the distance in the column
+           */
+          long distance_x = location_a.getDistanceX( location_b );
+
+          long distance_y = location_a.getDistanceY( location_b );
+
+          /*
+           * Check for the matching corners
+           */
+          String corner_bottom_left = prop_map.getProperty( "R" + ( location_a.getX() + distance_y ) + "C" + ( location_a.getY() - distance_x ), null );
+
+          String corner_bottom_right = prop_map.getProperty( "R" + ( location_a.getX() + distance_y ) + "C" + ( location_a.getY() - distance_x ), null );
+
+          /*
+           * If both corners are present, a square is found
+           */
+          if ( ( corner_bottom_left != null ) && ( corner_bottom_right != null ) )
+          {
+
+            if ( distance_x > max_distance )
+            {
+              max_distance = distance_x;
+
+              var location_c = hash_map.get( corner_bottom_left );
+
+              location_giant_x = "" + location_a.getCenterX( location_b ) + "," + location_a.getCenterY( location_c );
+            }
+
+            tree_square_count_part_1++;
+          }
+        }
+      }
+    }
 
     try
     {
@@ -219,8 +292,9 @@ public class Day07_LavaFlows
       e.printStackTrace();
     }
 
-    wl( "" );
-    wl( "Result Part 1 " + location_shovel.getCoordinates() );
+    wl( "location_giant_x " + location_giant_x );
+    //wl( "Result Part 1 " + location_shovel.getCoordinates() );
+    // wl( "Result Part 2 " + location_giant_x.getCoordinates() );
     wl( "" );
   }
 
@@ -261,7 +335,7 @@ public class Day07_LavaFlows
     int img_width = Math.min( (int) max_x_value, 1000 );
     int img_height = Math.min( (int) max_y_value, 1000 );
 
-    boolean knz_full_picture = false;
+    boolean knz_full_picture = true;
 
     if ( knz_full_picture )
     {
@@ -297,12 +371,23 @@ public class Day07_LavaFlows
         img_location_y += 500;
       }
 
-      if ( ( ( img_location_x > 0 ) && ( img_location_x < img_width ) ) && ( ( img_location_y > 0 ) && ( img_location_y < img_height ) ) )
-      {
-        graphics_2d.fillOval( img_location_x, img_location_y, 5, 5 );
+      graphics_2d.fillOval( img_location_x, img_location_y, 5, 5 );
 
-        wl( "x " + cur_location.getX() + "    y " + cur_location.getY() + " -> " + img_location_x + "," + img_location_y );
+      /*
+       * Draw a line for "in between" locations
+       */
+      if ( cur_location.isInBetween() )
+      {
+        Location loc_a = pHashMap.get( cur_location.getRelativeA() );
+        Location loc_b = pHashMap.get( cur_location.getRelativeB() );
+
+        if ( ( loc_a != null ) && ( loc_b != null ) )
+        {
+          graphics_2d.drawLine( (int) loc_a.getX(), (int) loc_a.getY(), (int) loc_b.getX(), (int) loc_b.getY() );
+        }
       }
+
+      wl( "x " + cur_location.getX() + "    y " + cur_location.getY() + " -> " + img_location_x + "," + img_location_y );
     }
 
     graphics_2d.dispose();
@@ -407,7 +492,11 @@ public class Day07_LavaFlows
       {
         location_relative_name_a = matcher.group( 1 );
         location_relative_name_b = matcher.group( 2 );
+
+        return;
       }
+
+      wl( "Break here - Rule Breaker " + pString );
     }
 
     public int doCalc( HashMap< String, Location > hash_map, boolean pKnzDebug )
@@ -454,7 +543,7 @@ public class Day07_LavaFlows
         return 0;
       }
 
-      //if ( ( location_relative_name_a != null ) && ( location_relative_name_b != null ) )
+      if ( ( location_relative_name_a != null ) && ( location_relative_name_b != null ) )
       {
         Location loc_a = hash_map.get( location_relative_name_a );
 
@@ -495,14 +584,8 @@ public class Day07_LavaFlows
             wl( "Between " + loc_b.toString() );
           }
 
-          location_x_relative = Math.abs( ( loc_a.getX() - loc_b.getX() ) / 2 );
-          location_y_relative = Math.abs( ( loc_a.getY() - loc_b.getY() ) / 2 );
-
-          location_x_abs = Math.min( loc_a.getX(), loc_b.getX() ) + location_x_relative;
-          location_y_abs = Math.min( loc_a.getY(), loc_b.getY() ) + location_y_relative;
-
-          //location_x_abs = ( loc_a.getX() + loc_b.getX() ) / 2;
-          //location_y_abs = ( loc_a.getY() + loc_b.getY() ) / 2;
+          location_x_abs = ( loc_a.getX() + loc_b.getX() ) / 2;
+          location_y_abs = ( loc_a.getY() + loc_b.getY() ) / 2;
 
           if ( pKnzDebug )
           {
@@ -542,6 +625,76 @@ public class Day07_LavaFlows
     public String getCoordinates()
     {
       return location_x_abs + "," + location_y_abs;
+    }
+
+    public boolean isSameX( Location pLocationB )
+    {
+      return this.location_x_abs == pLocationB.getX();
+    }
+
+    public boolean isSameY( Location pLocationB )
+    {
+      return this.location_y_abs == pLocationB.getY();
+    }
+
+    public boolean isInBetween()
+    {
+      return ( location_relative_name_a != null ) && ( location_relative_name_b != null );
+    }
+
+    public String getRelativeA()
+    {
+      return location_relative_name_a;
+    }
+
+    public String getRelativeB()
+    {
+      return location_relative_name_b;
+    }
+
+    public long getDistanceX( Location pLocationB )
+    {
+      return calcDistance( pLocationB.getX(), this.getX() );
+    }
+
+    public long getDistanceY( Location pLocationB )
+    {
+      return calcDistance( pLocationB.getY(), this.getY() );
+    }
+
+    public long getCenterX( Location pLocationB )
+    {
+      return calcDistance( pLocationB.getX(), this.getX() ) / 2;
+    }
+
+    public long getCenterY( Location pLocationB )
+    {
+      return calcDistance( pLocationB.getX(), this.getX() ) / 2;
+    }
+
+    private static long calcDistance( long pPosA, long pPosB ) // Calc Manhatten-Distance (AOC 2018 - Day 6, AOC 2017 - Day 20)
+    {
+      if ( ( pPosA >= 0 ) && ( pPosB >= 0 ) )
+      {
+        if ( pPosB >= pPosA )
+        {
+          return pPosB - pPosA;
+        }
+
+        return pPosA - pPosB;
+      }
+
+      if ( ( pPosA <= 0 ) && ( pPosB <= 0 ) )
+      {
+        if ( pPosB >= pPosA )
+        {
+          return Math.abs( pPosB - pPosA );
+        }
+
+        return Math.abs( pPosA - pPosB );
+      }
+
+      return Math.abs( pPosA ) + Math.abs( pPosB );
     }
 
     public String toString()
