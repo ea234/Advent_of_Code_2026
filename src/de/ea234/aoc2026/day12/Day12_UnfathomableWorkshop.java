@@ -7,60 +7,15 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Properties;
+
 /**
+ * <pre>
+ * 
  * --- Day 12: Unfathomable Workshop ---
  * https://adventofcode.com/2026/day/12
- * 
+ *
  *
  * https://github.com/ea234/Advent_of_Code_2026/blob/main/src/de/ea234/aoc2026/day12/Day12_UnfathomableWorkshop.java
- * 
- * ###################################################################################
- * 
- * Room "T":      Room "t":     Room "9":      Room "2":
- *                                             
- * 92tt9          t9tt9         92229          92299
- * 2929t          9t2tt         ttt9t          222t2
- * TTt2T          t9t9t         t2ttt          222t2
- * ttt29          tt22t         t9t29          9t222
- * 99t9t          9tt29         9tt9t          29229
- *                                             
- * ##.##          ##.##         ##.##          ##.##
- * ##..#          ##..#         ###.#          #..##
- * ..#..          ..#..         ..#..          ..#..
- * #...#          #..##         #.###          ##..#
- * ##.##          ##.##         ##.##          ##.##
- *
- * 
- *
- * ##.##  ##.##  ##.##  ##.##  ##.##
- * ###.#  #..##  ##..#  ##..#  ###.#
- * ..#..  ..#..  ..#..  ..#..  ..#..
- * #.###  ##..#  #..##  #..##  #.###
- * ##.##  ##.##  ##.##  ##.##  ##.##
- * 
- * ##.##  ##.##  ##.##  ##.##  ##.##
- * #..##  ###.#  #..##  ###.#  ##..#
- * ..#..  ..#..  ..#..  ..#..  ..#..
- * ##..#  #.###  ##..#  #.###  #..##
- * ##.##  ##.##  ##.##  ##.##  ##.##
- * 
- * ##.##  ##.##  ##.##  ##.##  ##.##
- * ##..#  ##..#  ##..#  #..##  ##..#
- * ..#..  ..#..  ..#..  ..#..  ..#..
- * #...#  #...#  #..##  ##..#  #...#
- * ##.##  ##.##  ##.##  ##.##  ##.##
- * 
- * ##.##  ##.##  ##.##  ##.##  ##.##
- * ##..#  ##..#  ##..#  #..##  ###.#
- * ..#..  ..#..  ..#..  ..#..  ..#..
- * #..##  #..##  #..##  ##..#  #.###
- * ##.##  ##.##  ##.##  ##.##  ##.##
- * 
- * ##.##  ##.##  ##.##  ##.##  ##.##
- * ###.#  ###.#  ##..#  ###.#  ##..#
- * ..#..  ..#..  ..#..  ..#..  ..#..
- * #.###  #.###  #..##  #.###  #..##
- * ##.##  ##.##  ##.##  ##.##  ##.##
  *
  * General:
  * FIRST: To get the main functionality, forgett the recursive expansion.
@@ -96,13 +51,48 @@ import java.util.Properties;
  *      
  *      route_info.add( "info_up", 1 for yes, 0 for no )
  *      
+ *
  *      
  * Step 1: Parsing input                                   OK
  * Step 2: Generate Map and mark Entrances with T B L R    OK
  * Step 3: Find the shortest ways between Entrances
  *         - Map Generation for each combination           OK
  *         - Path traversal algorithm                      OK
- *         - Correct path steps                            --
+ *         - Correct path steps                            OK
+ *         - Place path steps into hashmap                 OK
+ *
+ * Step 4: Generate the recursion map for 1 room
+ *      
+ * Step 5: Do a Path search for 1 recursion map without the expansion
+ *         (Test the routine to traverse a recursion map)
+ *         - Find all Entrances on row 0
+ *           They are each aligned, so the rooms can connect together
+ *         - Pathtraversal end
+ *         
+ *         for every row from recursion grid
+ *            
+ *            for every column from recursion grid
+ *              
+ *                String room_name_center = recursion_grid.get( cur_row, cur_col ) 
+ *                
+ *                String room_name_above  = recursion_grid.get( cur_row - 1, cur_col     ); 
+ *                String room_name_below  = recursion_grid.get( cur_row + 1, cur_col     );
+ *                String room_name_left   = recursion_grid.get( cur_row,     cur_col - 1 );
+ *                String room_name_right  = recursion_grid.get( cur_row,     cur_col + 1 );
+ *                 
+ *                Room cur_room = hashmap.get( room_name_center );
+ *                
+ *                Room room_above = hashmap.getOrDefault( room_name_above, null );
+ *                Room room_below = hashmap.getOrDefault( room_name_below, null );
+ *                Room room_left  = hashmap.getOrDefault( room_name_left,  null );
+ *                Room room_right = hashmap.getOrDefault( room_name_right, null );
+ *               
+ *                go up 
+ *                room_above.hasConnectionToTop - if yes, than go to room above - do recursion
+ *                
+ *      
+ * ------------------------------------------------------------------
+ * ------------------------------------------------------------------
  * 
  * Room T
  * 
@@ -113,15 +103,23 @@ import java.util.Properties;
  * ttt29
  * 99t9t
  * 
+ * Workmap  2 - Path T B - B T - Step Count     6 
+ * Workmap  3 - Path T L - L T - Step Count     8 
+ * Workmap  4 - Path T R - R T - Step Count     4 
+ * Workmap  5 - Path B L - L B - Step Count     4 
+ * Workmap  6 - Path B R - R B - Step Count     4 
+ * Workmap  7 - Path R L - L R - Step Count     6 
  * 
- * Map (Input and transformed map
+ * ##T##     ##+##     ##+##     ##+##     ##T##     ##T##     ##T##
+ * ##..#     ##++#     ##++#     ##++#     ##oo#     ##..#     ##..#
+ * L.#.R     L.#+R     ++#+R     Lo#++     ++#oR     L.#++     ++#++
+ * #...#     #.++#     #+++#     #ooo#     #++o#     #.++#     #+++#
+ * ##B##     ##+##     ##B##     ##B##     ##+##     ##+##     ##B##
  * 
- * ##.##     ##T##
- * ##..#     ##..#
- * ..#..     L.#.R
- * #...#     #...#
- * ##.##     ##B##
  * 
+ * 
+ * ------------------------------------------------------------------
+ * ------------------------------------------------------------------
  * 
  * Room t
  * 
@@ -132,15 +130,23 @@ import java.util.Properties;
  * tt22t
  * 9tt29
  * 
+ * Workmap  2 - Path T B - B T - Step Count    -1 
+ * Workmap  3 - Path T L - L T - Step Count    -1 
+ * Workmap  4 - Path T R - R T - Step Count     4 
+ * Workmap  5 - Path B L - L B - Step Count     4 
+ * Workmap  6 - Path B R - R B - Step Count    -1 
+ * Workmap  7 - Path R L - L R - Step Count    -1 
  * 
- * Map (Input and transformed map
+ * ##T##     ##o##     ##o##     ##+##     ##T##     ##T##     ##T##
+ * ##..#     ##oo#     ##oo#     ##++#     ##..#     ##..#     ##oo#
+ * L.#.R     L.#oR     L.#oR     L.#++     ++#.R     Lo#.R     L.#oo
+ * #..##     #..##     #..##     #..##     #++##     #oo##     #..##
+ * ##B##     ##B##     ##B##     ##B##     ##+##     ##o##     ##B##
  * 
- * ##.##     ##T##
- * ##..#     ##..#
- * ..#..     L.#.R
- * #..##     #..##
- * ##.##     ##B##
  * 
+ * 
+ * ------------------------------------------------------------------
+ * ------------------------------------------------------------------
  * 
  * Room 9
  * 
@@ -151,15 +157,23 @@ import java.util.Properties;
  * t9t29
  * 9tt9t
  * 
+ * Workmap  2 - Path T B - B T - Step Count    -1 
+ * Workmap  3 - Path T L - L T - Step Count    -1 
+ * Workmap  4 - Path T R - R T - Step Count    -1 
+ * Workmap  5 - Path B L - L B - Step Count    -1 
+ * Workmap  6 - Path B R - R B - Step Count    -1 
+ * Workmap  7 - Path R L - L R - Step Count    -1 
  * 
- * Map (Input and transformed map
+ * ##T##     ##o##     ##o##     ##o##     ##T##     ##T##     ##T##
+ * ###.#     ###.#     ###.#     ###.#     ###.#     ###.#     ###o#
+ * L.#.R     L.#.R     L.#.R     L.#.R     L.#.R     L.#.R     L.#oo
+ * #.###     #.###     #.###     #.###     #.###     #.###     #.###
+ * ##B##     ##B##     ##B##     ##B##     ##o##     ##o##     ##B##
  * 
- * ##.##     ##T##
- * ###.#     ###.#
- * ..#..     L.#.R
- * #.###     #.###
- * ##.##     ##B##
  * 
+ * 
+ * ------------------------------------------------------------------
+ * ------------------------------------------------------------------
  * 
  * Room 2
  * 
@@ -170,84 +184,100 @@ import java.util.Properties;
  * 9t222
  * 29229
  * 
+ * Workmap  2 - Path T B - B T - Step Count    -1 
+ * Workmap  3 - Path T L - L T - Step Count     4 
+ * Workmap  4 - Path T R - R T - Step Count    -1 
+ * Workmap  5 - Path B L - L B - Step Count    -1 
+ * Workmap  6 - Path B R - R B - Step Count     4 
+ * Workmap  7 - Path R L - L R - Step Count    -1 
  * 
- * Map (Input and transformed map
+ * ##T##     ##o##     ##+##     ##o##     ##T##     ##T##     ##T##
+ * #..##     #oo##     #++##     #oo##     #..##     #..##     #..##
+ * L.#.R     Lo#.R     ++#.R     Lo#.R     L.#oR     L.#++     L.#oo
+ * ##..#     ##..#     ##..#     ##..#     ##oo#     ##++#     ##oo#
+ * ##B##     ##B##     ##B##     ##B##     ##o##     ##+##     ##B##
+ *
  * 
- * ##.##     ##T##
- * #..##     #..##
- * ..#..     L.#.R
- * ##..#     ##..#
- * ##.##     ##B##
- *      
- * TR
- * TL
- * TB
+ * ------------------------------------------------------------------
+ * ------------------------------------------------------------------
  * 
- * RT
- * RL
- * RB
+ * Room K
  * 
- * LT
- * LR
- * LB
+ * Recursion Expansion
+ * GFMSFMjMFfSTRJTSTHM
+ * MpjJhBnMNjMQhNjJvqj
+ * jgWDMpnkhjsnGnQhGjM
+ * GcTrqhnBQhBsBnBGMCn
+ * MjThWqhnNMkKdfVcjWg
+ * BjFGjNMsnjsMGQmjMJm
+ * WS29cKFWDsBskdjDBNj
+ * jGmJSRnMfpWrhjJK9KR
+ * fCMdGPKpMpJhG2KtHjM
+ * FBjMcdjcvDnGQ9GfSHT
+ * BWgMHTSHhPcKmJHMGQG
+ * BjsjGTHSHrTtSKSGPhG
+ * nw2mMHTqShJ9HFQHVTh
+ * WSDjHFMVHFWSCkKCfHC
+ * GqpGj2HrGWtRMWGjbMj
+ * JDNKHVMBJMGwMbSH9qR
+ * GjMQqrGMfFQGJcHGMGj
+ * JSqhsNMjFkrSgjMQ9Hj
+ * jGdjdjGT9Dwjfc9cHSM
  * 
- * BT
- * BR
- * BL 
+ * Workmap  2 - Path T B - B T - Step Count    -1 
+ * Workmap  3 - Path T L - L T - Step Count    30 
+ * Workmap  4 - Path T R - R T - Step Count    26 
+ * Workmap  5 - Path B L - L B - Step Count    -1 
+ * Workmap  6 - Path B R - R B - Step Count    -1 
+ * Workmap  7 - Path R L - L R - Step Count    30 
  * 
- * Path From T To   L - Step Count    26 
- * Path From T To   R - Step Count    26 
- * Path From T To   B - Step Count    38 
- * Path From R To   L - Step Count    26 
- * Path From R To   B - Step Count    26 
- * Path From L To   B - Step Count    38
- *  
- * #########T#########     #########+#########     #########+#########     #########+#########     #########T#########     #########T#########
- * #.....#.#.....#...#     #.....#.#+++..#ooo#     #.....#.#+++..#ooo#     #.....#.#+++..#ooo#     #ooooo#o#ooooo#ooo#     #.....#.#.....#...#
- * #####.#.###.###.###     #####.#.###+###o###     #####.#.###+###o###     #####.#.###+###o###     #####o#o###o###o###     #####.#.###.###.###
- * #.#...#.....#.#...#     #.#...#....+#o#ooo#     #.#...#....+#o#ooo#     #.#...#....+#o#ooo#     #.#ooo#ooooo#o#ooo#     #.#...#.....#.#...#
- * #.###.#####.#.#.#.#     #.###.#####+#o#o#o#     #.###.#####+#o#o#o#     #.###.#####+#o#o#o#     #.###o#####o#o#o#o#     #.###.#####.#.#.#.#
- * #...#...........#.#     #...#....+++oooo#o#     #...#....+++oooo#o#     #...#....+++oooo#o#     #...#ooooooooooo#o#     #...#...........#.#
- * ###.#####.#.#######     ###.#####+#o#######     ###.#####+#o#######     ###.#####+#o#######     ###.#####o#o#######     ###.#####.#.#######
- * #.....#...#.......#     #.....#..+#ooooooo#     #.....#..+#ooooooo#     #.....#..+#ooooooo#     #.....#ooo#ooooooo#     #.....#...#.......#
- * #####.###.#########     #####.###+#########     #####.###+#########     #####.###+#########     #####.###o#########     #####.###.#########
- * L.#.........#...#.R     ++#..+++++oo#ooo#oR     L.#......+..#...#++     L.#......+..#...#.R     ++#..+++++oo#ooo#++     L.#.........#...#++
- * #.###.###.###.###.#     #+###+###o###o###o#     #.###.###+###.###+#     #.###.###+###.###.#     #+###+###+###o###+#     #.###.###.###.###+#
- * #.......#.........#     #+++++oo#ooooooooo#     #.......#+++++++++#     #.......#+++++....#     #+++++oo#+++++++++#     #.......#....+++++#
- * ###.###.#.#.#.#####     ###o###o#o#o#o#####     ###.###.#o#o#o#####     ###.###.#o#o#+#####     ###o###o#o#o#o#####     ###.###.#.#.#+#####
- * #.....#.#.#.#.....#     #ooooo#o#o#o#ooooo#     #.....#.#o#o#ooooo#     #.....#.#o#o#+....#     #ooooo#o#o#o#ooooo#     #.....#.#.#.#+....#
- * #.#.#.#.#.#.#.#####     #o#o#o#o#o#o#o#####     #.#.#.#.#o#o#o#####     #.#.#.#.#o#o#+#####     #o#o#o#o#o#o#o#####     #.#.#.#.#.#.#+#####
- * #.#.#.#.#.#.#.....#     #o#o#o#o#o#o#ooooo#     #.#.#.#.#o#o#ooooo#     #.#.#.#.#o#o#+++++#     #o#o#o#o#o#o#ooooo#     #.#.#.#.#.#.#+++++#
- * #.###.#.#########.#     #o###o#o#########o#     #.###.#.#########o#     #.###.#.#########+#     #o###o#o#########o#     #.###.#.#########+#
- * #.#...#.#.........#     #o#ooo#o#ooooooooo#     #.#...#.#ooooooooo#     #.#...#.#+++++++++#     #o#ooo#o#ooooooooo#     #.#...#.#+++++++++#
- * #########B#########     #########B#########     #########B#########     #########+#########     #########B#########     #########+#########
- *      
+ * #########T#########     #########o#########     #########+#########     #########+#########     #########T#########     #########T#########     #########T#########
+ * #.....#.#...#.....#     #ooooo#o#ooo#ooooo#     #.....#.#+++#.....#     #.....#.#+++#.....#     #.....#.#...#.....#     #.....#.#...#.....#     #.....#o#ooo#ooooo#
+ * ###.###.###.#.#####     ###o###o###o#o#####     ###.###.###+#.#####     ###.###.###+#.#####     ###.###.###.#.#####     ###.###.###.#.#####     ###.###o###o#o#####
+ * #...#.#...........#     #ooo#o#ooooooooooo#     #...#.#....+......#     #...#.#....+......#     #...#.#...........#     #...#.#...........#     #...#.#ooooooooooo#
+ * ###.#.#####.#####.#     ###o#o#####o#####o#     ###.#.#####+#####.#     ###.#.#####+#####.#     ###.#.#####.#####.#     ###.#.#####.#####.#     ###.#.#####o#####o#
+ * #...#.#.........#.#     #ooo#o#ooooooooo#o#     #...#.#....+....#.#     #...#.#....+....#.#     #...#.#.........#.#     #...#.#.........#.#     #...#.#ooooooooo#o#
+ * ###.#.#####.#####.#     ###o#o#####o#####o#     ###.#.#####+#####.#     ###.#.#####+#####.#     ###.#.#####.#####.#     ###.#.#####.#####.#     ###.#.#####o#####o#
+ * #.#...#.........#.#     #o#ooo#ooooooooo#o#     #o#...#..+++oooo#.#     #.#...#..+++oooo#.#     #.#...#.........#.#     #.#...#.........#.#     #o#...#ooooooooo#o#
+ * #.###.###.#.#######     #o###o###o#o#######     #o###.###+#o#######     #.###.###+#o#######     #.###.###.#.#######     #.###.###.#.#######     #o###.###o#o#######
+ * L.#.#.....#.....#.R     Lo#o#ooooo#ooooo#oR     ++#o#..+++#ooooo#oR     L.#.#....+#ooooo#++     L.#.#.....#.....#.R     L.#.#.....#.....#.R     ++#o#..+++#ooooo#++
+ * #.#.###.#.#######.#     #o#o###o#o#######o#     #+#o###+#o#######o#     #.#.###.#+#######+#     #.#.###.#.#######.#     #.#.###.#.#######.#     #+#o###+#+#######+#
+ * #...#...#.........#     #ooo#ooo#ooooooooo#     #+++#+++#ooooooooo#     #...#...#+++++++++#     #...#...#.........#     #...#...#.........#     #+++#+++#+++++++++#
+ * ###.#.#.#####.#####     ###o#o#o#####o#####     ###+#+#o#####o#####     ###.#.#.#####o#####     ###.#.#.#####.#####     ###.#.#.#####.#####     ###+#+#o#####o#####
+ * #.....#.....#...#.#     #ooooo#ooooo#ooo#o#     #..+++#ooooo#ooo#o#     #.....#.....#ooo#.#     #.....#.....#...#.#     #.....#.....#...#.#     #..+++#ooooo#ooo#o#
+ * #.#.#.#.#.#######.#     #o#o#o#o#o#######o#     #.#o#o#o#o#######o#     #.#.#.#.#.#######.#     #.#.#.#.#.#######.#     #.#.#.#.#.#######.#     #.#o#o#o#o#######o#
+ * #.#.#.#.#.........#     #o#o#o#o#ooooooooo#     #.#o#o#o#ooooooooo#     #.#.#.#.#.........#     #.#.#.#.#.........#     #.#.#.#.#.........#     #.#o#o#o#ooooooooo#
+ * ###.#.#############     ###o#o#############     ###o#o#############     ###.#.#############     ###.#.#############     ###.#.#############     ###o#o#############
+ * #...#.#...........#     #ooo#o#...........#     #ooo#o#...........#     #...#.#...........#     #...#.#ooooooooooo#     #...#.#ooooooooooo#     #ooo#o#...........#
+ * #########B#########     #########B#########     #########B#########     #########B#########     #########o#########     #########o#########     #########B#########
+ * 
+ * 
  *      
  * </pre>
  */
 public class Day12_UnfathomableWorkshop
 {
-  private static final char   CHAR_TOP           = 'T';
+  private static final char   CHAR_TOP            = 'T';
 
-  private static final char   CHAR_BOTTOM        = 'B';
+  private static final char   CHAR_BOTTOM         = 'B';
 
-  private static final char   CHAR_LEFT          = 'L';
+  private static final char   CHAR_LEFT           = 'L';
 
-  private static final char   CHAR_RIGHT         = 'R';
+  private static final char   CHAR_RIGHT          = 'R';
 
-  private static final char   CHAR_PATH          = '.';
+  private static final char   CHAR_PATH           = '.';
 
-  private static final char   CHAR_WALL          = '#';
+  private static final char   CHAR_NO_MAP         = '_';
 
-  private static final char   CHAR_NO_MAP        = '_';
+  private static final char   CHAR_PATH_TO_GO     = '+';
 
-  private static final int    MAP_INDEX_INPUT    = 0;
+  private static final char   CHAR_PATH_DISCARDED = 'o';
 
-  private static final int    MAP_INDEX_WORK     = 1;
+  private static final int    MAP_INDEX_INPUT     = 0;
 
-  private static final int    MAP_INDEX_PATH     = 2;
+  private static final int    MAP_INDEX_WORK      = 1;
 
-  private static final String STR_COMBINE_SPACER = "     ";
+  private static final String STR_COMBINE_SPACER  = "     ";
 
   public static void main( String[] args )
   {
@@ -320,12 +350,6 @@ public class Day12_UnfathomableWorkshop
   private static void calculate01( List< String > pListInput, boolean pKnzDebug )
   {
     /*
-     * *******************************************************************************************************
-     * Creating a HashMap with the locations
-     * *******************************************************************************************************
-     */
-
-    /*
      * Add an extra blank line to the input.
      * Just for reading the Room-Data.
      */
@@ -361,8 +385,6 @@ public class Day12_UnfathomableWorkshop
       }
     }
 
-    Room path_1 = null;
-
     if ( pKnzDebug )
     {
       wl( "" );
@@ -373,87 +395,59 @@ public class Day12_UnfathomableWorkshop
 
         if ( cur_room != null )
         {
-          if ( path_1 == null )
-          {
-            path_1 = cur_room;
-          }
-
           wl( "" );
+          wl( "------------------------------------------------------------------" );
+          wl( "------------------------------------------------------------------" );
           wl( "" );
           wl( cur_room.toString() );
           wl( "" );
           wl( "Recursion Expansion" );
           wl( cur_room.getRecursionMap() );
+
+          cur_room.doPath();
+
           wl( "" );
-          wl( "Map (Input and transformed map" );
+          wl( cur_room.getRoomMapDebugPathGrids() );
           wl( "" );
-
-          String input_map = cur_room.getDebugMap( MAP_INDEX_INPUT );
-
-          String prop_map = cur_room.getDebugMap( MAP_INDEX_WORK );
-
-          wl( combineStrings( input_map, prop_map ) );
+          wl( "" );
         }
       }
     }
-
-    wl( "" );
-
-    path_1.doPath();
-
-    wl( path_1.getDebugPathGrids() );
-  }
-
-  private static List< String > getListProd()
-  {
-    List< String > string_array = null;
-
-    String datei_input = "/mnt/hd4tbb/daten/zdownload/advent_of_code_2026__day12_input.txt";
-
-    try
-    {
-      string_array = Files.readAllLines( Path.of( datei_input ) );
-    }
-    catch ( IOException e )
-    {
-      e.printStackTrace();
-    }
-
-    return string_array;
-  }
-
-  private static void wl( String pString ) // wl = short for "write log"
-  {
-    System.out.println( pString );
   }
 
   private static class Room
   {
-    private String                     m_name           = "";
+    private String                     room_name               = "";
 
-    private List< String >             m_recursive_list = null;
+    private List< String >             recursion_list          = null;
 
-    private List< String >             m_map_list       = null;
+    private Properties                 recursion_grid          = new Properties();
 
-    private HashMap< String, Integer > m_distance       = new HashMap< String, Integer >();
+    /*
+     * Everything concerning the Map starts with "room_map_"
+     */
 
-    private Properties                 m_prop_grid      = new Properties();
+    private List< String >             room_map_list           = null;
 
-    private Location                   coords_top       = null;
+    private HashMap< String, Integer > room_map_path_info      = new HashMap< String, Integer >();
 
-    private Location                   coords_bottom    = null;
+    private Properties                 room_map_prop           = new Properties();
 
-    private Location                   coords_right     = null;
+    private Location                   room_map_coords_top     = null;
 
-    private Location                   coords_left      = null;
+    private Location                   room_map_coords_bottom  = null;
 
-    private int                        map_height       = -1;
+    private Location                   room_map_coords_right   = null;
 
-    private int                        map_width        = -1;
+    private Location                   room_map_coords_left    = null;
 
-    private char                       cur_end_char     = 'x';
+    private int                        room_map_height         = -1;
 
-    private char                       cur_start_char   = 'x';
+    private int                        room_map_width          = -1;
+
+    private char                       room_map_cur_end_char   = 'x';
+
+    private char                       room_map_cur_start_char = 'x';
 
     public Room()
     {
@@ -462,53 +456,52 @@ public class Day12_UnfathomableWorkshop
        */
     }
 
-    public int doDigestInput( List< String > pList, int pIndexStart )
+    private int doDigestInput( List< String > pList, int pIndexStart )
     {
       var index_end = pIndexStart;
 
       /*
        * Room Names are at index 6 in the input String.
        */
-      m_name = "" + pList.get( index_end ).charAt( 6 );
+      room_name = "" + pList.get( index_end ).charAt( 6 );
 
       /*
-       * Step over blank line (... which should be there)
+       * Step over the following blank line (... which should be there)
        */
       index_end += 2;
 
       /*
        * Read the information for recursive expansion
        */
-
-      m_recursive_list = new ArrayList< String >();
+      recursion_list = new ArrayList< String >();
 
       while ( !pList.get( index_end ).isBlank() )
       {
-        m_recursive_list.add( pList.get( index_end ) );
+        recursion_list.add( pList.get( index_end ) );
 
         index_end++;
       }
 
       /*
-       * Step over blank line 
+       * Step over the blank line 
        */
       index_end++;
 
       /*
        * Read the map information
        */
-      m_map_list = new ArrayList< String >();
+      room_map_list = new ArrayList< String >();
 
       while ( !pList.get( index_end ).isBlank() )
       {
-        m_map_list.add( pList.get( index_end ) );
+        room_map_list.add( pList.get( index_end ) );
 
         index_end++;
       }
 
-      createMap();
+      createRoomMap();
 
-      //doPath();
+      //doPath(); // currently not invoked here 
 
       /*
        * Consume the last blank line and return 
@@ -517,71 +510,43 @@ public class Day12_UnfathomableWorkshop
       return index_end++;
     }
 
-    public String getRecursionMap()
-    {
-      var result_str = new StringBuilder();
-
-      for ( String cur_string : m_recursive_list )
-      {
-        result_str.append( cur_string );
-
-        result_str.append( "\n" );
-      }
-
-      return result_str.toString();
-    }
-
-    public String getMap()
-    {
-      var result_str = new StringBuilder();
-
-      for ( String cur_string : m_map_list )
-      {
-        result_str.append( cur_string );
-
-        result_str.append( "\n" );
-      }
-
-      return result_str.toString();
-    }
-
-    private void createMap()
+    private void createRoomMap()
     {
       /*
        * Set the map height to the size of the stored map lines
        */
-      map_height = m_map_list.size();
+      room_map_height = room_map_list.size();
 
       /*
        * Set the map width to the length of the first map line
        */
-      map_width = m_map_list.get( 0 ).length();
+      room_map_width = room_map_list.get( 0 ).length();
 
       /*
        * Some helping variables for index checking.
        */
-      int index_bottom = map_height - 1;
-      int index_right = map_width - 1;
+      int index_bottom = room_map_height - 1;
+      int index_right  = room_map_width  - 1;
 
       int cur_row = 0;
 
       /*
        * Set all locations to "null"
        */
-      coords_top = null;
-      coords_bottom = null;
-      coords_right = null;
-      coords_left = null;
+      room_map_coords_top    = null;
+      room_map_coords_bottom = null;
+      room_map_coords_right  = null;
+      room_map_coords_left   = null;
 
       /*
        * Loop over all input map lines 
        */
-      for ( String cur_line : m_map_list )
+      for ( String cur_line : room_map_list )
       {
         /*
          * Loop over all characters for the current map line
          */
-        for ( int cur_col = 0; cur_col < map_width; cur_col++ )
+        for ( int cur_col = 0; cur_col < room_map_width; cur_col++ )
         {
           /*
            * Get the current character from the input line
@@ -591,7 +556,7 @@ public class Day12_UnfathomableWorkshop
           /*
            * Set the current character to the input and work map
            */
-          setMapChar( MAP_INDEX_INPUT, cur_row, cur_col, cur_char );
+          setRoomMapChar( MAP_INDEX_INPUT, cur_row, cur_col, cur_char );
 
           /*
            * If the current character is a path, than check for 
@@ -599,63 +564,108 @@ public class Day12_UnfathomableWorkshop
            */
           if ( cur_char == CHAR_PATH )
           {
-            if ( ( cur_row == 0 ) && ( coords_top == null ) )
+            if ( ( cur_row == 0 ) && ( room_map_coords_top == null ) )
             {
-              coords_top = new Location( cur_row, cur_col, CHAR_TOP );
+              room_map_coords_top = new Location( cur_row, cur_col, CHAR_TOP );
 
               cur_char = CHAR_TOP;
             }
 
-            if ( ( cur_row == index_bottom ) && ( coords_bottom == null ) )
+            if ( ( cur_row == index_bottom ) && ( room_map_coords_bottom == null ) )
             {
-              coords_bottom = new Location( cur_row, cur_col, CHAR_BOTTOM );
+              room_map_coords_bottom = new Location( cur_row, cur_col, CHAR_BOTTOM );
 
               cur_char = CHAR_BOTTOM;
             }
 
-            if ( ( cur_col == 0 ) && ( coords_left == null ) )
+            if ( ( cur_col == 0 ) && ( room_map_coords_left == null ) )
             {
-              coords_left = new Location( cur_row, cur_col, CHAR_LEFT );
+              room_map_coords_left = new Location( cur_row, cur_col, CHAR_LEFT );
 
               cur_char = CHAR_LEFT;
             }
 
-            if ( ( cur_col == index_right ) && ( coords_right == null ) )
+            if ( ( cur_col == index_right ) && ( room_map_coords_right == null ) )
             {
-              coords_right = new Location( cur_row, cur_col, CHAR_RIGHT );
+              room_map_coords_right = new Location( cur_row, cur_col, CHAR_RIGHT );
 
               cur_char = CHAR_RIGHT;
             }
           }
 
-          setMapChar( MAP_INDEX_WORK, cur_row, cur_col, cur_char );
+          setRoomMapChar( MAP_INDEX_WORK, cur_row, cur_col, cur_char );
         }
 
         cur_row++;
       }
     }
 
-    private void setMapChar( int pMap, int pRow, int pCol, char pChar )
+    private Location getLocationTop()
     {
-      m_prop_grid.setProperty( "M" + pMap + "R" + pRow + "C" + pCol, "" + pChar );
+      return room_map_coords_top;
     }
 
-    private char getMapChar( int pMap, int pRow, int pCol )
+    private Location getLocationBottom()
     {
-      return m_prop_grid.getProperty( "M" + pMap + "R" + pRow + "C" + pCol, "" + CHAR_NO_MAP ).charAt( 0 );
+      return room_map_coords_bottom;
     }
 
-    public String getDebugMap( int pMapNr )
+    private Location getLocationRight()
     {
-      if ( map_height == -1 ) return "Map not generated";
+      return room_map_coords_right;
+    }
+
+    private Location getLocationLeft()
+    {
+      return room_map_coords_left;
+    }
+
+    private void copyRoomMap( int pMapFrom, int pMapTo )
+    {
+      for ( int cur_row = 0; cur_row < room_map_height; cur_row++ )
+      {
+        for ( int cur_col = 0; cur_col < room_map_width; cur_col++ )
+        {
+          setRoomMapChar( pMapTo, cur_row, cur_col, getRoomMapChar( pMapFrom, cur_row, cur_col ) );
+        }
+      }
+    }
+
+    private String getRoomMapDebugPathGrids()
+    {
+      String cur_resultx = getRoomMapDebug( MAP_INDEX_WORK );
+
+      for ( int cur_work_map = 2; cur_work_map < 8; cur_work_map++ )
+      {
+        String cur_map = getRoomMapDebug( cur_work_map );
+
+        cur_resultx = combineStrings( cur_resultx, cur_map );
+      }
+
+      return cur_resultx;
+    }
+
+    private void setRoomMapChar( int pMap, int pRow, int pCol, char pChar )
+    {
+      room_map_prop.setProperty( "M" + pMap + "R" + pRow + "C" + pCol, "" + pChar );
+    }
+
+    private char getRoomMapChar( int pMap, int pRow, int pCol )
+    {
+      return room_map_prop.getProperty( "M" + pMap + "R" + pRow + "C" + pCol, "" + CHAR_NO_MAP ).charAt( 0 );
+    }
+
+    private String getRoomMapDebug( int pMapNr )
+    {
+      if ( room_map_height == -1 ) return "Map not generated";
 
       var debug_map = new StringBuilder();
 
-      for ( int cur_row = 0; cur_row < map_height; cur_row++ )
+      for ( int cur_row = 0; cur_row < room_map_height; cur_row++ )
       {
-        for ( int cur_col = 0; cur_col < map_width; cur_col++ )
+        for ( int cur_col = 0; cur_col < room_map_width; cur_col++ )
         {
-          debug_map.append( "" + getMapChar( pMapNr, cur_row, cur_col ) );
+          debug_map.append( "" + getRoomMapChar( pMapNr, cur_row, cur_col ) );
         }
 
         debug_map.append( "\n" );
@@ -664,117 +674,93 @@ public class Day12_UnfathomableWorkshop
       return debug_map.toString();
     }
 
-    public Location getLocationTop()
-    {
-      return coords_top;
-    }
-
-    public Location getLocationBottom()
-    {
-      return coords_bottom;
-    }
-
-    public Location getLocationRight()
-    {
-      return coords_right;
-    }
-
-    public Location getLocationLeft()
-    {
-      return coords_left;
-    }
-
-    public void copyMap( int pMapFrom, int pMapTo )
-    {
-      for ( int cur_row = 0; cur_row < map_height; cur_row++ )
-      {
-        for ( int cur_col = 0; cur_col < map_width; cur_col++ )
-        {
-          setMapChar( pMapTo, cur_row, cur_col, getMapChar( pMapFrom, cur_row, cur_col ) );
-        }
-      }
-    }
-
-    private String getDebugPathGrids()
-    {
-      String cur_resultx = getDebugMap( MAP_INDEX_WORK );
-
-      for ( int cur_work_map = 2; cur_work_map < 7; cur_work_map++ )
-      {
-        String cur_map = getDebugMap( cur_work_map );
-
-        cur_resultx = combineStrings( cur_resultx, cur_map );
-      }
-
-      return cur_resultx;
-    }
-
     private void doPath()
     {
       int cur_work_map = 2;
 
-      doPath( cur_work_map++, getLocationTop(),   getLocationLeft(),   true );
-      doPath( cur_work_map++, getLocationTop(),   getLocationRight(),  true );
-      doPath( cur_work_map++, getLocationTop(),   getLocationBottom(), true );
+      doPath( cur_work_map++, getLocationTop(),    getLocationBottom(), true ); // TB - BT
 
-      doPath( cur_work_map++, getLocationRight(), getLocationLeft(),   true );
-      doPath( cur_work_map++, getLocationRight(), getLocationBottom(), true );
+      doPath( cur_work_map++, getLocationTop(),    getLocationLeft(),   true ); // TL - LT
+      doPath( cur_work_map++, getLocationTop(),    getLocationRight(),  true ); // TR - RT
 
-      doPath( cur_work_map++, getLocationLeft(),  getLocationBottom(), true );
+      doPath( cur_work_map++, getLocationBottom(), getLocationLeft(),   true ); // BL - LB
+      doPath( cur_work_map++, getLocationBottom(), getLocationRight(),  true ); // BR - RB
+
+      doPath( cur_work_map++, getLocationRight(),  getLocationLeft(),   true ); // RL - LR
     }
 
-    public int doPath( int pWorkMap, Location pLocationFrom, Location pLocationTo, boolean pKnzDebug )
+    private int doPath( int pWorkMap, Location pLocationFrom, Location pLocationTo, boolean pKnzDebug )
     {
-      cur_start_char = pLocationFrom.character;
-      cur_end_char = pLocationTo.character;
+      /*
+       * Place the current start and end character in the according variable.
+       */
+      room_map_cur_start_char = pLocationFrom.character;
 
-      recursion_counter = 0;
+      room_map_cur_end_char   = pLocationTo.character;
 
-      copyMap( MAP_INDEX_WORK, pWorkMap );
+      /*
+       * Copy the inputmap into the new workmap
+       */
+      copyRoomMap( MAP_INDEX_WORK, pWorkMap );
 
+      /*
+       * Search a path from the start to the end. 
+       * The stepcount is -1 if there is no path.
+       */
       int step_count = doPath( pWorkMap, "Start", pLocationFrom.row, pLocationFrom.col, 0, false );
 
+      /*
+       * Place the step_count information into the distance map
+       */
+      room_map_path_info.put( pLocationFrom.character + "-" + pLocationTo.character,   Integer.valueOf( step_count ) );
+
+      room_map_path_info.put( pLocationTo.character   + "-" + pLocationFrom.character, Integer.valueOf( step_count ) );
+
+      /*
+       * Do some debug stuff
+       */
       if ( pKnzDebug )
       {
-        wl( String.format( "Path From %s To %3s - Step Count %5d ", pLocationFrom.character, pLocationTo.character, step_count ) );
+        wl( String.format( "Workmap %2d - Path %s %s - %s %s - Step Count %5d ", pWorkMap, pLocationFrom.character, pLocationTo.character, pLocationTo.character, pLocationFrom.character, step_count ) );
       }
 
+      /*
+       * Return the step count (... not really needed)
+       */
       return step_count;
     }
 
-    public int doPath( int pWorkMap, String pDirection, int pRow, int pCol, int pStepCount, boolean pKnzDebug )
+    private int doPath( int pWorkMap, String pDirection, int pRow, int pCol, int pStepCount, boolean pKnzDebug )
     {
       /*
        * Get the current char from the map
        */
-      char cur_char = getMapChar( pWorkMap, pRow, pCol );
-
-      if ( cur_char == CHAR_PATH_DISCARDED )
-      {
-        return -1;
-      }
-
-      if ( cur_char == CHAR_NO_MAP )
-      {
-        return -1;
-      }
+      char cur_char = getRoomMapChar( pWorkMap, pRow, pCol );
 
       /*
        * Check the current char for the current end char
+       * 
+       * If the current char is the end char, then a path is found.
+       * Mark the spot in the working map. 
+       * Return the step count to this location.
        */
-      if ( cur_char == cur_end_char )
+      if ( cur_char == room_map_cur_end_char )
       {
         if ( pKnzDebug )
         {
           wl( String.format( "Direction %-5s - Row %3d - Col %3d - Step %3d - Cur Char %s - ### ENDCHAR Found ###", pDirection, pRow, pCol, pStepCount, cur_char ) );
         }
 
-        setMapChar( pWorkMap, pRow, pCol, CHAR_PATH_TO_GO );
+        setRoomMapChar( pWorkMap, pRow, pCol, CHAR_PATH_TO_GO );
 
         return pStepCount;
       }
 
-      if ( cur_char != cur_start_char )
+      /*
+       * The recursion ends when an entrance is found. 
+       * This must be prohibited for the current start character.
+       */
+      if ( cur_char != room_map_cur_start_char )
       {
         /*
          * Check for an Entrance at the current location.
@@ -782,57 +768,84 @@ public class Day12_UnfathomableWorkshop
          */
         if ( ( cur_char == CHAR_BOTTOM ) || ( cur_char == CHAR_TOP ) || ( cur_char == CHAR_LEFT ) || ( cur_char == CHAR_TOP ) )
         {
-          setMapChar( pWorkMap, pRow, pCol, CHAR_PATH_DISCARDED );
+          setRoomMapChar( pWorkMap, pRow, pCol, CHAR_PATH_DISCARDED );
 
           return -1; // found an entrance, but not the current end char
         }
       }
+
       /*
        * Place a temp character in the work map, so the algorithm 
        * will not go, where it came from.
        */
-      setMapChar( pWorkMap, pRow, pCol, CHAR_PATH_DISCARDED );
+      setRoomMapChar( pWorkMap, pRow, pCol, CHAR_PATH_DISCARDED );
 
       /*
        * Determine the 4 surrounding characters
        */
-      var char_up    = getMapChar( pWorkMap, pRow - 1, pCol );
-      var char_down  = getMapChar( pWorkMap, pRow + 1, pCol );
-      var char_left  = getMapChar( pWorkMap, pRow, pCol - 1 );
-      var char_right = getMapChar( pWorkMap, pRow, pCol + 1 );
-
-      int result_step_count = -1;
+      var char_up    = getRoomMapChar( pWorkMap, pRow - 1, pCol );
+      var char_down  = getRoomMapChar( pWorkMap, pRow + 1, pCol );
+      var char_left  = getRoomMapChar( pWorkMap, pRow, pCol - 1 );
+      var char_right = getRoomMapChar( pWorkMap, pRow, pCol + 1 );
 
       if ( pKnzDebug )
       {
         wl( String.format( "Direction %-5s - Row %3d - Col %3d - Step %3d - Cur Char %s - up %s - down %s - left %s - right %s", pDirection, pRow, pCol, pStepCount, cur_char, char_up, char_down, char_left, char_right ) );
       }
 
-      if ( ( char_down == CHAR_PATH ) || ( char_down == cur_end_char ) ) result_step_count = doPath( pWorkMap, "Down", pRow + 1, pCol, pStepCount + 1, pKnzDebug );
+      /*
+       * Set the step-count to this location to -1 (=no path)
+       */
+      int result_step_count = -1;
 
-      if ( ( ( char_right == CHAR_PATH ) || ( char_right == cur_end_char ) ) && ( result_step_count == -1 ) ) result_step_count = doPath( pWorkMap, "Right", pRow, pCol + 1, pStepCount + 1, pKnzDebug );
+      /*
+       * Try the 4 directions, but only if, the according charcter is 
+       * Path or the end character. 
+       */
+      if (   ( char_down == CHAR_PATH  ) || ( char_down  == room_map_cur_end_char ) )                                  result_step_count = doPath( pWorkMap, "Down",  pRow + 1, pCol,     pStepCount + 1, pKnzDebug );
+      if ( ( ( char_right == CHAR_PATH ) || ( char_right == room_map_cur_end_char ) ) && ( result_step_count == -1 ) ) result_step_count = doPath( pWorkMap, "Right", pRow,     pCol + 1, pStepCount + 1, pKnzDebug );
+      if ( ( ( char_up == CHAR_PATH    ) || ( char_up    == room_map_cur_end_char ) ) && ( result_step_count == -1 ) ) result_step_count = doPath( pWorkMap, "Up"  ,  pRow - 1, pCol,     pStepCount + 1, pKnzDebug );
+      if ( ( ( char_left == CHAR_PATH  ) || ( char_left  == room_map_cur_end_char ) ) && ( result_step_count == -1 ) ) result_step_count = doPath( pWorkMap, "Left",  pRow,     pCol - 1, pStepCount + 1, pKnzDebug );
 
-      if ( ( ( char_up == CHAR_PATH ) || ( char_up == cur_end_char ) ) && ( result_step_count == -1 ) ) result_step_count = doPath( pWorkMap, "Up", pRow - 1, pCol, pStepCount + 1, pKnzDebug );
-
-      if ( ( ( char_left == CHAR_PATH ) || ( char_left == cur_end_char ) ) && ( result_step_count == -1 ) ) result_step_count = doPath( pWorkMap, "Left", pRow, pCol - 1, pStepCount + 1, pKnzDebug );
-
+      /*
+       * If the result-step count is not equal to -1, then the recursion has found a path.
+       * Mark this location as a location on that path. 
+       */
       if ( result_step_count != -1 )
       {
-        setMapChar( pWorkMap, pRow, pCol, CHAR_PATH_TO_GO );
+        setRoomMapChar( pWorkMap, pRow, pCol, CHAR_PATH_TO_GO );
       }
 
       return result_step_count;
     }
 
-    public String getName()
+    private String getRecursionMap()
     {
-      return m_name;
+      var result_str = new StringBuilder();
+
+      for ( String cur_string : recursion_list )
+      {
+        result_str.append( cur_string );
+
+        result_str.append( "\n" );
+      }
+
+      return result_str.toString();
+    }
+
+    private String getName()
+    {
+      return room_name;
     }
 
     public String toString()
     {
-      return "Room " + m_name;
+      return "Room " + room_name;
     }
+  }
+
+  private record Location( int row, int col, char character )
+  {
   }
 
   private static String combineStrings( String pString1, String pString2 )
@@ -862,7 +875,28 @@ public class Day12_UnfathomableWorkshop
     return string_builder.toString();
   }
 
-  public record Location( int row, int col, char character )
+  private static List< String > getListProd()
   {
+    List< String > string_array = null;
+
+    String datei_input = "/mnt/hd4tbb/daten/zdownload/advent_of_code_2026__day12_input.txt";
+
+    try
+    {
+      string_array = Files.readAllLines( Path.of( datei_input ) );
+    }
+    catch ( IOException e )
+    {
+      e.printStackTrace();
+    }
+
+    return string_array;
   }
+
+  private static void wl( String pString ) // wl = short for "write log"
+  {
+    System.out.println( pString );
+  }
+
 }
+
