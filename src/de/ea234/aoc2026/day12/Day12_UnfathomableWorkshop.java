@@ -6,11 +6,14 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Properties;
 
 /**
  * --- Day 12: Unfathomable Workshop ---
  * https://adventofcode.com/2026/day/12
  * 
+ *
+ * https://github.com/ea234/Advent_of_Code_2026/blob/main/src/de/ea234/aoc2026/day12/Day12_UnfathomableWorkshop.java
  * 
  * ###################################################################################
  * 
@@ -95,73 +98,174 @@ import java.util.List;
  *      route_info.add( "info_up", 1 for yes, 0 for no )
  *      
  *      
+ * Step 1: Parsing input                                   OK
+ * Step 2: Generate Map and mark Entrances with T B L R    OK
+ * Step 3: Find the shortest ways between Entrances
  *      
  *      
  * 
+ * Room T
+ * 
+ * Recursion Expansion
+ * 92tt9
+ * 2929t
+ * TTt2T
+ * ttt29
+ * 99t9t
+ * 
+ * 
+ * Map (Input and transformed map
+ * 
+ * ##.##     ##T##
+ * ##..#     ##..#
+ * ..#..     L.#.R
+ * #...#     #...#
+ * ##.##     ##B##
+ * 
+ * 
+ * Room t
+ * 
+ * Recursion Expansion
+ * t9tt9
+ * 9t2tt
+ * t9t9t
+ * tt22t
+ * 9tt29
+ * 
+ * 
+ * Map (Input and transformed map
+ * 
+ * ##.##     ##T##
+ * ##..#     ##..#
+ * ..#..     L.#.R
+ * #..##     #..##
+ * ##.##     ##B##
+ * 
+ * 
+ * Room 9
+ * 
+ * Recursion Expansion
+ * 92229
+ * ttt9t
+ * t2ttt
+ * t9t29
+ * 9tt9t
+ * 
+ * 
+ * Map (Input and transformed map
+ * 
+ * ##.##     ##T##
+ * ###.#     ###.#
+ * ..#..     L.#.R
+ * #.###     #.###
+ * ##.##     ##B##
+ * 
+ * 
+ * Room 2
+ * 
+ * Recursion Expansion
+ * 92299
+ * 222t2
+ * 222t2
+ * 9t222
+ * 29229
+ * 
+ * 
+ * Map (Input and transformed map
+ * 
+ * ##.##     ##T##
+ * #..##     #..##
+ * ..#..     L.#.R
+ * ##..#     ##..#
+ * ##.##     ##B##
+ *      
+ *      
  * </pre>
  */
 public class Day12_UnfathomableWorkshop
 {
+  private static final char   CHAR_TOP           = 'T';
+
+  private static final char   CHAR_BOTTOM        = 'B';
+
+  private static final char   CHAR_LEFT          = 'L';
+
+  private static final char   CHAR_RIGHT         = 'R';
+
+  private static final char   CHAR_PATH          = '.';
+
+  private static final char   CHAR_WALL          = '#';
+
+  private static final char   CHAR_NO_MAP        = '_';
+
+  private static final int    MAP_INDEX_INPUT    = 0;
+
+  private static final int    MAP_INDEX_WORK     = 1;
+
+  private static final int    MAP_INDEX_PATH     = 2;
+
+  private static final String STR_COMBINE_SPACER = "     ";
+
   public static void main( String[] args )
   {
     var test_input = new ArrayList< String >();
 
-    test_input.add( "Room \"T\":" );
-    test_input.add( "" );
-    test_input.add( "92tt9" );
-    test_input.add( "2929t" );
-    test_input.add( "TTt2T" );
-    test_input.add( "ttt29" );
-    test_input.add( "99t9t" );
-    test_input.add( "" );
-    test_input.add( "##.##" );
-    test_input.add( "##..#" );
-    test_input.add( "..#.." );
-    test_input.add( "#...#" );
-    test_input.add( "##.##" );
-    test_input.add( "" );
-    test_input.add( "Room \"t\":" );
-    test_input.add( "" );
-    test_input.add( "t9tt9" );
-    test_input.add( "9t2tt" );
-    test_input.add( "t9t9t" );
-    test_input.add( "tt22t" );
-    test_input.add( "9tt29" );
-    test_input.add( "" );
-    test_input.add( "##.##" );
-    test_input.add( "##..#" );
-    test_input.add( "..#.." );
-    test_input.add( "#..##" );
-    test_input.add( "##.##" );
-    test_input.add( "" );
-    test_input.add( "Room \"9\":" );
-    test_input.add( "" );
-    test_input.add( "92229" );
-    test_input.add( "ttt9t" );
-    test_input.add( "t2ttt" );
-    test_input.add( "t9t29" );
-    test_input.add( "9tt9t" );
-    test_input.add( "" );
-    test_input.add( "##.##" );
-    test_input.add( "###.#" );
-    test_input.add( "..#.." );
-    test_input.add( "#.###" );
-    test_input.add( "##.##" );
-    test_input.add( "" );
-    test_input.add( "Room \"2\":" );
-    test_input.add( "" );
-    test_input.add( "92299" );
-    test_input.add( "222t2" );
-    test_input.add( "222t2" );
-    test_input.add( "9t222" );
-    test_input.add( "29229" );
-    test_input.add( "" );
-    test_input.add( "##.##" );
-    test_input.add( "#..##" );
-    test_input.add( "..#.." );
-    test_input.add( "##..#" );
-    test_input.add( "##.##" );
-    test_input.add( "" );
+    test_input.add( "Room \"T\":"   );
+    test_input.add( ""              );
+    test_input.add( "92tt9"         );
+    test_input.add( "2929t"         );
+    test_input.add( "TTt2T"         );
+    test_input.add( "ttt29"         );
+    test_input.add( "99t9t"         );
+    test_input.add( ""              );
+    test_input.add( "##.##"         );
+    test_input.add( "##..#"         );
+    test_input.add( "..#.."         );
+    test_input.add( "#...#"         );
+    test_input.add( "##.##"         );
+    test_input.add( ""              );
+    test_input.add( "Room \"t\":"   );
+    test_input.add( ""              );
+    test_input.add( "t9tt9"         );
+    test_input.add( "9t2tt"         );
+    test_input.add( "t9t9t"         );
+    test_input.add( "tt22t"         );
+    test_input.add( "9tt29"         );
+    test_input.add( ""              );
+    test_input.add( "##.##"         );
+    test_input.add( "##..#"         );
+    test_input.add( "..#.."         );
+    test_input.add( "#..##"         );
+    test_input.add( "##.##"         );
+    test_input.add( ""              );
+    test_input.add( "Room \"9\":"   );
+    test_input.add( ""              );
+    test_input.add( "92229"         );
+    test_input.add( "ttt9t"         );
+    test_input.add( "t2ttt"         );
+    test_input.add( "t9t29"         );
+    test_input.add( "9tt9t"         );
+    test_input.add( ""              );
+    test_input.add( "##.##"         );
+    test_input.add( "###.#"         );
+    test_input.add( "..#.."         );
+    test_input.add( "#.###"         );
+    test_input.add( "##.##"         );
+    test_input.add( ""              );
+    test_input.add( "Room \"2\":"   );
+    test_input.add( ""              );
+    test_input.add( "92299"         );
+    test_input.add( "222t2"         );
+    test_input.add( "222t2"         );
+    test_input.add( "9t222"         );
+    test_input.add( "29229"         );
+    test_input.add( ""              );
+    test_input.add( "##.##"         );
+    test_input.add( "#..##"         );
+    test_input.add( "..#.."         );
+    test_input.add( "##..#"         );
+    test_input.add( "##.##"         );
+    test_input.add( ""              );
 
     calculate01( test_input, true );
 
@@ -174,7 +278,7 @@ public class Day12_UnfathomableWorkshop
   {
     /*
      * Add an extra blank line to the input.
-     * Just for reading the Room-Data.
+     * Just for parsing the Room-Data.
      */
     pListInput.add( "" );
 
@@ -218,13 +322,21 @@ public class Day12_UnfathomableWorkshop
 
         if ( cur_room != null )
         {
+          wl( "" );
+          wl( "" );
           wl( cur_room.toString() );
-
+          wl( "" );
           wl( "Recursion Expansion" );
           wl( cur_room.getRecursionMap() );
+          wl( "" );
+          wl( "Map (Input and transformed map" );
+          wl( "" );
 
-          wl( "Map " );
-          wl( cur_room.getMap() );
+          String input_map = cur_room.getDebugMap( MAP_INDEX_INPUT );
+          
+          String prop_map = cur_room.getDebugMap( MAP_INDEX_WORK );
+
+          wl( combineStrings( input_map, prop_map ) );
         }
       }
     }
@@ -262,6 +374,20 @@ public class Day12_UnfathomableWorkshop
     private List< String > m_recursive_list = null;
 
     private List< String > m_map_list       = null;
+
+    private Properties     m_prop_grid      = new Properties();
+
+    private Location       coords_top       = null;
+
+    private Location       coords_bottom    = null;
+
+    private Location       coords_right     = null;
+
+    private Location       coords_left      = null;
+
+    private int            map_height       = -1;
+
+    private int            map_width        = -1;
 
     public Room()
     {
@@ -314,6 +440,8 @@ public class Day12_UnfathomableWorkshop
         index_end++;
       }
 
+      createMap();
+
       /*
        * Consume the last blank line and return 
        * the end index.
@@ -349,6 +477,128 @@ public class Day12_UnfathomableWorkshop
       return result_str.toString();
     }
 
+    private void createMap()
+    {
+      /*
+       * Set the map height to the size of the stored map lines
+       */
+      map_height = m_map_list.size();
+
+      /*
+       * Set the map width to the length of the first map line
+       */
+      map_width = m_map_list.get( 0 ).length();
+
+      /*
+       * Some helping variables for index checking.
+       */
+      int index_bottom = map_height - 1;
+      int index_right = map_width - 1;
+
+      int cur_row = 0;
+
+      /*
+       * Set all locations to "null"
+       */
+      coords_top = null;
+      coords_bottom = null;
+      coords_right = null;
+      coords_left = null;
+
+      /*
+       * Loop over all input map lines 
+       */
+      for ( String cur_line : m_map_list )
+      {
+        /*
+         * Loop over all characters for the current map line
+         */
+        for ( int cur_col = 0; cur_col < map_width; cur_col++ )
+        {
+          /*
+           * Get the current character from the input line
+           */
+          var cur_char = cur_line.charAt( cur_col );
+
+          /*
+           * Set the current character to the input and work map
+           */
+          setMapChar( MAP_INDEX_INPUT, cur_row, cur_col, cur_char );
+
+          /*
+           * If the current character is a path, than check for 
+           * the 4 map entrances. 
+           */
+          if ( cur_char == CHAR_PATH )
+          {
+            if ( ( cur_row == 0 ) && ( coords_top == null ) )
+            {
+              coords_top = new Location( cur_row, cur_col );
+
+              cur_char = CHAR_TOP;
+            }
+
+            if ( ( cur_row == index_bottom ) && ( coords_bottom == null ) )
+            {
+              coords_bottom = new Location( cur_row, cur_col );
+
+              cur_char = CHAR_BOTTOM;
+            }
+
+            if ( ( cur_col == 0 ) && ( coords_left == null ) )
+            {
+              coords_left = new Location( cur_row, cur_col );
+
+              cur_char = CHAR_LEFT;
+            }
+
+            if ( ( cur_col == index_right ) && ( coords_right == null ) )
+            {
+              coords_right = new Location( cur_row, cur_col );
+
+              cur_char = CHAR_RIGHT;
+            }
+          }
+
+          setMapChar( MAP_INDEX_WORK, cur_row, cur_col, cur_char );
+        }
+
+        cur_row++;
+      }
+    }
+
+    private void setMapChar( int pMap, int pRow, int pCol, char pChar )
+    {
+      m_prop_grid.setProperty( "M" + pMap + "R" + pRow + "C" + pCol, "" + pChar );
+    }
+
+    private char getMapChar( int pMap, int pRow, int pCol )
+    {
+      return m_prop_grid.getProperty( "M" + pMap + "R" + pRow + "C" + pCol, "" + CHAR_NO_MAP ).charAt( 0 );
+    }
+
+    public String getDebugMap( int pMapNr )
+    {
+      int grid_height = map_height;
+      int grid_width  = map_width;
+
+      if ( map_height == -1 ) return "Map not generated";
+
+      var debug_map = new StringBuilder();
+
+      for ( int cur_row = 0; cur_row < grid_height; cur_row++ )
+      {
+        for ( int cur_col = 0; cur_col < grid_width; cur_col++ )
+        {
+          debug_map.append( "" + getMapChar( pMapNr, cur_row, cur_col ) );
+        }
+
+        debug_map.append( "\n" );
+      }
+
+      return debug_map.toString();
+    }
+
     public String getName()
     {
       return m_name;
@@ -358,5 +608,36 @@ public class Day12_UnfathomableWorkshop
     {
       return "Room " + m_name;
     }
+  }
+
+  private static String combineStrings( String pString1, String pString2 )
+  {
+    String[] lines1 = pString1 != null ? pString1.split( "\r?\n" ) : new String[ 0 ];
+
+    String[] lines2 = pString2 != null ? pString2.split( "\r?\n" ) : new String[ 0 ];
+
+    int max_lines = Math.max( lines1.length, lines2.length );
+
+    StringBuilder string_builder = new StringBuilder();
+
+    for ( int line_index = 0; line_index < max_lines; line_index++ )
+    {
+      String str_a = line_index < lines1.length ? lines1[ line_index ] : "";
+
+      String str_b = line_index < lines2.length ? lines2[ line_index ] : "";
+
+      string_builder.append( str_a ).append( STR_COMBINE_SPACER ).append( str_b );
+
+      if ( line_index < max_lines - 1 )
+      {
+        string_builder.append( "\n" );
+      }
+    }
+
+    return string_builder.toString();
+  }
+
+  public record Location( int row, int col )
+  {
   }
 }
