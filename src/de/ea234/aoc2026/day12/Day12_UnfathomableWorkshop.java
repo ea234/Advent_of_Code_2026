@@ -7,7 +7,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Properties;
-
 /**
  * --- Day 12: Unfathomable Workshop ---
  * https://adventofcode.com/2026/day/12
@@ -101,8 +100,9 @@ import java.util.Properties;
  * Step 1: Parsing input                                   OK
  * Step 2: Generate Map and mark Entrances with T B L R    OK
  * Step 3: Find the shortest ways between Entrances
- *      
- *      
+ *         - Map Generation for each combination           OK
+ *         - Path traversal algorithm                      OK
+ *         - Correct path steps                            --
  * 
  * Room T
  * 
@@ -178,6 +178,49 @@ import java.util.Properties;
  * ..#..     L.#.R
  * ##..#     ##..#
  * ##.##     ##B##
+ *      
+ * TR
+ * TL
+ * TB
+ * 
+ * RT
+ * RL
+ * RB
+ * 
+ * LT
+ * LR
+ * LB
+ * 
+ * BT
+ * BR
+ * BL 
+ * 
+ * Path From T To   L - Step Count    26 
+ * Path From T To   R - Step Count    26 
+ * Path From T To   B - Step Count    38 
+ * Path From R To   L - Step Count    26 
+ * Path From R To   B - Step Count    26 
+ * Path From L To   B - Step Count    38
+ *  
+ * #########T#########     #########+#########     #########+#########     #########+#########     #########T#########     #########T#########
+ * #.....#.#.....#...#     #.....#.#+++..#ooo#     #.....#.#+++..#ooo#     #.....#.#+++..#ooo#     #ooooo#o#ooooo#ooo#     #.....#.#.....#...#
+ * #####.#.###.###.###     #####.#.###+###o###     #####.#.###+###o###     #####.#.###+###o###     #####o#o###o###o###     #####.#.###.###.###
+ * #.#...#.....#.#...#     #.#...#....+#o#ooo#     #.#...#....+#o#ooo#     #.#...#....+#o#ooo#     #.#ooo#ooooo#o#ooo#     #.#...#.....#.#...#
+ * #.###.#####.#.#.#.#     #.###.#####+#o#o#o#     #.###.#####+#o#o#o#     #.###.#####+#o#o#o#     #.###o#####o#o#o#o#     #.###.#####.#.#.#.#
+ * #...#...........#.#     #...#....+++oooo#o#     #...#....+++oooo#o#     #...#....+++oooo#o#     #...#ooooooooooo#o#     #...#...........#.#
+ * ###.#####.#.#######     ###.#####+#o#######     ###.#####+#o#######     ###.#####+#o#######     ###.#####o#o#######     ###.#####.#.#######
+ * #.....#...#.......#     #.....#..+#ooooooo#     #.....#..+#ooooooo#     #.....#..+#ooooooo#     #.....#ooo#ooooooo#     #.....#...#.......#
+ * #####.###.#########     #####.###+#########     #####.###+#########     #####.###+#########     #####.###o#########     #####.###.#########
+ * L.#.........#...#.R     ++#..+++++oo#ooo#oR     L.#......+..#...#++     L.#......+..#...#.R     ++#..+++++oo#ooo#++     L.#.........#...#++
+ * #.###.###.###.###.#     #+###+###o###o###o#     #.###.###+###.###+#     #.###.###+###.###.#     #+###+###+###o###+#     #.###.###.###.###+#
+ * #.......#.........#     #+++++oo#ooooooooo#     #.......#+++++++++#     #.......#+++++....#     #+++++oo#+++++++++#     #.......#....+++++#
+ * ###.###.#.#.#.#####     ###o###o#o#o#o#####     ###.###.#o#o#o#####     ###.###.#o#o#+#####     ###o###o#o#o#o#####     ###.###.#.#.#+#####
+ * #.....#.#.#.#.....#     #ooooo#o#o#o#ooooo#     #.....#.#o#o#ooooo#     #.....#.#o#o#+....#     #ooooo#o#o#o#ooooo#     #.....#.#.#.#+....#
+ * #.#.#.#.#.#.#.#####     #o#o#o#o#o#o#o#####     #.#.#.#.#o#o#o#####     #.#.#.#.#o#o#+#####     #o#o#o#o#o#o#o#####     #.#.#.#.#.#.#+#####
+ * #.#.#.#.#.#.#.....#     #o#o#o#o#o#o#ooooo#     #.#.#.#.#o#o#ooooo#     #.#.#.#.#o#o#+++++#     #o#o#o#o#o#o#ooooo#     #.#.#.#.#.#.#+++++#
+ * #.###.#.#########.#     #o###o#o#########o#     #.###.#.#########o#     #.###.#.#########+#     #o###o#o#########o#     #.###.#.#########+#
+ * #.#...#.#.........#     #o#ooo#o#ooooooooo#     #.#...#.#ooooooooo#     #.#...#.#+++++++++#     #o#ooo#o#ooooooooo#     #.#...#.#+++++++++#
+ * #########B#########     #########B#########     #########B#########     #########+#########     #########B#########     #########+#########
  *      
  *      
  * </pre>
@@ -277,8 +320,14 @@ public class Day12_UnfathomableWorkshop
   private static void calculate01( List< String > pListInput, boolean pKnzDebug )
   {
     /*
+     * *******************************************************************************************************
+     * Creating a HashMap with the locations
+     * *******************************************************************************************************
+     */
+
+    /*
      * Add an extra blank line to the input.
-     * Just for parsing the Room-Data.
+     * Just for reading the Room-Data.
      */
     pListInput.add( "" );
 
@@ -312,6 +361,8 @@ public class Day12_UnfathomableWorkshop
       }
     }
 
+    Room path_1 = null;
+
     if ( pKnzDebug )
     {
       wl( "" );
@@ -322,6 +373,11 @@ public class Day12_UnfathomableWorkshop
 
         if ( cur_room != null )
         {
+          if ( path_1 == null )
+          {
+            path_1 = cur_room;
+          }
+
           wl( "" );
           wl( "" );
           wl( cur_room.toString() );
@@ -333,7 +389,7 @@ public class Day12_UnfathomableWorkshop
           wl( "" );
 
           String input_map = cur_room.getDebugMap( MAP_INDEX_INPUT );
-          
+
           String prop_map = cur_room.getDebugMap( MAP_INDEX_WORK );
 
           wl( combineStrings( input_map, prop_map ) );
@@ -342,6 +398,10 @@ public class Day12_UnfathomableWorkshop
     }
 
     wl( "" );
+
+    path_1.doPath();
+
+    wl( path_1.getDebugPathGrids() );
   }
 
   private static List< String > getListProd()
@@ -369,25 +429,31 @@ public class Day12_UnfathomableWorkshop
 
   private static class Room
   {
-    private String         m_name           = "";
+    private String                     m_name           = "";
 
-    private List< String > m_recursive_list = null;
+    private List< String >             m_recursive_list = null;
 
-    private List< String > m_map_list       = null;
+    private List< String >             m_map_list       = null;
 
-    private Properties     m_prop_grid      = new Properties();
+    private HashMap< String, Integer > m_distance       = new HashMap< String, Integer >();
 
-    private Location       coords_top       = null;
+    private Properties                 m_prop_grid      = new Properties();
 
-    private Location       coords_bottom    = null;
+    private Location                   coords_top       = null;
 
-    private Location       coords_right     = null;
+    private Location                   coords_bottom    = null;
 
-    private Location       coords_left      = null;
+    private Location                   coords_right     = null;
 
-    private int            map_height       = -1;
+    private Location                   coords_left      = null;
 
-    private int            map_width        = -1;
+    private int                        map_height       = -1;
+
+    private int                        map_width        = -1;
+
+    private char                       cur_end_char     = 'x';
+
+    private char                       cur_start_char   = 'x';
 
     public Room()
     {
@@ -441,6 +507,8 @@ public class Day12_UnfathomableWorkshop
       }
 
       createMap();
+
+      //doPath();
 
       /*
        * Consume the last blank line and return 
@@ -533,28 +601,28 @@ public class Day12_UnfathomableWorkshop
           {
             if ( ( cur_row == 0 ) && ( coords_top == null ) )
             {
-              coords_top = new Location( cur_row, cur_col );
+              coords_top = new Location( cur_row, cur_col, CHAR_TOP );
 
               cur_char = CHAR_TOP;
             }
 
             if ( ( cur_row == index_bottom ) && ( coords_bottom == null ) )
             {
-              coords_bottom = new Location( cur_row, cur_col );
+              coords_bottom = new Location( cur_row, cur_col, CHAR_BOTTOM );
 
               cur_char = CHAR_BOTTOM;
             }
 
             if ( ( cur_col == 0 ) && ( coords_left == null ) )
             {
-              coords_left = new Location( cur_row, cur_col );
+              coords_left = new Location( cur_row, cur_col, CHAR_LEFT );
 
               cur_char = CHAR_LEFT;
             }
 
             if ( ( cur_col == index_right ) && ( coords_right == null ) )
             {
-              coords_right = new Location( cur_row, cur_col );
+              coords_right = new Location( cur_row, cur_col, CHAR_RIGHT );
 
               cur_char = CHAR_RIGHT;
             }
@@ -579,16 +647,13 @@ public class Day12_UnfathomableWorkshop
 
     public String getDebugMap( int pMapNr )
     {
-      int grid_height = map_height;
-      int grid_width  = map_width;
-
       if ( map_height == -1 ) return "Map not generated";
 
       var debug_map = new StringBuilder();
 
-      for ( int cur_row = 0; cur_row < grid_height; cur_row++ )
+      for ( int cur_row = 0; cur_row < map_height; cur_row++ )
       {
-        for ( int cur_col = 0; cur_col < grid_width; cur_col++ )
+        for ( int cur_col = 0; cur_col < map_width; cur_col++ )
         {
           debug_map.append( "" + getMapChar( pMapNr, cur_row, cur_col ) );
         }
@@ -597,6 +662,166 @@ public class Day12_UnfathomableWorkshop
       }
 
       return debug_map.toString();
+    }
+
+    public Location getLocationTop()
+    {
+      return coords_top;
+    }
+
+    public Location getLocationBottom()
+    {
+      return coords_bottom;
+    }
+
+    public Location getLocationRight()
+    {
+      return coords_right;
+    }
+
+    public Location getLocationLeft()
+    {
+      return coords_left;
+    }
+
+    public void copyMap( int pMapFrom, int pMapTo )
+    {
+      for ( int cur_row = 0; cur_row < map_height; cur_row++ )
+      {
+        for ( int cur_col = 0; cur_col < map_width; cur_col++ )
+        {
+          setMapChar( pMapTo, cur_row, cur_col, getMapChar( pMapFrom, cur_row, cur_col ) );
+        }
+      }
+    }
+
+    private String getDebugPathGrids()
+    {
+      String cur_resultx = getDebugMap( MAP_INDEX_WORK );
+
+      for ( int cur_work_map = 2; cur_work_map < 7; cur_work_map++ )
+      {
+        String cur_map = getDebugMap( cur_work_map );
+
+        cur_resultx = combineStrings( cur_resultx, cur_map );
+      }
+
+      return cur_resultx;
+    }
+
+    private void doPath()
+    {
+      int cur_work_map = 2;
+
+      doPath( cur_work_map++, getLocationTop(),   getLocationLeft(),   true );
+      doPath( cur_work_map++, getLocationTop(),   getLocationRight(),  true );
+      doPath( cur_work_map++, getLocationTop(),   getLocationBottom(), true );
+
+      doPath( cur_work_map++, getLocationRight(), getLocationLeft(),   true );
+      doPath( cur_work_map++, getLocationRight(), getLocationBottom(), true );
+
+      doPath( cur_work_map++, getLocationLeft(),  getLocationBottom(), true );
+    }
+
+    public int doPath( int pWorkMap, Location pLocationFrom, Location pLocationTo, boolean pKnzDebug )
+    {
+      cur_start_char = pLocationFrom.character;
+      cur_end_char = pLocationTo.character;
+
+      recursion_counter = 0;
+
+      copyMap( MAP_INDEX_WORK, pWorkMap );
+
+      int step_count = doPath( pWorkMap, "Start", pLocationFrom.row, pLocationFrom.col, 0, false );
+
+      if ( pKnzDebug )
+      {
+        wl( String.format( "Path From %s To %3s - Step Count %5d ", pLocationFrom.character, pLocationTo.character, step_count ) );
+      }
+
+      return step_count;
+    }
+
+    public int doPath( int pWorkMap, String pDirection, int pRow, int pCol, int pStepCount, boolean pKnzDebug )
+    {
+      /*
+       * Get the current char from the map
+       */
+      char cur_char = getMapChar( pWorkMap, pRow, pCol );
+
+      if ( cur_char == CHAR_PATH_DISCARDED )
+      {
+        return -1;
+      }
+
+      if ( cur_char == CHAR_NO_MAP )
+      {
+        return -1;
+      }
+
+      /*
+       * Check the current char for the current end char
+       */
+      if ( cur_char == cur_end_char )
+      {
+        if ( pKnzDebug )
+        {
+          wl( String.format( "Direction %-5s - Row %3d - Col %3d - Step %3d - Cur Char %s - ### ENDCHAR Found ###", pDirection, pRow, pCol, pStepCount, cur_char ) );
+        }
+
+        setMapChar( pWorkMap, pRow, pCol, CHAR_PATH_TO_GO );
+
+        return pStepCount;
+      }
+
+      if ( cur_char != cur_start_char )
+      {
+        /*
+         * Check for an Entrance at the current location.
+         * If cur_char is an entry char, then its no valid path
+         */
+        if ( ( cur_char == CHAR_BOTTOM ) || ( cur_char == CHAR_TOP ) || ( cur_char == CHAR_LEFT ) || ( cur_char == CHAR_TOP ) )
+        {
+          setMapChar( pWorkMap, pRow, pCol, CHAR_PATH_DISCARDED );
+
+          return -1; // found an entrance, but not the current end char
+        }
+      }
+      /*
+       * Place a temp character in the work map, so the algorithm 
+       * will not go, where it came from.
+       */
+      setMapChar( pWorkMap, pRow, pCol, CHAR_PATH_DISCARDED );
+
+      /*
+       * Determine the 4 surrounding characters
+       */
+      var char_up    = getMapChar( pWorkMap, pRow - 1, pCol );
+      var char_down  = getMapChar( pWorkMap, pRow + 1, pCol );
+      var char_left  = getMapChar( pWorkMap, pRow, pCol - 1 );
+      var char_right = getMapChar( pWorkMap, pRow, pCol + 1 );
+
+      int result_step_count = -1;
+
+      if ( pKnzDebug )
+      {
+        wl( String.format( "Direction %-5s - Row %3d - Col %3d - Step %3d - Cur Char %s - up %s - down %s - left %s - right %s", pDirection, pRow, pCol, pStepCount, cur_char, char_up, char_down, char_left, char_right ) );
+      }
+
+      if ( ( char_down == CHAR_PATH ) || ( char_down == cur_end_char ) ) result_step_count = doPath( pWorkMap, "Down", pRow + 1, pCol, pStepCount + 1, pKnzDebug );
+
+      if ( ( ( char_right == CHAR_PATH ) || ( char_right == cur_end_char ) ) && ( result_step_count == -1 ) ) result_step_count = doPath( pWorkMap, "Right", pRow, pCol + 1, pStepCount + 1, pKnzDebug );
+
+      if ( ( ( char_up == CHAR_PATH ) || ( char_up == cur_end_char ) ) && ( result_step_count == -1 ) ) result_step_count = doPath( pWorkMap, "Up", pRow - 1, pCol, pStepCount + 1, pKnzDebug );
+
+      if ( ( ( char_left == CHAR_PATH ) || ( char_left == cur_end_char ) ) && ( result_step_count == -1 ) ) result_step_count = doPath( pWorkMap, "Left", pRow, pCol - 1, pStepCount + 1, pKnzDebug );
+
+      if ( result_step_count != -1 )
+      {
+        setMapChar( pWorkMap, pRow, pCol, CHAR_PATH_TO_GO );
+      }
+
+      return result_step_count;
     }
 
     public String getName()
@@ -637,7 +862,7 @@ public class Day12_UnfathomableWorkshop
     return string_builder.toString();
   }
 
-  public record Location( int row, int col )
+  public record Location( int row, int col, char character )
   {
   }
 }
