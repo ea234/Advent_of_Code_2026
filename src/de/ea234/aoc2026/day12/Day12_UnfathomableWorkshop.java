@@ -606,7 +606,26 @@ public class Day12_UnfathomableWorkshop
     wl( "Traversing grid" );
     wl( "" );
 
-    var room_one = hash_map.getOrDefault( room_order.get( 0 ), null );
+    String negative_rooms = "";
+
+    for ( String cur_room_name : room_order )
+    {
+      var cur_room = hash_map_rooms.getOrDefault( cur_room_name, null );
+
+      if ( cur_room != null )
+      {
+        if ( cur_room.getRoomEntranceAnyEnabled() == false )
+        {
+          /*
+           * Room has no path from any Entrance to any Entrance.
+           * Mark the room name as invalid.
+           */
+          negative_rooms += cur_room_name;
+        }
+      }
+    }
+
+    var room_one = hash_map_rooms.getOrDefault( room_order.get( 0 ), null );
 
     if ( room_one == null )
     {
@@ -615,7 +634,7 @@ public class Day12_UnfathomableWorkshop
       return;
     }
 
-    Properties recursion_prop = new Properties();
+    recursion_prop = new Properties();
 
     Location end_locations = room_one.addRecursionMap( MAP_INDEX_INPUT, recursion_prop, MAP_INDEX_INPUT, 0, 0 );
 
@@ -623,8 +642,8 @@ public class Day12_UnfathomableWorkshop
     wl( "end_locations.col " + end_locations.col );
 
     int grid_map_nr = MAP_INDEX_INPUT;
-    int grid_height = end_locations.row;
-    int grid_width  = end_locations.col;
+    grid_height = end_locations.row;
+    grid_width = end_locations.col;
 
     var str_debug = new StringBuilder();
 
@@ -640,7 +659,236 @@ public class Day12_UnfathomableWorkshop
 
     wl( "" );
     wl( str_debug.toString() );
+
+    int min_path_length = Integer.MAX_VALUE;
+    int min_path_row = -1;
+
+    /*
+     * Loop over all Room-Names for column 0
+     */
+    for ( int cur_row = 0; cur_row < grid_height; cur_row++ )
+    {
+      /*
+       * Create the key for the current location
+       */
+      String cur_room_location_key = "M" + grid_map_nr + "R" + cur_row + "C0";
+
+      /*
+       * Get the room name from the properties
+       */
+      String cur_room_location_name = recursion_prop.getProperty( "M" + grid_map_nr + "R" + cur_row + "C0" );
+
+      /*
+       * If there is no location name at that location key, 
+       * continue with the next row.
+       */
+      if ( cur_room_location_name == null )
+      {
+        continue;
+      }
+
+      /*
+       * If the room is marked as "negative", continue with the next row.
+       */
+      if ( negative_rooms.indexOf( cur_room_location_name ) > -1 )
+      {
+        continue;
+      }
+
+      /*
+       * Get the room instance from the hash map.
+       */
+      Room cur_room = hash_map_rooms.getOrDefault( cur_room_location_name, null );
+
+      /*
+       * Check, if the room was found
+       */
+      if ( cur_room != null )
+      {
+        /*
+         * Check if the left entrance to the room is enabled.
+         * If the left entrance is not enabled, the room cant be entered at column 0.
+         */
+        if ( cur_room.getRoomEntranceLeftEnabled() )
+        {
+          /*
+           * If the left entrance is enabled, do a path search.
+           */
+          int cur_path_length = 5; //doRecursion( cur_room, cur_row, 0, 0, hash_map );
+
+          /*
+           * If the result path length is greater than 0 and the  path 
+           * length is less than the current min path length, a new 
+           * shorter path is found. 
+           */
+          if ( ( cur_path_length > 0 ) && ( cur_path_length < min_path_length ) )
+          {
+            /*
+             * Save the row for result presentation
+             */
+            min_path_row = cur_row;
+
+            /*
+             * Save the new min path length
+             */
+            min_path_length = cur_path_length;
+          }
+        }
+      }
+
+      str_debug.append( "\n" );
+    }
+
+    wl( "" );
+    wl( "min_path_length " + min_path_length );
+    wl( "min_path_row    " + min_path_row );
   }
+
+  private static int doRecPath( char pDirection, int pWorkMap, int pRow, int pCol, int pStepCount, boolean pKnzDebug )
+  {
+    if ( pRow >= grid_height ) 
+    {
+      return -1;
+    }
+    
+    if ( pCol >= grid_width ) 
+    {
+      return -1;
+    }
+    
+    if ( recursion_prop.getProperty( "M" + pWorkMap + "R" + pRow + "C" + pCol + "_CHECK", "0" ).charAt( 0 ) == '1' )
+    {
+      /*
+       * Do not enter visited rooms.
+       */
+      return -1;
+    }
+    
+    /*
+     * Mark this position as visited
+     */
+    recursion_prop.setProperty( "M" + pWorkMap + "R" + pRow + "C" + pCol + "_CHECK", "1" );
+
+    /*
+     * Get the current room for the current location from the hashmap
+     */
+    Room cur_room   = hash_map_rooms.getOrDefault( recursion_prop.getProperty( "M" + pWorkMap + "R" + pRow + "C" + pCol, "KEY_NO_ROOM_THERE" ), null );
+    
+    /*
+     * If the room has no entrace enabled, return -1 
+     */
+    if ( cur_room.hasNoRoomEntranceEnabled() )
+    {
+      return -1;
+    }
+
+    /*
+     * From which entrance was the room entered
+     */
+    char entrance_used = 'x';
+    
+    if ( pDirection == DIRECTION_DOWN  ) entrance_used = CHAR_TOP;    // Direction is down, the algorithm used the top entrance
+    if ( pDirection == DIRECTION_UP    ) entrance_used = CHAR_BOTTOM; // Direction is up, the algorithm used the bottom entrance
+    if ( pDirection == DIRECTION_LEFT  ) entrance_used = CHAR_RIGHT;  // Direction is left, the algorithm used the right entrance
+    if ( pDirection == DIRECTION_RIGHT ) entrance_used = CHAR_LEFT;   // Direction is right, the algorithm used the left entrance
+
+    /*
+     * Check for a path to the right Entrance.
+     * Can the algorithm reach the right entrance, but only if the room is on the right col of the grid.
+     * The room could not be entered from the right entrance, because the room has no right adjacent room to it.
+     * And if both entraces are the same, the resulting steps would be 0.
+     */
+    if ( ( pCol == grid_width ) && ( cur_room.getRoomEntranceRightEnabled() ) )
+    {
+      int steps_to_left_entrance = cur_room.getRoomDistanceInfo( entrance_used, CHAR_RIGHT );
+      
+      if ( steps_to_left_entrance > 0 ) 
+      {
+        return steps_to_left_entrance;
+      }      
+    }
+    
+    /*
+     * Set the step-count to this location to -1 (=no path)
+     */
+    int result_step_count = -1;
+    
+    char exit_used = 'x';
+  
+    /*
+     * Adjacent rooms
+     * Prevent the room from where the algorithm came from, to get fetched.
+     * 
+     * if the direction is down, than there is no above room - the algorithm came from there
+     * if the direction is up, than there is no below room
+     * if the direction is right, than there is no left room
+     * if the direction is left, than there is no right room.
+     */
+    Room room_above = pDirection == DIRECTION_DOWN  ? null : hash_map_rooms.getOrDefault( recursion_prop.getProperty( "M" + pWorkMap + "R" + ( pRow - 1 ) + "C" + pCol,         "KEY_NO_ROOM_THERE" ), null );
+    Room room_below = pDirection == DIRECTION_UP    ? null : hash_map_rooms.getOrDefault( recursion_prop.getProperty( "M" + pWorkMap + "R" + ( pRow + 1 ) + "C" + pCol,         "KEY_NO_ROOM_THERE" ), null );
+    Room room_left  = pDirection == DIRECTION_RIGHT ? null : hash_map_rooms.getOrDefault( recursion_prop.getProperty( "M" + pWorkMap + "R" + pRow         + "C" + ( pCol - 1 ), "KEY_NO_ROOM_THERE" ), null );
+    Room room_right = pDirection == DIRECTION_LEFT  ? null : hash_map_rooms.getOrDefault( recursion_prop.getProperty( "M" + pWorkMap + "R" + pRow         + "C" + ( pCol - 1 ), "KEY_NO_ROOM_THERE" ), null );
+    
+    if ( ( result_step_count == -1 ) && ( room_above != null ) && ( cur_room.getRoomEntranceTopEnabled()    && room_above.getRoomEntranceBottomEnabled() ) ) 
+    {
+      /*
+       * up path enabled
+       */
+      
+      result_step_count = doRecPath( DIRECTION_UP, pWorkMap, pRow - 1, pCol, pStepCount, pKnzDebug );
+      
+      if ( result_step_count > 0 ) 
+      {
+        exit_used = CHAR_TOP;
+      }
+    }
+    
+    if ( ( result_step_count == -1 ) && ( room_below != null ) && ( cur_room.getRoomEntranceBottomEnabled() && room_below.getRoomEntranceTopEnabled() ) ) 
+    {
+      /*
+       * down path enabled   
+       */
+      
+      result_step_count = doRecPath( DIRECTION_DOWN, pWorkMap, pRow + 1, pCol, pStepCount, pKnzDebug );
+      
+      if ( result_step_count > 0 ) 
+      {
+        exit_used = CHAR_BOTTOM;
+      }
+    }
+    
+    if ( ( result_step_count == -1 ) && ( room_left  != null ) && ( cur_room.getRoomEntranceLeftEnabled()   && room_left.getRoomEntranceRightEnabled() ) ) 
+    { 
+      /*
+       * left path enabled   
+       */
+      
+      result_step_count = doRecPath( DIRECTION_LEFT, pWorkMap, pRow, pCol - 1, pStepCount, pKnzDebug );
+      
+      if ( result_step_count > 0 ) 
+      {
+        exit_used = CHAR_LEFT;
+      }
+    }
+    
+    if ( ( result_step_count == -1 ) && ( room_right != null ) && ( cur_room.getRoomEntranceRightEnabled()  && room_right.getRoomEntranceLeftEnabled() ) ) 
+    { 
+      /*
+       * right path enabled  
+       */
+      
+      result_step_count = doRecPath( DIRECTION_RIGHT, pWorkMap, pRow, pCol + 1, pStepCount, pKnzDebug );
+
+      
+      if ( result_step_count > 0 ) 
+      {
+        exit_used = CHAR_RIGHT;
+      }
+    }
+    
+    return result_step_count;
+  }
+
 
   private static class Room
   {
@@ -915,6 +1163,11 @@ public class Day12_UnfathomableWorkshop
 
         cur_row++;
       }
+    }
+
+    private int getRoomDistanceInfo( char pEntranceFrom, char pEntranceTo ) 
+    {
+      return room_map_path_info.getOrDefault( pEntranceFrom + "-" + pEntranceTo, Integer.valueOf( 0 ) ).intValue();
     }
 
     private boolean getRoomEntranceTopEnabled()
