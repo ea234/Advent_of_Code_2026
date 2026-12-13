@@ -16,6 +16,57 @@ import java.util.Properties;
  *
  *
  * https://github.com/ea234/Advent_of_Code_2026/blob/main/src/de/ea234/aoc2026/day12/Day12_UnfathomableWorkshop.java
+ * 
+ * 
+ * 
+ * ###################################################################################
+ * 
+ * Room "T":      Room "t":     Room "9":      Room "2":
+ *                                             
+ * 92tt9          t9tt9         92229          92299
+ * 2929t          9t2tt         ttt9t          222t2
+ * TTt2T          t9t9t         t2ttt          222t2
+ * ttt29          tt22t         t9t29          9t222
+ * 99t9t          9tt29         9tt9t          29229
+ *                                             
+ * ##.##          ##.##         ##.##          ##.##
+ * ##..#          ##..#         ###.#          #..##
+ * ..#..          ..#..         ..#..          ..#..
+ * #...#          #..##         #.###          ##..#
+ * ##.##          ##.##         ##.##          ##.##
+ *
+ * If you were to immediately deploy (in mundane mode) each room requested by room
+ * T, room T's 5x5 map of room names would expand into a 25x25 map of walls and floors:
+ *
+ * ##.##  ##.##  ##.##  ##.##  ##.##
+ * ###.#  #..##  ##..#  ##..#  ###.#
+ * ..#..  ..#..  ..#..  ..#..  ..#..
+ * #.###  ##..#  #..##  #..##  #.###
+ * ##.##  ##.##  ##.##  ##.##  ##.##
+ * 
+ * ##.##  ##.##  ##.##  ##.##  ##.##
+ * #..##  ###.#  #..##  ###.#  ##..#
+ * ..#..  ..#..  ..#..  ..#..  ..#..
+ * ##..#  #.###  ##..#  #.###  #..##
+ * ##.##  ##.##  ##.##  ##.##  ##.##
+ * 
+ * ##.##  ##.##  ##.##  ##.##  ##.##
+ * ##..#  ##..#  ##..#  #..##  ##..#
+ * ..#..  ..#..  ..#..  ..#..  ..#..
+ * #...#  #...#  #..##  ##..#  #...#
+ * ##.##  ##.##  ##.##  ##.##  ##.##
+ * 
+ * ##.##  ##.##  ##.##  ##.##  ##.##
+ * ##..#  ##..#  ##..#  #..##  ###.#
+ * ..#..  ..#..  ..#..  ..#..  ..#..
+ * #..##  #..##  #..##  ##..#  #.###
+ * ##.##  ##.##  ##.##  ##.##  ##.##
+ * 
+ * ##.##  ##.##  ##.##  ##.##  ##.##
+ * ###.#  ###.#  ##..#  ###.#  ##..#
+ * ..#..  ..#..  ..#..  ..#..  ..#..
+ * #.###  #.###  #..##  #.###  #..##
+ * ##.##  ##.##  ##.##  ##.##  ##.##
  *
  * General:
  * FIRST: To get the main functionality, forgett the recursive expansion.
@@ -61,7 +112,7 @@ import java.util.Properties;
  *         - Correct path steps                            OK
  *         - Place path steps into hashmap                 OK
  *
- * Step 4: Generate the recursion map for 1 room
+ * Step 4: Generate the recursion map                      OK
  *      
  * Step 5: Do a Path search for 1 recursion map without the expansion
  *         (Test the routine to traverse a recursion map)
@@ -89,8 +140,38 @@ import java.util.Properties;
  *               
  *                go up 
  *                room_above.hasConnectionToTop - if yes, than go to room above - do recursion
- *                
+ *         
+ *         From cur to above  - Entrance T from cur, Entrance B from destination                
+ *         From cur to below  - Entrance B from cur, Entrance T from destination                
+ *         From cur to left   - Entrance L from cur, Entrance R from destination
+ *         From cur to right  - Entrance R from cur, Entrance L from destination
+ *    
+ *         Room cur_room   = hash_map.getOrDefault( recursion_prop.getProperty( "M" + grid_map_nr + "R" + cur_row + "C" + cur_col, "KEY_NO_ROOM_THERE" ), null );
+ *           
+ *         if ( cur_room.getRoomEntranceAnyEnabled(                                                                              ) )
+ *         {
+ *           Room room_above = hash_map.getOrDefault( recursion_prop.getProperty( "M" + grid_map_nr + "R" + ( cur_row - 1 ) + "C" + cur_col,         "KEY_NO_ROOM_THERE" ), null );
+ *           Room room_below = hash_map.getOrDefault( recursion_prop.getProperty( "M" + grid_map_nr + "R" + ( cur_row + 1 ) + "C" + cur_col,         "KEY_NO_ROOM_THERE" ), null );
+ *           Room room_left  = hash_map.getOrDefault( recursion_prop.getProperty( "M" + grid_map_nr + "R" + cur_row         + "C" + ( cur_col - 1 ), "KEY_NO_ROOM_THERE" ), null );
+ *           Room room_right = hash_map.getOrDefault( recursion_prop.getProperty( "M" + grid_map_nr + "R" + cur_row         + "C" + ( cur_col - 1 ), "KEY_NO_ROOM_THERE" ), null );
+ *           
+ *           if ( ( room_above != null ) && ( cur_room.getRoomEntranceTopEnabled()    && room_above.getRoomEntranceBottomEnabled() ) ) {  up path enabled     }
+ *           if ( ( room_below != null ) && ( cur_room.getRoomEntranceBottomEnabled() && room_below.getRoomEntranceTopEnabled()    ) ) {  down path enabled   }
+ *           if ( ( room_left  != null ) && ( cur_room.getRoomEntranceLeftEnabled()   && room_left.getRoomEntranceRightEnabled()   ) ) {  left path enabled   }
+ *           if ( ( room_right != null ) && ( cur_room.getRoomEntranceRightEnabled()  && room_right.getRoomEntranceLeftEnabled()   ) ) {  right path enabled  }
+ *         }
  *      
+ * 
+ * Reading the room information ----------------------------------------------------------
+ * createRecursionMap( T )
+ * createRoomMap( T )
+ * createRecursionMap( t )
+ * createRoomMap( t )
+ * createRecursionMap( 9 )
+ * createRoomMap( 9 )
+ * createRecursionMap( 2 )
+ * createRoomMap( 2 )
+ * 
  * ------------------------------------------------------------------
  * ------------------------------------------------------------------
  * 
@@ -103,6 +184,7 @@ import java.util.Properties;
  * ttt29
  * 99t9t
  * 
+ * doPath( T )
  * Workmap  2 - Path T B - B T - Step Count     6 
  * Workmap  3 - Path T L - L T - Step Count     8 
  * Workmap  4 - Path T R - R T - Step Count     4 
@@ -110,12 +192,19 @@ import java.util.Properties;
  * Workmap  6 - Path B R - R B - Step Count     4 
  * Workmap  7 - Path R L - L R - Step Count     6 
  * 
- * ##T##     ##+##     ##+##     ##+##     ##T##     ##T##     ##T##
+ * ##T##     ##T##     ##T##     ##T##     ##T##     ##T##     ##T##
  * ##..#     ##++#     ##++#     ##++#     ##oo#     ##..#     ##..#
- * L.#.R     L.#+R     ++#+R     Lo#++     ++#oR     L.#++     ++#++
+ * L.#.R     L.#+R     ++#+R     Lo#++     ++#oR     L.#++     ++#+R
  * #...#     #.++#     #+++#     #ooo#     #++o#     #.++#     #+++#
- * ##B##     ##+##     ##B##     ##B##     ##+##     ##+##     ##B##
+ * ##B##     ##+##     ##B##     ##B##     ##B##     ##B##     ##B##
  * 
+ * ##T##       T         T         T         T         T         T  
+ * ##..#       ++        ++        ++        ..        ..        .. 
+ * L.#.R     L. +R     ++ +R     L. ++     ++ .R     L. ++     ++ +R
+ * #...#      .++       +++       ...       ++.       .++       +++ 
+ * ##B##       +         B         B         B         B         B  
+ * 
+ * Entrances enabled status - Top true    Bottom true    Left true    Right true 
  * 
  * 
  * ------------------------------------------------------------------
@@ -130,6 +219,7 @@ import java.util.Properties;
  * tt22t
  * 9tt29
  * 
+ * doPath( t )
  * Workmap  2 - Path T B - B T - Step Count    -1 
  * Workmap  3 - Path T L - L T - Step Count    -1 
  * Workmap  4 - Path T R - R T - Step Count     4 
@@ -137,12 +227,19 @@ import java.util.Properties;
  * Workmap  6 - Path B R - R B - Step Count    -1 
  * Workmap  7 - Path R L - L R - Step Count    -1 
  * 
- * ##T##     ##o##     ##o##     ##+##     ##T##     ##T##     ##T##
+ * ##T##     ##T##     ##T##     ##T##     ##T##     ##T##     ##T##
  * ##..#     ##oo#     ##oo#     ##++#     ##..#     ##..#     ##oo#
- * L.#.R     L.#oR     L.#oR     L.#++     ++#.R     Lo#.R     L.#oo
+ * L.#.R     L.#oR     L.#oR     L.#++     ++#.R     Lo#.R     L.#oR
  * #..##     #..##     #..##     #..##     #++##     #oo##     #..##
- * ##B##     ##B##     ##B##     ##B##     ##+##     ##o##     ##B##
+ * ##B##     ##B##     ##B##     ##B##     ##B##     ##B##     ##B##
  * 
+ * ##T##       T         T         T         T         T         T  
+ * ##..#       ..        ..        ++        ..        ..        .. 
+ * L.#.R     L. .R     L. .R     L. ++     ++ .R     L. .R     L. .R
+ * #..##      ..        ..        ..        ++        ..        ..  
+ * ##B##       B         B         B         B         B         B  
+ * 
+ * Entrances enabled status - Top true    Bottom true    Left true    Right true 
  * 
  * 
  * ------------------------------------------------------------------
@@ -157,6 +254,7 @@ import java.util.Properties;
  * t9t29
  * 9tt9t
  * 
+ * doPath( 9 )
  * Workmap  2 - Path T B - B T - Step Count    -1 
  * Workmap  3 - Path T L - L T - Step Count    -1 
  * Workmap  4 - Path T R - R T - Step Count    -1 
@@ -164,12 +262,19 @@ import java.util.Properties;
  * Workmap  6 - Path B R - R B - Step Count    -1 
  * Workmap  7 - Path R L - L R - Step Count    -1 
  * 
- * ##T##     ##o##     ##o##     ##o##     ##T##     ##T##     ##T##
+ * ##T##     ##T##     ##T##     ##T##     ##T##     ##T##     ##T##
  * ###.#     ###.#     ###.#     ###.#     ###.#     ###.#     ###o#
- * L.#.R     L.#.R     L.#.R     L.#.R     L.#.R     L.#.R     L.#oo
+ * L.#.R     L.#.R     L.#.R     L.#.R     L.#.R     L.#.R     L.#oR
  * #.###     #.###     #.###     #.###     #.###     #.###     #.###
- * ##B##     ##B##     ##B##     ##B##     ##o##     ##o##     ##B##
+ * ##B##     ##B##     ##B##     ##B##     ##B##     ##B##     ##B##
  * 
+ * ##T##       T         T         T         T         T         T  
+ * ###.#        .         .         .         .         .         . 
+ * L.#.R     L. .R     L. .R     L. .R     L. .R     L. .R     L. .R
+ * #.###      .         .         .         .         .         .   
+ * ##B##       B         B         B         B         B         B  
+ * 
+ * Entrances enabled status - Top false   Bottom false   Left false   Right false
  * 
  * 
  * ------------------------------------------------------------------
@@ -184,6 +289,7 @@ import java.util.Properties;
  * 9t222
  * 29229
  * 
+ * doPath( 2 )
  * Workmap  2 - Path T B - B T - Step Count    -1 
  * Workmap  3 - Path T L - L T - Step Count     4 
  * Workmap  4 - Path T R - R T - Step Count    -1 
@@ -191,39 +297,96 @@ import java.util.Properties;
  * Workmap  6 - Path B R - R B - Step Count     4 
  * Workmap  7 - Path R L - L R - Step Count    -1 
  * 
- * ##T##     ##o##     ##+##     ##o##     ##T##     ##T##     ##T##
+ * ##T##     ##T##     ##T##     ##T##     ##T##     ##T##     ##T##
  * #..##     #oo##     #++##     #oo##     #..##     #..##     #..##
- * L.#.R     Lo#.R     ++#.R     Lo#.R     L.#oR     L.#++     L.#oo
+ * L.#.R     Lo#.R     ++#.R     Lo#.R     L.#oR     L.#++     L.#oR
  * ##..#     ##..#     ##..#     ##..#     ##oo#     ##++#     ##oo#
- * ##B##     ##B##     ##B##     ##B##     ##o##     ##+##     ##B##
- *
+ * ##B##     ##B##     ##B##     ##B##     ##B##     ##B##     ##B##
+ * 
+ * ##T##       T         T         T         T         T         T  
+ * #..##      ..        ++        ..        ..        ..        ..  
+ * L.#.R     L. .R     ++ .R     L. .R     L. .R     L. ++     L. .R
+ * ##..#       ..        ..        ..        ..        ++        .. 
+ * ##B##       B         B         B         B         B         B  
+ * 
+ * Entrances enabled status - Top true    Bottom true    Left true    Right true 
+ * 
  * 
  * ------------------------------------------------------------------
- * ------------------------------------------------------------------
+ * 
+ * Traversing grid
+ * 
+ * end_locations.row 5
+ * end_locations.col 5
+ * 
+ * 92tt9
+ * 2929t
+ * TTt2T
+ * ttt29
+ * 99t9t
+ *      
+ * 
+ * 
+ * 
+ * Room r
+ * 
+ * doPath( r )
+ * Workmap  2 - Path T B - B T - Step Count    38 
+ * Workmap  3 - Path T L - L T - Step Count    30 
+ * Workmap  4 - Path T R - R T - Step Count    30 
+ * Workmap  5 - Path B L - L B - Step Count    34 
+ * Workmap  6 - Path B R - R B - Step Count    34 
+ * Workmap  7 - Path R L - L R - Step Count    26 
+ * 
+ * #########T#########     #########T#########     #########T#########     #########T#########     #########T#########     #########T#########     #########T#########
+ * #.#...............#     #.#......+++......#     #o#......+++......#     #.#......+++......#     #o#ooooooooooooooo#     #.#...............#     #o#ooooooooooooooo#
+ * #.#########.#######     #.#########+#######     #o#########+#######     #.#########+#######     #o#########o#######     #.#########.#######     #o#########o#######
+ * #.#.#...#.......#.#     #.#.#...#..+++..#.#     #o#o#ooo#..+++..#o#     #.#.#...#..+++..#.#     #o#o#ooo#ooooooo#o#     #.#.#...#.......#.#     #o#o#ooo#ooooooo#o#
+ * #.#.#.#######.###.#     #.#.#.#######+###.#     #o#o#o#######+###o#     #.#.#.#######+###.#     #o#o#o#######o###o#     #.#.#.#######.###.#     #o#o#o#######o###o#
+ * #.#.#.#.......#.#.#     #.#.#.#..+++++#.#.#     #o#o#o#..+++++#o#o#     #.#.#.#..+++++#.#.#     #o#o#o#ooooooo#o#o#     #.#.#.#.......#.#.#     #o#o#o#ooooooo#o#o#
+ * #.#.#.###.#.###.#.#     #.#.#.###+#o###.#.#     #o#o#o###+#o###o#o#     #.#.#.###+#o###.#.#     #o#o#o###o#o###o#o#     #.#.#.###.#.###.#.#     #o#o#o###o#o###o#o#
+ * #.#.#.#...#.#.....#     #.#.#.#..+#o#.....#     #o#o#o#..+#o#ooooo#     #.#.#.#..+#o#.....#     #o#o#o#ooo#o#ooooo#     #.#.#.#...#.#.....#     #o#o#o#ooo#o#ooooo#
+ * #.#.#.###.#####.###     #.#.#.###+#####.###     #o#o#o###+#####o###     #.#.#.###+#####.###     #o#o#o###o#####o###     #.#.#.###.#####.###     #o#o#o###o#####o###
+ * L.....#.....#.....R     L.....#..+..#.....R     ++++++#+++oo#oooooR     L.....#..+++#++++++     ++++++#+++oo#oooooR     L.....#..+++#++++++     ++++++#+++++#+++++R
+ * #####.#.#.#.#.#####     #####.#.#+#.#.#####     #####+#+#o#o#o#####     #####.#.#o#+#+#####     #####+#+#+#o#o#####     #####.#.#+#+#+#####     #####+#+#o#+#+#####
+ * #.......#.#.....#.#     #.......#+#.....#.#     #....+++#o#ooooo#o#     #.......#o#+++oo#o#     #....+++#+#ooooo#o#     #.......#+#+++oo#o#     #....+++#o#+++oo#o#
+ * ###.#.#.#.#######.#     ###.#.#.#+#######.#     ###.#o#o#o#######o#     ###.#.#.#o#######o#     ###.#o#o#+#######o#     ###.#.#.#+#######o#     ###.#o#o#o#######o#
+ * #.#.#.#.#.........#     #.#.#.#.#+++++++..#     #.#.#o#o#ooooooooo#     #.#.#.#.#ooooooooo#     #.#.#o#o#+++++++oo#     #.#.#.#.#+++++++oo#     #.#.#o#o#ooooooooo#
+ * #.#.###.###.#.#.###     #.#.###.###o#o#+###     #.#.###o###o#o#o###     #.#.###.###o#o#o###     #.#.###o###o#o#+###     #.#.###.###o#o#+###     #.#.###o###o#o#o###
+ * #...#...#...#.#...#     #...#...#ooo#o#+..#     #...#ooo#ooo#o#ooo#     #...#...#ooo#o#ooo#     #...#ooo#ooo#o#+oo#     #...#...#ooo#o#+oo#     #...#ooo#ooo#o#ooo#
+ * ###.###.#######.###     ###.###.#######+###     ###.###o#######o###     ###.###.#######o###     ###.###o#######+###     ###.###.#######+###     ###.###o#######o###
+ * #...#...#.........#     #...#...#+++++++oo#     #...#ooo#ooooooooo#     #...#...#ooooooooo#     #...#ooo#+++++++oo#     #...#...#+++++++oo#     #...#ooo#ooooooooo#
+ * #########B#########     #########+#########     #########B#########     #########B#########     #########B#########     #########B#########     #########B#########
+ * 
+ * #########T#########              T                       T                       T                       T                       T                       T         
+ * #.#...............#      . ......+++......       . ......+++......       . ......+++......       . ...............       . ...............       . ............... 
+ * #.#########.#######      .         +             .         +             .         +             .         .             .         .             .         .       
+ * #.#.#...#.......#.#      . . ... ..+++.. .       . . ... ..+++.. .       . . ... ..+++.. .       . . ... ....... .       . . ... ....... .       . . ... ....... . 
+ * #.#.#.#######.###.#      . . .       +   .       . . .       +   .       . . .       +   .       . . .       .   .       . . .       .   .       . . .       .   . 
+ * #.#.#.#.......#.#.#      . . . ..+++++ . .       . . . ..+++++ . .       . . . ..+++++ . .       . . . ....... . .       . . . ....... . .       . . . ....... . . 
+ * #.#.#.###.#.###.#.#      . . .   + .   . .       . . .   + .   . .       . . .   + .   . .       . . .   . .   . .       . . .   . .   . .       . . .   . .   . . 
+ * #.#.#.#...#.#.....#      . . . ..+ . .....       . . . ..+ . .....       . . . ..+ . .....       . . . ... . .....       . . . ... . .....       . . . ... . ..... 
+ * #.#.#.###.#####.###      . . .   +     .         . . .   +     .         . . .   +     .         . . .   .     .         . . .   .     .         . . .   .     .   
+ * L.....#.....#.....R     L..... ..+.. .....R     ++++++ +++.. .....R     L..... ..+++ ++++++     ++++++ +++.. .....R     L..... ..+++ ++++++     ++++++ +++++ +++++R
+ * #####.#.#.#.#.#####          . . + . .               + + . . .               . . . + +               + + + . .               . . + + +               + + . + +     
+ * #.......#.#.....#.#      ....... + ..... .       ....+++ . ..... .       ....... . +++.. .       ....+++ + ..... .       ....... + +++.. .       ....+++ . +++.. . 
+ * ###.#.#.#.#######.#        . . . +       .         . . . .       .         . . . .       .         . . . +       .         . . . +       .         . . . .       . 
+ * #.#.#.#.#.........#      . . . . +++++++..       . . . . .........       . . . . .........       . . . . +++++++..       . . . . +++++++..       . . . . ......... 
+ * #.#.###.###.#.#.###      . .   .   . . +         . .   .   . . .         . .   .   . . .         . .   .   . . +         . .   .   . . +         . .   .   . . .   
+ * #...#...#...#.#...#      ... ... ... . +..       ... ... ... . ...       ... ... ... . ...       ... ... ... . +..       ... ... ... . +..       ... ... ... . ... 
+ * ###.###.#######.###        .   .       +           .   .       .           .   .       .           .   .       +           .   .       +           .   .       .   
+ * #...#...#.........#      ... ... +++++++..       ... ... .........       ... ... .........       ... ... +++++++..       ... ... +++++++..       ... ... ......... 
+ * #########B#########              +                       B                       B                       B                       B                       B         
+ * 
+ * Entrances enabled status - Top true    Bottom true    Left true    Right true 
+ * 
+ * 
+ * 
  * 
  * Room K
  * 
- * Recursion Expansion
- * GFMSFMjMFfSTRJTSTHM
- * MpjJhBnMNjMQhNjJvqj
- * jgWDMpnkhjsnGnQhGjM
- * GcTrqhnBQhBsBnBGMCn
- * MjThWqhnNMkKdfVcjWg
- * BjFGjNMsnjsMGQmjMJm
- * WS29cKFWDsBskdjDBNj
- * jGmJSRnMfpWrhjJK9KR
- * fCMdGPKpMpJhG2KtHjM
- * FBjMcdjcvDnGQ9GfSHT
- * BWgMHTSHhPcKmJHMGQG
- * BjsjGTHSHrTtSKSGPhG
- * nw2mMHTqShJ9HFQHVTh
- * WSDjHFMVHFWSCkKCfHC
- * GqpGj2HrGWtRMWGjbMj
- * JDNKHVMBJMGwMbSH9qR
- * GjMQqrGMfFQGJcHGMGj
- * JSqhsNMjFkrSgjMQ9Hj
- * jGdjdjGT9Dwjfc9cHSM
  * 
+ * doPath( K )
  * Workmap  2 - Path T B - B T - Step Count    -1 
  * Workmap  3 - Path T L - L T - Step Count    30 
  * Workmap  4 - Path T R - R T - Step Count    26 
@@ -231,7 +394,7 @@ import java.util.Properties;
  * Workmap  6 - Path B R - R B - Step Count    -1 
  * Workmap  7 - Path R L - L R - Step Count    30 
  * 
- * #########T#########     #########o#########     #########+#########     #########+#########     #########T#########     #########T#########     #########T#########
+ * #########T#########     #########T#########     #########T#########     #########T#########     #########T#########     #########T#########     #########T#########
  * #.....#.#...#.....#     #ooooo#o#ooo#ooooo#     #.....#.#+++#.....#     #.....#.#+++#.....#     #.....#.#...#.....#     #.....#.#...#.....#     #.....#o#ooo#ooooo#
  * ###.###.###.#.#####     ###o###o###o#o#####     ###.###.###+#.#####     ###.###.###+#.#####     ###.###.###.#.#####     ###.###.###.#.#####     ###.###o###o#o#####
  * #...#.#...........#     #ooo#o#ooooooooooo#     #...#.#....+......#     #...#.#....+......#     #...#.#...........#     #...#.#...........#     #...#.#ooooooooooo#
@@ -240,7 +403,7 @@ import java.util.Properties;
  * ###.#.#####.#####.#     ###o#o#####o#####o#     ###.#.#####+#####.#     ###.#.#####+#####.#     ###.#.#####.#####.#     ###.#.#####.#####.#     ###.#.#####o#####o#
  * #.#...#.........#.#     #o#ooo#ooooooooo#o#     #o#...#..+++oooo#.#     #.#...#..+++oooo#.#     #.#...#.........#.#     #.#...#.........#.#     #o#...#ooooooooo#o#
  * #.###.###.#.#######     #o###o###o#o#######     #o###.###+#o#######     #.###.###+#o#######     #.###.###.#.#######     #.###.###.#.#######     #o###.###o#o#######
- * L.#.#.....#.....#.R     Lo#o#ooooo#ooooo#oR     ++#o#..+++#ooooo#oR     L.#.#....+#ooooo#++     L.#.#.....#.....#.R     L.#.#.....#.....#.R     ++#o#..+++#ooooo#++
+ * L.#.#.....#.....#.R     Lo#o#ooooo#ooooo#oR     ++#o#..+++#ooooo#oR     L.#.#....+#ooooo#++     L.#.#.....#.....#.R     L.#.#.....#.....#.R     ++#o#..+++#ooooo#+R
  * #.#.###.#.#######.#     #o#o###o#o#######o#     #+#o###+#o#######o#     #.#.###.#+#######+#     #.#.###.#.#######.#     #.#.###.#.#######.#     #+#o###+#+#######+#
  * #...#...#.........#     #ooo#ooo#ooooooooo#     #+++#+++#ooooooooo#     #...#...#+++++++++#     #...#...#.........#     #...#...#.........#     #+++#+++#+++++++++#
  * ###.#.#.#####.#####     ###o#o#o#####o#####     ###+#+#o#####o#####     ###.#.#.#####o#####     ###.#.#.#####.#####     ###.#.#.#####.#####     ###+#+#o#####o#####
@@ -249,10 +412,30 @@ import java.util.Properties;
  * #.#.#.#.#.........#     #o#o#o#o#ooooooooo#     #.#o#o#o#ooooooooo#     #.#.#.#.#.........#     #.#.#.#.#.........#     #.#.#.#.#.........#     #.#o#o#o#ooooooooo#
  * ###.#.#############     ###o#o#############     ###o#o#############     ###.#.#############     ###.#.#############     ###.#.#############     ###o#o#############
  * #...#.#...........#     #ooo#o#...........#     #ooo#o#...........#     #...#.#...........#     #...#.#ooooooooooo#     #...#.#ooooooooooo#     #ooo#o#...........#
- * #########B#########     #########B#########     #########B#########     #########B#########     #########o#########     #########o#########     #########B#########
+ * #########B#########     #########B#########     #########B#########     #########B#########     #########B#########     #########B#########     #########B#########
  * 
+ * #########T#########              T                       T                       T                       T                       T                       T         
+ * #.....#.#...#.....#      ..... . ... .....       ..... . +++ .....       ..... . +++ .....       ..... . ... .....       ..... . ... .....       ..... . ... ..... 
+ * ###.###.###.#.#####        .   .   . .             .   .   + .             .   .   + .             .   .   . .             .   .   . .             .   .   . .     
+ * #...#.#...........#      ... . ...........       ... . ....+......       ... . ....+......       ... . ...........       ... . ...........       ... . ........... 
+ * ###.#.#####.#####.#        . .     .     .         . .     +     .         . .     +     .         . .     .     .         . .     .     .         . .     .     . 
+ * #...#.#.........#.#      ... . ......... .       ... . ....+.... .       ... . ....+.... .       ... . ......... .       ... . ......... .       ... . ......... . 
+ * ###.#.#####.#####.#        . .     .     .         . .     +     .         . .     +     .         . .     .     .         . .     .     .         . .     .     . 
+ * #.#...#.........#.#      . ... ......... .       . ... ..+++.... .       . ... ..+++.... .       . ... ......... .       . ... ......... .       . ... ......... . 
+ * #.###.###.#.#######      .   .   . .             .   .   + .             .   .   + .             .   .   . .             .   .   . .             .   .   . .       
+ * L.#.#.....#.....#.R     L. . ..... ..... .R     ++ . ..+++ ..... .R     L. . ....+ ..... ++     L. . ..... ..... .R     L. . ..... ..... .R     ++ . ..+++ ..... +R
+ * #.#.###.#.#######.#      . .   . .       .       + .   + .       .       . .   . +       +       . .   . .       .       . .   . .       .       + .   + +       + 
+ * #...#...#.........#      ... ... .........       +++ +++ .........       ... ... +++++++++       ... ... .........       ... ... .........       +++ +++ +++++++++ 
+ * ###.#.#.#####.#####        . . .     .             + + .     .             . . .     .             . . .     .             . . .     .             + + .     .     
+ * #.....#.....#...#.#      ..... ..... ... .       ..+++ ..... ... .       ..... ..... ... .       ..... ..... ... .       ..... ..... ... .       ..+++ ..... ... . 
+ * #.#.#.#.#.#######.#      . . . . .       .       . . . . .       .       . . . . .       .       . . . . .       .       . . . . .       .       . . . . .       . 
+ * #.#.#.#.#.........#      . . . . .........       . . . . .........       . . . . .........       . . . . .........       . . . . .........       . . . . ......... 
+ * ###.#.#############        . .                     . .                     . .                     . .                     . .                     . .             
+ * #...#.#...........#      ... . ...........       ... . ...........       ... . ...........       ... . ...........       ... . ...........       ... . ........... 
+ * #########B#########              B                       B                       B                       B                       B                       B         
  * 
- *      
+ * Entrances enabled status - Top true    Bottom false   Left true    Right true
+ *  
  * </pre>
  */
 public class Day12_UnfathomableWorkshop
@@ -342,7 +525,7 @@ public class Day12_UnfathomableWorkshop
 
     calculate01( test_input, true );
 
-    //calculate01( getListProd(), true );
+    calculate01( getListProd(), true );
 
     System.exit( 0 );
   }
@@ -409,45 +592,101 @@ public class Day12_UnfathomableWorkshop
           wl( "" );
           wl( cur_room.getRoomMapDebugPathGrids() );
           wl( "" );
+          wl( cur_room.getRoomMapDebugPathGridsPath() );
+          wl( "" );
+          wl( cur_room.getDebugStrRoomEntrancesEnabled() );
           wl( "" );
         }
       }
     }
+
+    wl( "" );
+    wl( "------------------------------------------------------------------" );
+    wl( "" );
+    wl( "Traversing grid" );
+    wl( "" );
+
+    var room_one = hash_map.getOrDefault( room_order.get( 0 ), null );
+
+    if ( room_one == null )
+    {
+      wl( "#### Error: Room One not found" );
+
+      return;
+    }
+
+    Properties recursion_prop = new Properties();
+
+    Location end_locations = room_one.addRecursionMap( MAP_INDEX_INPUT, recursion_prop, MAP_INDEX_INPUT, 0, 0 );
+
+    wl( "end_locations.row " + end_locations.row );
+    wl( "end_locations.col " + end_locations.col );
+
+    int grid_map_nr = MAP_INDEX_INPUT;
+    int grid_height = end_locations.row;
+    int grid_width  = end_locations.col;
+
+    var str_debug = new StringBuilder();
+
+    for ( int cur_row = 0; cur_row < grid_height; cur_row++ )
+    {
+      for ( int cur_col = 0; cur_col < grid_width; cur_col++ )
+      {
+        str_debug.append( "" + recursion_prop.getProperty( "M" + grid_map_nr + "R" + cur_row + "C" + cur_col, "." ) );
+      }
+
+      str_debug.append( "\n" );
+    }
+
+    wl( "" );
+    wl( str_debug.toString() );
   }
 
   private static class Room
   {
-    private String                     room_name               = "";
+    private String                     room_name                    = "";
 
-    private List< String >             recursion_list          = null;
+    private List< String >             recursion_list               = null;
 
-    private Properties                 recursion_grid          = new Properties();
+    private Properties                 recursion_grid               = new Properties();
+
+    private int                        recursion_map_height         = -1;
+
+    private int                        recursion_map_width          = -1;
 
     /*
      * Everything concerning the Map starts with "room_map_"
      */
 
-    private List< String >             room_map_list           = null;
+    private List< String >             room_map_list                = null;
 
-    private HashMap< String, Integer > room_map_path_info      = new HashMap< String, Integer >();
+    private HashMap< String, Integer > room_map_path_info           = new HashMap< String, Integer >();
 
-    private Properties                 room_map_prop           = new Properties();
+    private Properties                 room_map_prop                = new Properties();
 
-    private Location                   room_map_coords_top     = null;
+    private Location                   room_map_coords_top          = null;
 
-    private Location                   room_map_coords_bottom  = null;
+    private Location                   room_map_coords_bottom       = null;
 
-    private Location                   room_map_coords_right   = null;
+    private Location                   room_map_coords_right        = null;
 
-    private Location                   room_map_coords_left    = null;
+    private Location                   room_map_coords_left         = null;
 
-    private int                        room_map_height         = -1;
+    private int                        room_map_height              = -1;
 
-    private int                        room_map_width          = -1;
+    private int                        room_map_width               = -1;
 
-    private char                       room_map_cur_end_char   = 'x';
+    private char                       room_map_cur_end_char        = 'x';
 
-    private char                       room_map_cur_start_char = 'x';
+    private char                       room_map_cur_start_char      = 'x';
+
+    private boolean                    room_entrance_top_enabled    = false;
+
+    private boolean                    room_entrance_bottom_enabled = false;
+
+    private boolean                    room_entrance_right_enabled  = false;
+
+    private boolean                    room_entrance_left_enabled   = false;
 
     public Room()
     {
@@ -482,6 +721,8 @@ public class Day12_UnfathomableWorkshop
         index_end++;
       }
 
+      createRecursionMap();
+
       /*
        * Step over the blank line 
        */
@@ -501,7 +742,7 @@ public class Day12_UnfathomableWorkshop
 
       createRoomMap();
 
-      //doPath(); // currently not invoked here 
+      //doPath(); // currently not here invoked
 
       /*
        * Consume the last blank line and return 
@@ -510,8 +751,84 @@ public class Day12_UnfathomableWorkshop
       return index_end++;
     }
 
+    private void createRecursionMap()
+    {
+      wl( "createRecursionMap( " + room_name + " )" );
+
+      /*
+       * Set the map height to the size of the stored map lines
+       */
+      recursion_map_height = recursion_list.size();
+
+      /*
+       * Set the map width to the length of the first map line
+       */
+      recursion_map_width = recursion_list.get( 0 ).length();
+
+      int cur_row = 0;
+
+      /*
+       * Loop over all input map lines 
+       */
+      for ( String cur_line : recursion_list )
+      {
+        /*
+         * Loop over all characters for the current map line
+         */
+        for ( int cur_col = 0; cur_col < recursion_map_width; cur_col++ )
+        {
+          /*
+           * Get the current character from the input line
+           */
+          var cur_char = cur_line.charAt( cur_col );
+
+          /*
+           * Set the current character to the input and work map
+           */
+          setRecursionMapChar( MAP_INDEX_INPUT, cur_row, cur_col, cur_char );
+        }
+
+        cur_row++;
+      }
+    }
+
+    private int getRecursionMapHeight()
+    {
+      return recursion_map_height;
+    }
+
+    private int getRecursionMapWidth()
+    {
+      return recursion_map_width;
+    }
+
+    private void setRecursionMapChar( int pMap, int pRow, int pCol, char pChar )
+    {
+      recursion_grid.setProperty( "M" + pMap + "R" + pRow + "C" + pCol, "" + pChar );
+    }
+
+    private char getRecursionMapChar( int pMap, int pRow, int pCol )
+    {
+      return recursion_grid.getProperty( "M" + pMap + "R" + pRow + "C" + pCol, "" + CHAR_NO_MAP ).charAt( 0 );
+    }
+
+    private Location addRecursionMap( int pSourceMapNr, Properties pProperties, int pMapNrDestination, int pStartRow, int pStartCol )
+    {
+      for ( int cur_row = 0; cur_row < recursion_map_height; cur_row++ )
+      {
+        for ( int cur_col = 0; cur_col < recursion_map_width; cur_col++ )
+        {
+          pProperties.setProperty( "M" + pMapNrDestination + "R" + ( pStartRow + cur_row ) + "C" + ( pStartCol + cur_col ), "" + getRecursionMapChar( pSourceMapNr, cur_row, cur_col ) );
+        }
+      }
+
+      return new Location( pStartRow + recursion_map_height, pStartCol + recursion_map_width, CHAR_NO_MAP );
+    }
+
     private void createRoomMap()
     {
+      wl( "createRoomMap( " + room_name + " )" );
+
       /*
        * Set the map height to the size of the stored map lines
        */
@@ -600,6 +917,31 @@ public class Day12_UnfathomableWorkshop
       }
     }
 
+    private boolean getRoomEntranceTopEnabled()
+    {
+      return room_entrance_top_enabled;
+    }
+
+    private boolean getRoomEntranceBottomEnabled()
+    {
+      return room_entrance_bottom_enabled;
+    }
+
+    private boolean getRoomEntranceRightEnabled()
+    {
+      return room_entrance_right_enabled;
+    }
+
+    private boolean getRoomEntranceLeftEnabled()
+    {
+      return room_entrance_left_enabled;
+    }
+
+    private boolean getRoomEntranceAnyEnabled()
+    {
+      return room_entrance_top_enabled || room_entrance_bottom_enabled || room_entrance_right_enabled || room_entrance_left_enabled;
+    }
+
     private Location getLocationTop()
     {
       return room_map_coords_top;
@@ -645,6 +987,24 @@ public class Day12_UnfathomableWorkshop
       return cur_resultx;
     }
 
+    private String getRoomMapDebugPathGridsPath()
+    {
+      String cur_resultx = getRoomMapDebug( 2 );
+
+      for ( int cur_work_map = 3; cur_work_map < 8; cur_work_map++ )
+      {
+        String cur_map = getRoomMapDebug( cur_work_map );
+
+        cur_resultx = combineStrings( cur_resultx, cur_map );
+      }
+
+      cur_resultx = cur_resultx.replaceAll( "#", " " );
+      cur_resultx = cur_resultx.replaceAll( "" + CHAR_PATH_DISCARDED, "." );
+      //cur_resultx = cur_resultx.replaceAll( "\\.", " " );
+
+      return combineStrings( getRoomMapDebug( MAP_INDEX_WORK ), cur_resultx );
+    }
+
     private void setRoomMapChar( int pMap, int pRow, int pCol, char pChar )
     {
       room_map_prop.setProperty( "M" + pMap + "R" + pRow + "C" + pCol, "" + pChar );
@@ -676,6 +1036,8 @@ public class Day12_UnfathomableWorkshop
 
     private void doPath()
     {
+      wl( "doPath( " + room_name + " )" );
+
       int cur_work_map = 2;
 
       doPath( cur_work_map++, getLocationTop(),    getLocationBottom(), true ); // TB - BT
@@ -716,6 +1078,19 @@ public class Day12_UnfathomableWorkshop
 
       room_map_path_info.put( pLocationTo.character   + "-" + pLocationFrom.character, Integer.valueOf( step_count ) );
 
+      if ( step_count > 0 )
+      {
+        if ( pLocationFrom.character() == CHAR_TOP    ) { room_entrance_top_enabled    = true; }      
+        if ( pLocationFrom.character() == CHAR_BOTTOM ) { room_entrance_bottom_enabled = true; }      
+        if ( pLocationFrom.character() == CHAR_RIGHT  ) { room_entrance_right_enabled  = true; }      
+        if ( pLocationFrom.character() == CHAR_LEFT   ) { room_entrance_left_enabled   = true; }      
+        
+        if ( pLocationTo.character()   == CHAR_TOP    ) { room_entrance_top_enabled    = true; }      
+        if ( pLocationTo.character()   == CHAR_BOTTOM ) { room_entrance_bottom_enabled = true; }      
+        if ( pLocationTo.character()   == CHAR_RIGHT  ) { room_entrance_right_enabled  = true; }      
+        if ( pLocationTo.character()   == CHAR_LEFT   ) { room_entrance_left_enabled   = true; }      
+      }
+
       /*
        * Do some debug stuff
        */
@@ -723,6 +1098,8 @@ public class Day12_UnfathomableWorkshop
       {
         wl( String.format( "Workmap %2d - Path %s %s - %s %s - Step Count %5d ", pWorkMap, pLocationFrom.character, pLocationTo.character, pLocationTo.character, pLocationFrom.character, step_count ) );
       }
+
+      setRoomMapChar( pWorkMap, pLocationFrom.row, pLocationFrom.col, pLocationFrom.character );
 
       /*
        * Return the step count (... not really needed)
@@ -802,10 +1179,10 @@ public class Day12_UnfathomableWorkshop
        * Try the 4 directions, but only if, the according charcter is 
        * Path or the end character. 
        */
-      if (   ( char_down == CHAR_PATH  ) || ( char_down  == room_map_cur_end_char ) )                                  result_step_count = doPath( pWorkMap, "Down",  pRow + 1, pCol,     pStepCount + 1, pKnzDebug );
+      if (   ( char_down  == CHAR_PATH ) || ( char_down  == room_map_cur_end_char ) )                                  result_step_count = doPath( pWorkMap, "Down",  pRow + 1, pCol,     pStepCount + 1, pKnzDebug );
       if ( ( ( char_right == CHAR_PATH ) || ( char_right == room_map_cur_end_char ) ) && ( result_step_count == -1 ) ) result_step_count = doPath( pWorkMap, "Right", pRow,     pCol + 1, pStepCount + 1, pKnzDebug );
-      if ( ( ( char_up == CHAR_PATH    ) || ( char_up    == room_map_cur_end_char ) ) && ( result_step_count == -1 ) ) result_step_count = doPath( pWorkMap, "Up"  ,  pRow - 1, pCol,     pStepCount + 1, pKnzDebug );
-      if ( ( ( char_left == CHAR_PATH  ) || ( char_left  == room_map_cur_end_char ) ) && ( result_step_count == -1 ) ) result_step_count = doPath( pWorkMap, "Left",  pRow,     pCol - 1, pStepCount + 1, pKnzDebug );
+      if ( ( ( char_up    == CHAR_PATH ) || ( char_up    == room_map_cur_end_char ) ) && ( result_step_count == -1 ) ) result_step_count = doPath( pWorkMap, "Up"  ,  pRow - 1, pCol,     pStepCount + 1, pKnzDebug );
+      if ( ( ( char_left  == CHAR_PATH ) || ( char_left  == room_map_cur_end_char ) ) && ( result_step_count == -1 ) ) result_step_count = doPath( pWorkMap, "Left",  pRow,     pCol - 1, pStepCount + 1, pKnzDebug );
 
       /*
        * If the result-step count is not equal to -1, then the recursion has found a path.
@@ -836,6 +1213,11 @@ public class Day12_UnfathomableWorkshop
     private String getName()
     {
       return room_name;
+    }
+
+    private String getDebugStrRoomEntrancesEnabled()
+    {
+      return String.format( "Entrances enabled status - Top %-5s   Bottom %-5s   Left %-5s   Right %-5s", room_entrance_top_enabled, room_entrance_bottom_enabled, room_entrance_left_enabled, room_entrance_right_enabled );
     }
 
     public String toString()
@@ -897,6 +1279,5 @@ public class Day12_UnfathomableWorkshop
   {
     System.out.println( pString );
   }
-
 }
 
