@@ -642,6 +642,7 @@ public class Day12_UnfathomableWorkshop
     wl( "end_locations.col " + end_locations.col );
 
     int grid_map_nr = MAP_INDEX_INPUT;
+    
     grid_height = end_locations.row;
     grid_width = end_locations.col;
 
@@ -663,6 +664,8 @@ public class Day12_UnfathomableWorkshop
     int min_path_length = Integer.MAX_VALUE;
     int min_path_row = -1;
 
+    recursion_prop.forEach((key, value) ->  wl( String.format( "Key %-10s  %s", key, value ) ) );
+    
     /*
      * Loop over all Room-Names for column 0
      */
@@ -670,13 +673,14 @@ public class Day12_UnfathomableWorkshop
     {
       /*
        * Create the key for the current location
+       * This is the map number, than the current row and column 0.
        */
       String cur_room_location_key = "M" + grid_map_nr + "R" + cur_row + "C0";
 
       /*
-       * Get the room name from the properties
+       * Get the room name from the recursion properties (=recursion map)
        */
-      String cur_room_location_name = recursion_prop.getProperty( "M" + grid_map_nr + "R" + cur_row + "C0" );
+      String cur_room_location_name = recursion_prop.getProperty( cur_room_location_key );
 
       /*
        * If there is no location name at that location key, 
@@ -714,7 +718,9 @@ public class Day12_UnfathomableWorkshop
           /*
            * If the left entrance is enabled, do a path search.
            */
-          int cur_path_length = 5; //doRecursion( cur_room, cur_row, 0, 0, hash_map );
+          rec_nr = 0;
+          
+          int cur_path_length = doRecPath( DIRECTION_RIGHT, grid_map_nr, cur_row, 0, 0, pKnzDebug );
 
           /*
            * If the result path length is greater than 0 and the  path 
@@ -744,18 +750,40 @@ public class Day12_UnfathomableWorkshop
     wl( "min_path_row    " + min_path_row );
   }
 
+  
+  private static int rec_nr = 0;
+  
   private static int doRecPath( char pDirection, int pWorkMap, int pRow, int pCol, int pStepCount, boolean pKnzDebug )
   {
-    if ( pRow >= grid_height ) 
+    rec_nr++;
+    
+    if ( rec_nr >5000 ) 
+    {
+      wl( "MAX RECUSIc" );
+      
+      return 10;          
+    }
+    
+    /*
+     * Prevent the row from getting negativ or to heigh
+     */
+    if ( ( pRow < 0 ) || ( pRow >= grid_height ) ) 
     {
       return -1;
     }
     
-    if ( pCol >= grid_width ) 
+    /*
+     * Prevent the col from getting negative or to heigh
+     */
+    if ( ( pCol < 0 ) || ( pCol >= grid_width ) ) 
     {
       return -1;
     }
-    
+
+    /*
+     * Prevent the entering of visited rooms.
+     * (Could be a mistake! ... )
+     */
     if ( recursion_prop.getProperty( "M" + pWorkMap + "R" + pRow + "C" + pCol + "_CHECK", "0" ).charAt( 0 ) == '1' )
     {
       /*
@@ -800,11 +828,11 @@ public class Day12_UnfathomableWorkshop
      */
     if ( ( pCol == grid_width ) && ( cur_room.getRoomEntranceRightEnabled() ) )
     {
-      int steps_to_left_entrance = cur_room.getRoomDistanceInfo( entrance_used, CHAR_RIGHT );
+      int steps_to_left_exit = cur_room.getRoomDistanceInfo( entrance_used, CHAR_RIGHT );
       
-      if ( steps_to_left_entrance > 0 ) 
+      if ( steps_to_left_exit > 0 ) 
       {
-        return steps_to_left_entrance;
+        return steps_to_left_exit;
       }      
     }
     
@@ -817,6 +845,7 @@ public class Day12_UnfathomableWorkshop
   
     /*
      * Adjacent rooms
+     * The room, from where the algorithm entered this room, will be null.
      * Prevent the room from where the algorithm came from, to get fetched.
      * 
      * if the direction is down, than there is no above room - the algorithm came from there
@@ -824,10 +853,38 @@ public class Day12_UnfathomableWorkshop
      * if the direction is right, than there is no left room
      * if the direction is left, than there is no right room.
      */
+
+    String debug_string_rooms = String.format( " Cur %-6s %s   Up %-7s %s   Down %-7s %s   Left %-7s %s   Right %-7s %s ", 
+        
+        "M" + pWorkMap + "R" + pRow + "C" + pCol, recursion_prop.getProperty( "M" + pWorkMap + "R" + pRow + "C" + pCol, "_" ),
+
+        "M" + pWorkMap + "R" + ( pRow - 1 ) + "C" + pCol,          recursion_prop.getProperty( "M" + pWorkMap + "R" + ( pRow - 1 ) + "C" + pCol,         "_" ),
+        "M" + pWorkMap + "R" + ( pRow + 1 ) + "C" + pCol,          recursion_prop.getProperty( "M" + pWorkMap + "R" + ( pRow + 1 ) + "C" + pCol,         "_" ),
+        "M" + pWorkMap + "R" + pRow         + "C" + ( pCol - 1 ),  recursion_prop.getProperty( "M" + pWorkMap + "R" + pRow         + "C" + ( pCol - 1 ), "_" ),
+        "M" + pWorkMap + "R" + pRow         + "C" + ( pCol + 1 ),  recursion_prop.getProperty( "M" + pWorkMap + "R" + pRow         + "C" + ( pCol + 1 ), "_" )
+        
+        );
+    
+    
     Room room_above = pDirection == DIRECTION_DOWN  ? null : hash_map_rooms.getOrDefault( recursion_prop.getProperty( "M" + pWorkMap + "R" + ( pRow - 1 ) + "C" + pCol,         "KEY_NO_ROOM_THERE" ), null );
     Room room_below = pDirection == DIRECTION_UP    ? null : hash_map_rooms.getOrDefault( recursion_prop.getProperty( "M" + pWorkMap + "R" + ( pRow + 1 ) + "C" + pCol,         "KEY_NO_ROOM_THERE" ), null );
     Room room_left  = pDirection == DIRECTION_RIGHT ? null : hash_map_rooms.getOrDefault( recursion_prop.getProperty( "M" + pWorkMap + "R" + pRow         + "C" + ( pCol - 1 ), "KEY_NO_ROOM_THERE" ), null );
-    Room room_right = pDirection == DIRECTION_LEFT  ? null : hash_map_rooms.getOrDefault( recursion_prop.getProperty( "M" + pWorkMap + "R" + pRow         + "C" + ( pCol - 1 ), "KEY_NO_ROOM_THERE" ), null );
+    Room room_right = pDirection == DIRECTION_LEFT  ? null : hash_map_rooms.getOrDefault( recursion_prop.getProperty( "M" + pWorkMap + "R" + pRow         + "C" + ( pCol + 1 ), "KEY_NO_ROOM_THERE" ), null );
+    
+    
+    if ( ( result_step_count == -1 ) && ( room_left  != null ) && ( cur_room.getRoomEntranceLeftEnabled()   && room_left.getRoomEntranceRightEnabled() ) ) 
+    { 
+      /*
+       * left path enabled   
+       */
+      
+      result_step_count = doRecPath( DIRECTION_LEFT, pWorkMap, pRow, pCol - 1, pStepCount, pKnzDebug );
+      
+      if ( result_step_count > 0 ) 
+      {
+        exit_used = CHAR_LEFT;
+      }
+    }
     
     if ( ( result_step_count == -1 ) && ( room_above != null ) && ( cur_room.getRoomEntranceTopEnabled()    && room_above.getRoomEntranceBottomEnabled() ) ) 
     {
@@ -857,20 +914,6 @@ public class Day12_UnfathomableWorkshop
       }
     }
     
-    if ( ( result_step_count == -1 ) && ( room_left  != null ) && ( cur_room.getRoomEntranceLeftEnabled()   && room_left.getRoomEntranceRightEnabled() ) ) 
-    { 
-      /*
-       * left path enabled   
-       */
-      
-      result_step_count = doRecPath( DIRECTION_LEFT, pWorkMap, pRow, pCol - 1, pStepCount, pKnzDebug );
-      
-      if ( result_step_count > 0 ) 
-      {
-        exit_used = CHAR_LEFT;
-      }
-    }
-    
     if ( ( result_step_count == -1 ) && ( room_right != null ) && ( cur_room.getRoomEntranceRightEnabled()  && room_right.getRoomEntranceLeftEnabled() ) ) 
     { 
       /*
@@ -884,9 +927,29 @@ public class Day12_UnfathomableWorkshop
       {
         exit_used = CHAR_RIGHT;
       }
-    }
-    
-    return result_step_count;
+   }
+
+   /*
+    * If the result step count is greater than 0, than a path is found.
+    * 
+    * Get from the current room the steps from the used entrance to the
+    * used exit and add this value to the step counts. 
+    */
+   if ( result_step_count > 0 )
+   {
+     int steps_to_exit = cur_room.getRoomDistanceInfo( entrance_used, exit_used );
+
+     result_step_count += steps_to_exit;
+   }
+   
+   recursion_prop.setProperty( "M" + pWorkMap + "R" + pRow + "C" + pCol + "_CHECK", "0" );
+   
+   
+   String debug_string_entrances = String.format( " -  %s to %s - step count %6d ", entrance_used, exit_used, result_step_count );
+   
+   wl( debug_string_rooms + debug_string_entrances);
+
+   return result_step_count;
   }
 
 
@@ -1533,4 +1596,465 @@ public class Day12_UnfathomableWorkshop
     System.out.println( pString );
   }
 }
-
+/*
+ * 
+ * Reading the room information ----------------------------------------------------------
+ * createRecursionMap( T )
+ * createRoomMap( T )
+ * createRecursionMap( t )
+ * createRoomMap( t )
+ * createRecursionMap( 9 )
+ * createRoomMap( 9 )
+ * createRecursionMap( 2 )
+ * createRoomMap( 2 )
+ * 
+ * 
+ * ------------------------------------------------------------------
+ * ------------------------------------------------------------------
+ * 
+ * Room T
+ * 
+ * Recursion Expansion
+ * 92tt9
+ * 2929t
+ * TTt2T
+ * ttt29
+ * 99t9t
+ * 
+ * doPath( T )
+ * Workmap  2 - Path T B - B T - Step Count     6 
+ * Workmap  3 - Path T L - L T - Step Count     8 
+ * Workmap  4 - Path T R - R T - Step Count     4 
+ * Workmap  5 - Path B L - L B - Step Count     4 
+ * Workmap  6 - Path B R - R B - Step Count     4 
+ * Workmap  7 - Path R L - L R - Step Count     6 
+ * 
+ * ##T##     ##T##     ##T##     ##T##     ##T##     ##T##     ##T##
+ * ##..#     ##++#     ##++#     ##++#     ##oo#     ##..#     ##..#
+ * L.#.R     L.#+R     ++#+R     Lo#++     ++#oR     L.#++     ++#+R
+ * #...#     #.++#     #+++#     #ooo#     #++o#     #.++#     #+++#
+ * ##B##     ##+##     ##B##     ##B##     ##B##     ##B##     ##B##
+ * 
+ * ##T##       T         T         T         T         T         T  
+ * ##..#       ++        ++        ++        ..        ..        .. 
+ * L.#.R     L. +R     ++ +R     L. ++     ++ .R     L. ++     ++ +R
+ * #...#      .++       +++       ...       ++.       .++       +++ 
+ * ##B##       +         B         B         B         B         B  
+ * 
+ * Entrances enabled status - Top true    Bottom true    Left true    Right true 
+ * 
+ * 
+ * ------------------------------------------------------------------
+ * ------------------------------------------------------------------
+ * 
+ * Room t
+ * 
+ * Recursion Expansion
+ * t9tt9
+ * 9t2tt
+ * t9t9t
+ * tt22t
+ * 9tt29
+ * 
+ * doPath( t )
+ * Workmap  2 - Path T B - B T - Step Count    -1 
+ * Workmap  3 - Path T L - L T - Step Count    -1 
+ * Workmap  4 - Path T R - R T - Step Count     4 
+ * Workmap  5 - Path B L - L B - Step Count     4 
+ * Workmap  6 - Path B R - R B - Step Count    -1 
+ * Workmap  7 - Path R L - L R - Step Count    -1 
+ * 
+ * ##T##     ##T##     ##T##     ##T##     ##T##     ##T##     ##T##
+ * ##..#     ##oo#     ##oo#     ##++#     ##..#     ##..#     ##oo#
+ * L.#.R     L.#oR     L.#oR     L.#++     ++#.R     Lo#.R     L.#oR
+ * #..##     #..##     #..##     #..##     #++##     #oo##     #..##
+ * ##B##     ##B##     ##B##     ##B##     ##B##     ##B##     ##B##
+ * 
+ * ##T##       T         T         T         T         T         T  
+ * ##..#       ..        ..        ++        ..        ..        .. 
+ * L.#.R     L. .R     L. .R     L. ++     ++ .R     L. .R     L. .R
+ * #..##      ..        ..        ..        ++        ..        ..  
+ * ##B##       B         B         B         B         B         B  
+ * 
+ * Entrances enabled status - Top true    Bottom true    Left true    Right true 
+ * 
+ * 
+ * ------------------------------------------------------------------
+ * ------------------------------------------------------------------
+ * 
+ * Room 9
+ * 
+ * Recursion Expansion
+ * 92229
+ * ttt9t
+ * t2ttt
+ * t9t29
+ * 9tt9t
+ * 
+ * doPath( 9 )
+ * Workmap  2 - Path T B - B T - Step Count    -1 
+ * Workmap  3 - Path T L - L T - Step Count    -1 
+ * Workmap  4 - Path T R - R T - Step Count    -1 
+ * Workmap  5 - Path B L - L B - Step Count    -1 
+ * Workmap  6 - Path B R - R B - Step Count    -1 
+ * Workmap  7 - Path R L - L R - Step Count    -1 
+ * 
+ * ##T##     ##T##     ##T##     ##T##     ##T##     ##T##     ##T##
+ * ###.#     ###.#     ###.#     ###.#     ###.#     ###.#     ###o#
+ * L.#.R     L.#.R     L.#.R     L.#.R     L.#.R     L.#.R     L.#oR
+ * #.###     #.###     #.###     #.###     #.###     #.###     #.###
+ * ##B##     ##B##     ##B##     ##B##     ##B##     ##B##     ##B##
+ * 
+ * ##T##       T         T         T         T         T         T  
+ * ###.#        .         .         .         .         .         . 
+ * L.#.R     L. .R     L. .R     L. .R     L. .R     L. .R     L. .R
+ * #.###      .         .         .         .         .         .   
+ * ##B##       B         B         B         B         B         B  
+ * 
+ * Entrances enabled status - Top false   Bottom false   Left false   Right false
+ * 
+ * 
+ * ------------------------------------------------------------------
+ * ------------------------------------------------------------------
+ * 
+ * Room 2
+ * 
+ * Recursion Expansion
+ * 92299
+ * 222t2
+ * 222t2
+ * 9t222
+ * 29229
+ * 
+ * doPath( 2 )
+ * Workmap  2 - Path T B - B T - Step Count    -1 
+ * Workmap  3 - Path T L - L T - Step Count     4 
+ * Workmap  4 - Path T R - R T - Step Count    -1 
+ * Workmap  5 - Path B L - L B - Step Count    -1 
+ * Workmap  6 - Path B R - R B - Step Count     4 
+ * Workmap  7 - Path R L - L R - Step Count    -1 
+ * 
+ * ##T##     ##T##     ##T##     ##T##     ##T##     ##T##     ##T##
+ * #..##     #oo##     #++##     #oo##     #..##     #..##     #..##
+ * L.#.R     Lo#.R     ++#.R     Lo#.R     L.#oR     L.#++     L.#oR
+ * ##..#     ##..#     ##..#     ##..#     ##oo#     ##++#     ##oo#
+ * ##B##     ##B##     ##B##     ##B##     ##B##     ##B##     ##B##
+ * 
+ * ##T##       T         T         T         T         T         T  
+ * #..##      ..        ++        ..        ..        ..        ..  
+ * L.#.R     L. .R     ++ .R     L. .R     L. .R     L. ++     L. .R
+ * ##..#       ..        ..        ..        ..        ++        .. 
+ * ##B##       B         B         B         B         B         B  
+ * 
+ * Entrances enabled status - Top true    Bottom true    Left true    Right true 
+ * 
+ * 
+ * ------------------------------------------------------------------
+ * 
+ * Traversing grid
+ * 
+ * end_locations.row 5
+ * end_locations.col 5
+ * 
+ * 92tt9
+ * 2929t
+ * TTt2T
+ * ttt29
+ * 99t9t
+ * 
+ * Key M0R0C1      2
+ * Key M0R1C0      2
+ * Key M0R0C0      9
+ * Key M0R4C4      t
+ * Key M0R3C4      9
+ * Key M0R4C3      9
+ * Key M0R2C4      T
+ * Key M0R3C3      2
+ * Key M0R4C2      t
+ * Key M0R1C4      t
+ * Key M0R2C3      2
+ * Key M0R3C2      t
+ * Key M0R4C1      9
+ * Key M0R0C4      9
+ * Key M0R1C3      9
+ * Key M0R2C2      t
+ * Key M0R3C1      t
+ * Key M0R4C0      9
+ * Key M0R0C3      t
+ * Key M0R1C2      2
+ * Key M0R2C1      T
+ * Key M0R3C0      t
+ * Key M0R0C2      t
+ * Key M0R1C1      9
+ * Key M0R2C0      T
+ *  Cur M0R0C1 2   Up M0R-1C1 _   Down M0R1C1  9   Left M0R0C0  9   Right M0R0C2  t  -  R to x - step count     -1 
+ *  Cur M0R0C3 t   Up M0R-1C3 _   Down M0R1C3  9   Left M0R0C2  t   Right M0R0C4  9  -  L to x - step count     -1 
+ *  Cur M0R0C2 t   Up M0R-1C2 _   Down M0R1C2  2   Left M0R0C1  2   Right M0R0C3  t  -  B to x - step count     -1 
+ *  Cur M0R1C2 2   Up M0R0C2  t   Down M0R2C2  t   Left M0R1C1  9   Right M0R1C3  9  -  B to x - step count     -1 
+ *  Cur M0R4C2 t   Up M0R3C2  t   Down M0R5C2  _   Left M0R4C1  9   Right M0R4C3  9  -  T to x - step count     -1 
+ *  Cur M0R1C4 t   Up M0R0C4  9   Down M0R2C4  T   Left M0R1C3  9   Right M0R1C5  _  -  B to x - step count     -1 
+ *  Cur M0R2C4 T   Up M0R1C4  t   Down M0R3C4  9   Left M0R2C3  2   Right M0R2C5  _  -  L to x - step count     -1 
+ *  Cur M0R2C3 2   Up M0R1C3  9   Down M0R3C3  2   Left M0R2C2  t   Right M0R2C4  T  -  B to x - step count     -1 
+ *  Cur M0R3C3 2   Up M0R2C3  2   Down M0R4C3  9   Left M0R3C2  t   Right M0R3C4  9  -  L to x - step count     -1 
+ *  Cur M0R3C2 t   Up M0R2C2  t   Down M0R4C2  t   Left M0R3C1  t   Right M0R3C3  2  -  T to x - step count     -1 
+ *  Cur M0R4C2 t   Up M0R3C2  t   Down M0R5C2  _   Left M0R4C1  9   Right M0R4C3  9  -  T to x - step count     -1 
+ *  Cur M0R3C2 t   Up M0R2C2  t   Down M0R4C2  t   Left M0R3C1  t   Right M0R3C3  2  -  R to x - step count     -1 
+ *  Cur M0R3C3 2   Up M0R2C3  2   Down M0R4C3  9   Left M0R3C2  t   Right M0R3C4  9  -  T to x - step count     -1 
+ *  Cur M0R1C4 t   Up M0R0C4  9   Down M0R2C4  T   Left M0R1C3  9   Right M0R1C5  _  -  B to x - step count     -1 
+ *  Cur M0R2C4 T   Up M0R1C4  t   Down M0R3C4  9   Left M0R2C3  2   Right M0R2C5  _  -  L to x - step count     -1 
+ *  Cur M0R2C3 2   Up M0R1C3  9   Down M0R3C3  2   Left M0R2C2  t   Right M0R2C4  T  -  L to x - step count     -1 
+ *  Cur M0R2C2 t   Up M0R1C2  2   Down M0R3C2  t   Left M0R2C1  T   Right M0R2C3  2  -  L to x - step count     -1 
+ *  Cur M0R2C1 T   Up M0R1C1  9   Down M0R3C1  t   Left M0R2C0  T   Right M0R2C2  t  -  B to x - step count     -1 
+ *  Cur M0R2C1 T   Up M0R1C1  9   Down M0R3C1  t   Left M0R2C0  T   Right M0R2C2  t  -  R to x - step count     -1 
+ *  Cur M0R0C1 2   Up M0R-1C1 _   Down M0R1C1  9   Left M0R0C0  9   Right M0R0C2  t  -  R to x - step count     -1 
+ *  Cur M0R0C3 t   Up M0R-1C3 _   Down M0R1C3  9   Left M0R0C2  t   Right M0R0C4  9  -  L to x - step count     -1 
+ *  Cur M0R0C2 t   Up M0R-1C2 _   Down M0R1C2  2   Left M0R0C1  2   Right M0R0C3  t  -  B to x - step count     -1 
+ *  Cur M0R1C2 2   Up M0R0C2  t   Down M0R2C2  t   Left M0R1C1  9   Right M0R1C3  9  -  B to x - step count     -1 
+ *  Cur M0R3C3 2   Up M0R2C3  2   Down M0R4C3  9   Left M0R3C2  t   Right M0R3C4  9  -  T to x - step count     -1 
+ *  Cur M0R1C4 t   Up M0R0C4  9   Down M0R2C4  T   Left M0R1C3  9   Right M0R1C5  _  -  B to x - step count     -1 
+ *  Cur M0R2C4 T   Up M0R1C4  t   Down M0R3C4  9   Left M0R2C3  2   Right M0R2C5  _  -  L to x - step count     -1 
+ *  Cur M0R2C3 2   Up M0R1C3  9   Down M0R3C3  2   Left M0R2C2  t   Right M0R2C4  T  -  L to x - step count     -1 
+ *  Cur M0R2C2 t   Up M0R1C2  2   Down M0R3C2  t   Left M0R2C1  T   Right M0R2C3  2  -  B to x - step count     -1 
+ *  Cur M0R4C2 t   Up M0R3C2  t   Down M0R5C2  _   Left M0R4C1  9   Right M0R4C3  9  -  T to x - step count     -1 
+ *  Cur M0R2C1 T   Up M0R1C1  9   Down M0R3C1  t   Left M0R2C0  T   Right M0R2C2  t  -  R to x - step count     -1 
+ *  Cur M0R0C1 2   Up M0R-1C1 _   Down M0R1C1  9   Left M0R0C0  9   Right M0R0C2  t  -  R to x - step count     -1 
+ *  Cur M0R0C3 t   Up M0R-1C3 _   Down M0R1C3  9   Left M0R0C2  t   Right M0R0C4  9  -  L to x - step count     -1 
+ *  Cur M0R0C2 t   Up M0R-1C2 _   Down M0R1C2  2   Left M0R0C1  2   Right M0R0C3  t  -  B to x - step count     -1 
+ *  Cur M0R1C2 2   Up M0R0C2  t   Down M0R2C2  t   Left M0R1C1  9   Right M0R1C3  9  -  B to x - step count     -1 
+ *  Cur M0R2C2 t   Up M0R1C2  2   Down M0R3C2  t   Left M0R2C1  T   Right M0R2C3  2  -  R to x - step count     -1 
+ *  Cur M0R1C4 t   Up M0R0C4  9   Down M0R2C4  T   Left M0R1C3  9   Right M0R1C5  _  -  B to x - step count     -1 
+ *  Cur M0R2C4 T   Up M0R1C4  t   Down M0R3C4  9   Left M0R2C3  2   Right M0R2C5  _  -  L to x - step count     -1 
+ *  Cur M0R2C3 2   Up M0R1C3  9   Down M0R3C3  2   Left M0R2C2  t   Right M0R2C4  T  -  B to x - step count     -1 
+ *  Cur M0R3C3 2   Up M0R2C3  2   Down M0R4C3  9   Left M0R3C2  t   Right M0R3C4  9  -  L to x - step count     -1 
+ *  Cur M0R3C2 t   Up M0R2C2  t   Down M0R4C2  t   Left M0R3C1  t   Right M0R3C3  2  -  L to x - step count     -1 
+ *  Cur M0R3C1 t   Up M0R2C1  T   Down M0R4C1  9   Left M0R3C0  t   Right M0R3C2  t  -  L to x - step count     -1 
+ *  Cur M0R3C0 t   Up M0R2C0  T   Down M0R4C0  9   Left M0R3C-1 _   Right M0R3C1  t  -  T to x - step count     -1 
+ *  Cur M0R3C0 t   Up M0R2C0  T   Down M0R4C0  9   Left M0R3C-1 _   Right M0R3C1  t  -  R to x - step count     -1 
+ *  Cur M0R0C1 2   Up M0R-1C1 _   Down M0R1C1  9   Left M0R0C0  9   Right M0R0C2  t  -  R to x - step count     -1 
+ *  Cur M0R0C3 t   Up M0R-1C3 _   Down M0R1C3  9   Left M0R0C2  t   Right M0R0C4  9  -  L to x - step count     -1 
+ *  Cur M0R0C2 t   Up M0R-1C2 _   Down M0R1C2  2   Left M0R0C1  2   Right M0R0C3  t  -  B to x - step count     -1 
+ *  Cur M0R1C2 2   Up M0R0C2  t   Down M0R2C2  t   Left M0R1C1  9   Right M0R1C3  9  -  B to x - step count     -1 
+ *  Cur M0R3C3 2   Up M0R2C3  2   Down M0R4C3  9   Left M0R3C2  t   Right M0R3C4  9  -  T to x - step count     -1 
+ *  Cur M0R1C4 t   Up M0R0C4  9   Down M0R2C4  T   Left M0R1C3  9   Right M0R1C5  _  -  B to x - step count     -1 
+ *  Cur M0R2C4 T   Up M0R1C4  t   Down M0R3C4  9   Left M0R2C3  2   Right M0R2C5  _  -  L to x - step count     -1 
+ *  Cur M0R2C3 2   Up M0R1C3  9   Down M0R3C3  2   Left M0R2C2  t   Right M0R2C4  T  -  L to x - step count     -1 
+ *  Cur M0R2C2 t   Up M0R1C2  2   Down M0R3C2  t   Left M0R2C1  T   Right M0R2C3  2  -  B to x - step count     -1 
+ *  Cur M0R4C2 t   Up M0R3C2  t   Down M0R5C2  _   Left M0R4C1  9   Right M0R4C3  9  -  T to x - step count     -1 
+ *  Cur M0R0C1 2   Up M0R-1C1 _   Down M0R1C1  9   Left M0R0C0  9   Right M0R0C2  t  -  R to x - step count     -1 
+ *  Cur M0R0C3 t   Up M0R-1C3 _   Down M0R1C3  9   Left M0R0C2  t   Right M0R0C4  9  -  L to x - step count     -1 
+ *  Cur M0R0C2 t   Up M0R-1C2 _   Down M0R1C2  2   Left M0R0C1  2   Right M0R0C3  t  -  B to x - step count     -1 
+ *  Cur M0R1C2 2   Up M0R0C2  t   Down M0R2C2  t   Left M0R1C1  9   Right M0R1C3  9  -  B to x - step count     -1 
+ *  Cur M0R2C2 t   Up M0R1C2  2   Down M0R3C2  t   Left M0R2C1  T   Right M0R2C3  2  -  R to x - step count     -1 
+ *  Cur M0R1C4 t   Up M0R0C4  9   Down M0R2C4  T   Left M0R1C3  9   Right M0R1C5  _  -  B to x - step count     -1 
+ *  Cur M0R2C4 T   Up M0R1C4  t   Down M0R3C4  9   Left M0R2C3  2   Right M0R2C5  _  -  L to x - step count     -1 
+ *  Cur M0R2C3 2   Up M0R1C3  9   Down M0R3C3  2   Left M0R2C2  t   Right M0R2C4  T  -  B to x - step count     -1 
+ *  Cur M0R3C3 2   Up M0R2C3  2   Down M0R4C3  9   Left M0R3C2  t   Right M0R3C4  9  -  L to x - step count     -1 
+ *  Cur M0R3C2 t   Up M0R2C2  t   Down M0R4C2  t   Left M0R3C1  t   Right M0R3C3  2  -  L to x - step count     -1 
+ *  Cur M0R3C1 t   Up M0R2C1  T   Down M0R4C1  9   Left M0R3C0  t   Right M0R3C2  t  -  T to x - step count     -1 
+ *  Cur M0R0C1 2   Up M0R-1C1 _   Down M0R1C1  9   Left M0R0C0  9   Right M0R0C2  t  -  R to x - step count     -1 
+ *  Cur M0R0C3 t   Up M0R-1C3 _   Down M0R1C3  9   Left M0R0C2  t   Right M0R0C4  9  -  L to x - step count     -1 
+ *  Cur M0R0C2 t   Up M0R-1C2 _   Down M0R1C2  2   Left M0R0C1  2   Right M0R0C3  t  -  B to x - step count     -1 
+ *  Cur M0R1C2 2   Up M0R0C2  t   Down M0R2C2  t   Left M0R1C1  9   Right M0R1C3  9  -  B to x - step count     -1 
+ *  Cur M0R3C0 t   Up M0R2C0  T   Down M0R4C0  9   Left M0R3C-1 _   Right M0R3C1  t  -  R to x - step count     -1 
+ *  Cur M0R3C1 t   Up M0R2C1  T   Down M0R4C1  9   Left M0R3C0  t   Right M0R3C2  t  -  R to x - step count     -1 
+ *  Cur M0R4C2 t   Up M0R3C2  t   Down M0R5C2  _   Left M0R4C1  9   Right M0R4C3  9  -  T to x - step count     -1 
+ *  Cur M0R1C4 t   Up M0R0C4  9   Down M0R2C4  T   Left M0R1C3  9   Right M0R1C5  _  -  B to x - step count     -1 
+ *  Cur M0R2C4 T   Up M0R1C4  t   Down M0R3C4  9   Left M0R2C3  2   Right M0R2C5  _  -  L to x - step count     -1 
+ *  Cur M0R2C3 2   Up M0R1C3  9   Down M0R3C3  2   Left M0R2C2  t   Right M0R2C4  T  -  B to x - step count     -1 
+ *  Cur M0R3C3 2   Up M0R2C3  2   Down M0R4C3  9   Left M0R3C2  t   Right M0R3C4  9  -  L to x - step count     -1 
+ *  Cur M0R3C2 t   Up M0R2C2  t   Down M0R4C2  t   Left M0R3C1  t   Right M0R3C3  2  -  T to x - step count     -1 
+ *  Cur M0R3C0 t   Up M0R2C0  T   Down M0R4C0  9   Left M0R3C-1 _   Right M0R3C1  t  -  R to x - step count     -1 
+ *  Cur M0R3C1 t   Up M0R2C1  T   Down M0R4C1  9   Left M0R3C0  t   Right M0R3C2  t  -  R to x - step count     -1 
+ *  Cur M0R4C2 t   Up M0R3C2  t   Down M0R5C2  _   Left M0R4C1  9   Right M0R4C3  9  -  T to x - step count     -1 
+ *  Cur M0R3C2 t   Up M0R2C2  t   Down M0R4C2  t   Left M0R3C1  t   Right M0R3C3  2  -  R to x - step count     -1 
+ *  Cur M0R3C3 2   Up M0R2C3  2   Down M0R4C3  9   Left M0R3C2  t   Right M0R3C4  9  -  T to x - step count     -1 
+ *  Cur M0R1C4 t   Up M0R0C4  9   Down M0R2C4  T   Left M0R1C3  9   Right M0R1C5  _  -  B to x - step count     -1 
+ *  Cur M0R2C4 T   Up M0R1C4  t   Down M0R3C4  9   Left M0R2C3  2   Right M0R2C5  _  -  L to x - step count     -1 
+ *  Cur M0R2C3 2   Up M0R1C3  9   Down M0R3C3  2   Left M0R2C2  t   Right M0R2C4  T  -  L to x - step count     -1 
+ *  Cur M0R2C2 t   Up M0R1C2  2   Down M0R3C2  t   Left M0R2C1  T   Right M0R2C3  2  -  L to x - step count     -1 
+ *  Cur M0R2C1 T   Up M0R1C1  9   Down M0R3C1  t   Left M0R2C0  T   Right M0R2C2  t  -  L to x - step count     -1 
+ *  Cur M0R2C0 T   Up M0R1C0  2   Down M0R3C0  t   Left M0R2C-1 _   Right M0R2C1  T  -  T to x - step count     -1 
+ *  Cur M0R1C0 2   Up M0R0C0  9   Down M0R2C0  T   Left M0R1C-1 _   Right M0R1C1  9  -  L to x - step count     -1 
+ *  Cur M0R1C0 2   Up M0R0C0  9   Down M0R2C0  T   Left M0R1C-1 _   Right M0R1C1  9  -  B to x - step count     -1 
+ *  Cur M0R0C1 2   Up M0R-1C1 _   Down M0R1C1  9   Left M0R0C0  9   Right M0R0C2  t  -  R to x - step count     -1 
+ *  Cur M0R0C3 t   Up M0R-1C3 _   Down M0R1C3  9   Left M0R0C2  t   Right M0R0C4  9  -  L to x - step count     -1 
+ *  Cur M0R0C2 t   Up M0R-1C2 _   Down M0R1C2  2   Left M0R0C1  2   Right M0R0C3  t  -  B to x - step count     -1 
+ *  Cur M0R1C2 2   Up M0R0C2  t   Down M0R2C2  t   Left M0R1C1  9   Right M0R1C3  9  -  B to x - step count     -1 
+ *  Cur M0R4C2 t   Up M0R3C2  t   Down M0R5C2  _   Left M0R4C1  9   Right M0R4C3  9  -  T to x - step count     -1 
+ *  Cur M0R1C4 t   Up M0R0C4  9   Down M0R2C4  T   Left M0R1C3  9   Right M0R1C5  _  -  B to x - step count     -1 
+ *  Cur M0R2C4 T   Up M0R1C4  t   Down M0R3C4  9   Left M0R2C3  2   Right M0R2C5  _  -  L to x - step count     -1 
+ *  Cur M0R2C3 2   Up M0R1C3  9   Down M0R3C3  2   Left M0R2C2  t   Right M0R2C4  T  -  B to x - step count     -1 
+ *  Cur M0R3C3 2   Up M0R2C3  2   Down M0R4C3  9   Left M0R3C2  t   Right M0R3C4  9  -  L to x - step count     -1 
+ *  Cur M0R3C2 t   Up M0R2C2  t   Down M0R4C2  t   Left M0R3C1  t   Right M0R3C3  2  -  T to x - step count     -1 
+ *  Cur M0R4C2 t   Up M0R3C2  t   Down M0R5C2  _   Left M0R4C1  9   Right M0R4C3  9  -  T to x - step count     -1 
+ *  Cur M0R3C2 t   Up M0R2C2  t   Down M0R4C2  t   Left M0R3C1  t   Right M0R3C3  2  -  R to x - step count     -1 
+ *  Cur M0R3C3 2   Up M0R2C3  2   Down M0R4C3  9   Left M0R3C2  t   Right M0R3C4  9  -  T to x - step count     -1 
+ *  Cur M0R1C4 t   Up M0R0C4  9   Down M0R2C4  T   Left M0R1C3  9   Right M0R1C5  _  -  B to x - step count     -1 
+ *  Cur M0R2C4 T   Up M0R1C4  t   Down M0R3C4  9   Left M0R2C3  2   Right M0R2C5  _  -  L to x - step count     -1 
+ *  Cur M0R2C3 2   Up M0R1C3  9   Down M0R3C3  2   Left M0R2C2  t   Right M0R2C4  T  -  L to x - step count     -1 
+ *  Cur M0R2C2 t   Up M0R1C2  2   Down M0R3C2  t   Left M0R2C1  T   Right M0R2C3  2  -  L to x - step count     -1 
+ *  Cur M0R2C1 T   Up M0R1C1  9   Down M0R3C1  t   Left M0R2C0  T   Right M0R2C2  t  -  B to x - step count     -1 
+ *  Cur M0R2C1 T   Up M0R1C1  9   Down M0R3C1  t   Left M0R2C0  T   Right M0R2C2  t  -  R to x - step count     -1 
+ *  Cur M0R0C1 2   Up M0R-1C1 _   Down M0R1C1  9   Left M0R0C0  9   Right M0R0C2  t  -  R to x - step count     -1 
+ *  Cur M0R0C3 t   Up M0R-1C3 _   Down M0R1C3  9   Left M0R0C2  t   Right M0R0C4  9  -  L to x - step count     -1 
+ *  Cur M0R0C2 t   Up M0R-1C2 _   Down M0R1C2  2   Left M0R0C1  2   Right M0R0C3  t  -  B to x - step count     -1 
+ *  Cur M0R1C2 2   Up M0R0C2  t   Down M0R2C2  t   Left M0R1C1  9   Right M0R1C3  9  -  B to x - step count     -1 
+ *  Cur M0R3C3 2   Up M0R2C3  2   Down M0R4C3  9   Left M0R3C2  t   Right M0R3C4  9  -  T to x - step count     -1 
+ *  Cur M0R1C4 t   Up M0R0C4  9   Down M0R2C4  T   Left M0R1C3  9   Right M0R1C5  _  -  B to x - step count     -1 
+ *  Cur M0R2C4 T   Up M0R1C4  t   Down M0R3C4  9   Left M0R2C3  2   Right M0R2C5  _  -  L to x - step count     -1 
+ *  Cur M0R2C3 2   Up M0R1C3  9   Down M0R3C3  2   Left M0R2C2  t   Right M0R2C4  T  -  L to x - step count     -1 
+ *  Cur M0R2C2 t   Up M0R1C2  2   Down M0R3C2  t   Left M0R2C1  T   Right M0R2C3  2  -  B to x - step count     -1 
+ *  Cur M0R4C2 t   Up M0R3C2  t   Down M0R5C2  _   Left M0R4C1  9   Right M0R4C3  9  -  T to x - step count     -1 
+ *  Cur M0R2C1 T   Up M0R1C1  9   Down M0R3C1  t   Left M0R2C0  T   Right M0R2C2  t  -  R to x - step count     -1 
+ *  Cur M0R0C1 2   Up M0R-1C1 _   Down M0R1C1  9   Left M0R0C0  9   Right M0R0C2  t  -  R to x - step count     -1 
+ *  Cur M0R0C3 t   Up M0R-1C3 _   Down M0R1C3  9   Left M0R0C2  t   Right M0R0C4  9  -  L to x - step count     -1 
+ *  Cur M0R0C2 t   Up M0R-1C2 _   Down M0R1C2  2   Left M0R0C1  2   Right M0R0C3  t  -  B to x - step count     -1 
+ *  Cur M0R1C2 2   Up M0R0C2  t   Down M0R2C2  t   Left M0R1C1  9   Right M0R1C3  9  -  B to x - step count     -1 
+ *  Cur M0R2C2 t   Up M0R1C2  2   Down M0R3C2  t   Left M0R2C1  T   Right M0R2C3  2  -  R to x - step count     -1 
+ *  Cur M0R1C4 t   Up M0R0C4  9   Down M0R2C4  T   Left M0R1C3  9   Right M0R1C5  _  -  B to x - step count     -1 
+ *  Cur M0R2C4 T   Up M0R1C4  t   Down M0R3C4  9   Left M0R2C3  2   Right M0R2C5  _  -  L to x - step count     -1 
+ *  Cur M0R2C3 2   Up M0R1C3  9   Down M0R3C3  2   Left M0R2C2  t   Right M0R2C4  T  -  B to x - step count     -1 
+ *  Cur M0R3C3 2   Up M0R2C3  2   Down M0R4C3  9   Left M0R3C2  t   Right M0R3C4  9  -  L to x - step count     -1 
+ *  Cur M0R3C2 t   Up M0R2C2  t   Down M0R4C2  t   Left M0R3C1  t   Right M0R3C3  2  -  L to x - step count     -1 
+ *  Cur M0R3C1 t   Up M0R2C1  T   Down M0R4C1  9   Left M0R3C0  t   Right M0R3C2  t  -  L to x - step count     -1 
+ *  Cur M0R3C0 t   Up M0R2C0  T   Down M0R4C0  9   Left M0R3C-1 _   Right M0R3C1  t  -  T to x - step count     -1 
+ *  Cur M0R3C0 t   Up M0R2C0  T   Down M0R4C0  9   Left M0R3C-1 _   Right M0R3C1  t  -  R to x - step count     -1 
+ *  Cur M0R0C1 2   Up M0R-1C1 _   Down M0R1C1  9   Left M0R0C0  9   Right M0R0C2  t  -  R to x - step count     -1 
+ *  Cur M0R0C3 t   Up M0R-1C3 _   Down M0R1C3  9   Left M0R0C2  t   Right M0R0C4  9  -  L to x - step count     -1 
+ *  Cur M0R0C2 t   Up M0R-1C2 _   Down M0R1C2  2   Left M0R0C1  2   Right M0R0C3  t  -  B to x - step count     -1 
+ *  Cur M0R1C2 2   Up M0R0C2  t   Down M0R2C2  t   Left M0R1C1  9   Right M0R1C3  9  -  B to x - step count     -1 
+ *  Cur M0R3C3 2   Up M0R2C3  2   Down M0R4C3  9   Left M0R3C2  t   Right M0R3C4  9  -  T to x - step count     -1 
+ *  Cur M0R1C4 t   Up M0R0C4  9   Down M0R2C4  T   Left M0R1C3  9   Right M0R1C5  _  -  B to x - step count     -1 
+ *  Cur M0R2C4 T   Up M0R1C4  t   Down M0R3C4  9   Left M0R2C3  2   Right M0R2C5  _  -  L to x - step count     -1 
+ *  Cur M0R2C3 2   Up M0R1C3  9   Down M0R3C3  2   Left M0R2C2  t   Right M0R2C4  T  -  L to x - step count     -1 
+ *  Cur M0R2C2 t   Up M0R1C2  2   Down M0R3C2  t   Left M0R2C1  T   Right M0R2C3  2  -  B to x - step count     -1 
+ *  Cur M0R4C2 t   Up M0R3C2  t   Down M0R5C2  _   Left M0R4C1  9   Right M0R4C3  9  -  T to x - step count     -1 
+ *  Cur M0R0C1 2   Up M0R-1C1 _   Down M0R1C1  9   Left M0R0C0  9   Right M0R0C2  t  -  R to x - step count     -1 
+ *  Cur M0R0C3 t   Up M0R-1C3 _   Down M0R1C3  9   Left M0R0C2  t   Right M0R0C4  9  -  L to x - step count     -1 
+ *  Cur M0R0C2 t   Up M0R-1C2 _   Down M0R1C2  2   Left M0R0C1  2   Right M0R0C3  t  -  B to x - step count     -1 
+ *  Cur M0R1C2 2   Up M0R0C2  t   Down M0R2C2  t   Left M0R1C1  9   Right M0R1C3  9  -  B to x - step count     -1 
+ *  Cur M0R2C2 t   Up M0R1C2  2   Down M0R3C2  t   Left M0R2C1  T   Right M0R2C3  2  -  R to x - step count     -1 
+ *  Cur M0R1C4 t   Up M0R0C4  9   Down M0R2C4  T   Left M0R1C3  9   Right M0R1C5  _  -  B to x - step count     -1 
+ *  Cur M0R2C4 T   Up M0R1C4  t   Down M0R3C4  9   Left M0R2C3  2   Right M0R2C5  _  -  L to x - step count     -1 
+ *  Cur M0R2C3 2   Up M0R1C3  9   Down M0R3C3  2   Left M0R2C2  t   Right M0R2C4  T  -  B to x - step count     -1 
+ *  Cur M0R3C3 2   Up M0R2C3  2   Down M0R4C3  9   Left M0R3C2  t   Right M0R3C4  9  -  L to x - step count     -1 
+ *  Cur M0R3C2 t   Up M0R2C2  t   Down M0R4C2  t   Left M0R3C1  t   Right M0R3C3  2  -  L to x - step count     -1 
+ *  Cur M0R3C1 t   Up M0R2C1  T   Down M0R4C1  9   Left M0R3C0  t   Right M0R3C2  t  -  T to x - step count     -1 
+ *  Cur M0R0C1 2   Up M0R-1C1 _   Down M0R1C1  9   Left M0R0C0  9   Right M0R0C2  t  -  R to x - step count     -1 
+ *  Cur M0R0C3 t   Up M0R-1C3 _   Down M0R1C3  9   Left M0R0C2  t   Right M0R0C4  9  -  L to x - step count     -1 
+ *  Cur M0R0C2 t   Up M0R-1C2 _   Down M0R1C2  2   Left M0R0C1  2   Right M0R0C3  t  -  B to x - step count     -1 
+ *  Cur M0R1C2 2   Up M0R0C2  t   Down M0R2C2  t   Left M0R1C1  9   Right M0R1C3  9  -  B to x - step count     -1 
+ *  Cur M0R3C0 t   Up M0R2C0  T   Down M0R4C0  9   Left M0R3C-1 _   Right M0R3C1  t  -  R to x - step count     -1 
+ *  Cur M0R3C1 t   Up M0R2C1  T   Down M0R4C1  9   Left M0R3C0  t   Right M0R3C2  t  -  R to x - step count     -1 
+ *  Cur M0R4C2 t   Up M0R3C2  t   Down M0R5C2  _   Left M0R4C1  9   Right M0R4C3  9  -  T to x - step count     -1 
+ *  Cur M0R1C4 t   Up M0R0C4  9   Down M0R2C4  T   Left M0R1C3  9   Right M0R1C5  _  -  B to x - step count     -1 
+ *  Cur M0R2C4 T   Up M0R1C4  t   Down M0R3C4  9   Left M0R2C3  2   Right M0R2C5  _  -  L to x - step count     -1 
+ *  Cur M0R2C3 2   Up M0R1C3  9   Down M0R3C3  2   Left M0R2C2  t   Right M0R2C4  T  -  B to x - step count     -1 
+ *  Cur M0R3C3 2   Up M0R2C3  2   Down M0R4C3  9   Left M0R3C2  t   Right M0R3C4  9  -  L to x - step count     -1 
+ *  Cur M0R3C2 t   Up M0R2C2  t   Down M0R4C2  t   Left M0R3C1  t   Right M0R3C3  2  -  T to x - step count     -1 
+ *  Cur M0R3C0 t   Up M0R2C0  T   Down M0R4C0  9   Left M0R3C-1 _   Right M0R3C1  t  -  R to x - step count     -1 
+ *  Cur M0R3C1 t   Up M0R2C1  T   Down M0R4C1  9   Left M0R3C0  t   Right M0R3C2  t  -  R to x - step count     -1 
+ *  Cur M0R4C2 t   Up M0R3C2  t   Down M0R5C2  _   Left M0R4C1  9   Right M0R4C3  9  -  T to x - step count     -1 
+ *  Cur M0R3C2 t   Up M0R2C2  t   Down M0R4C2  t   Left M0R3C1  t   Right M0R3C3  2  -  R to x - step count     -1 
+ *  Cur M0R3C3 2   Up M0R2C3  2   Down M0R4C3  9   Left M0R3C2  t   Right M0R3C4  9  -  T to x - step count     -1 
+ *  Cur M0R1C4 t   Up M0R0C4  9   Down M0R2C4  T   Left M0R1C3  9   Right M0R1C5  _  -  B to x - step count     -1 
+ *  Cur M0R2C4 T   Up M0R1C4  t   Down M0R3C4  9   Left M0R2C3  2   Right M0R2C5  _  -  L to x - step count     -1 
+ *  Cur M0R2C3 2   Up M0R1C3  9   Down M0R3C3  2   Left M0R2C2  t   Right M0R2C4  T  -  L to x - step count     -1 
+ *  Cur M0R2C2 t   Up M0R1C2  2   Down M0R3C2  t   Left M0R2C1  T   Right M0R2C3  2  -  L to x - step count     -1 
+ *  Cur M0R2C1 T   Up M0R1C1  9   Down M0R3C1  t   Left M0R2C0  T   Right M0R2C2  t  -  L to x - step count     -1 
+ *  Cur M0R2C0 T   Up M0R1C0  2   Down M0R3C0  t   Left M0R2C-1 _   Right M0R2C1  T  -  L to x - step count     -1 
+ *  Cur M0R1C0 2   Up M0R0C0  9   Down M0R2C0  T   Left M0R1C-1 _   Right M0R1C1  9  -  B to x - step count     -1 
+ *  Cur M0R0C1 2   Up M0R-1C1 _   Down M0R1C1  9   Left M0R0C0  9   Right M0R0C2  t  -  R to x - step count     -1 
+ *  Cur M0R0C3 t   Up M0R-1C3 _   Down M0R1C3  9   Left M0R0C2  t   Right M0R0C4  9  -  L to x - step count     -1 
+ *  Cur M0R0C2 t   Up M0R-1C2 _   Down M0R1C2  2   Left M0R0C1  2   Right M0R0C3  t  -  B to x - step count     -1 
+ *  Cur M0R1C2 2   Up M0R0C2  t   Down M0R2C2  t   Left M0R1C1  9   Right M0R1C3  9  -  B to x - step count     -1 
+ *  Cur M0R3C3 2   Up M0R2C3  2   Down M0R4C3  9   Left M0R3C2  t   Right M0R3C4  9  -  T to x - step count     -1 
+ *  Cur M0R1C4 t   Up M0R0C4  9   Down M0R2C4  T   Left M0R1C3  9   Right M0R1C5  _  -  B to x - step count     -1 
+ *  Cur M0R2C4 T   Up M0R1C4  t   Down M0R3C4  9   Left M0R2C3  2   Right M0R2C5  _  -  L to x - step count     -1 
+ *  Cur M0R2C3 2   Up M0R1C3  9   Down M0R3C3  2   Left M0R2C2  t   Right M0R2C4  T  -  L to x - step count     -1 
+ *  Cur M0R2C2 t   Up M0R1C2  2   Down M0R3C2  t   Left M0R2C1  T   Right M0R2C3  2  -  B to x - step count     -1 
+ *  Cur M0R4C2 t   Up M0R3C2  t   Down M0R5C2  _   Left M0R4C1  9   Right M0R4C3  9  -  T to x - step count     -1 
+ *  Cur M0R0C1 2   Up M0R-1C1 _   Down M0R1C1  9   Left M0R0C0  9   Right M0R0C2  t  -  R to x - step count     -1 
+ *  Cur M0R0C3 t   Up M0R-1C3 _   Down M0R1C3  9   Left M0R0C2  t   Right M0R0C4  9  -  L to x - step count     -1 
+ *  Cur M0R0C2 t   Up M0R-1C2 _   Down M0R1C2  2   Left M0R0C1  2   Right M0R0C3  t  -  B to x - step count     -1 
+ *  Cur M0R1C2 2   Up M0R0C2  t   Down M0R2C2  t   Left M0R1C1  9   Right M0R1C3  9  -  B to x - step count     -1 
+ *  Cur M0R2C2 t   Up M0R1C2  2   Down M0R3C2  t   Left M0R2C1  T   Right M0R2C3  2  -  R to x - step count     -1 
+ *  Cur M0R1C4 t   Up M0R0C4  9   Down M0R2C4  T   Left M0R1C3  9   Right M0R1C5  _  -  B to x - step count     -1 
+ *  Cur M0R2C4 T   Up M0R1C4  t   Down M0R3C4  9   Left M0R2C3  2   Right M0R2C5  _  -  L to x - step count     -1 
+ *  Cur M0R2C3 2   Up M0R1C3  9   Down M0R3C3  2   Left M0R2C2  t   Right M0R2C4  T  -  B to x - step count     -1 
+ *  Cur M0R3C3 2   Up M0R2C3  2   Down M0R4C3  9   Left M0R3C2  t   Right M0R3C4  9  -  L to x - step count     -1 
+ *  Cur M0R3C2 t   Up M0R2C2  t   Down M0R4C2  t   Left M0R3C1  t   Right M0R3C3  2  -  L to x - step count     -1 
+ *  Cur M0R3C1 t   Up M0R2C1  T   Down M0R4C1  9   Left M0R3C0  t   Right M0R3C2  t  -  T to x - step count     -1 
+ *  Cur M0R0C1 2   Up M0R-1C1 _   Down M0R1C1  9   Left M0R0C0  9   Right M0R0C2  t  -  R to x - step count     -1 
+ *  Cur M0R0C3 t   Up M0R-1C3 _   Down M0R1C3  9   Left M0R0C2  t   Right M0R0C4  9  -  L to x - step count     -1 
+ *  Cur M0R0C2 t   Up M0R-1C2 _   Down M0R1C2  2   Left M0R0C1  2   Right M0R0C3  t  -  B to x - step count     -1 
+ *  Cur M0R1C2 2   Up M0R0C2  t   Down M0R2C2  t   Left M0R1C1  9   Right M0R1C3  9  -  B to x - step count     -1 
+ *  Cur M0R3C1 t   Up M0R2C1  T   Down M0R4C1  9   Left M0R3C0  t   Right M0R3C2  t  -  R to x - step count     -1 
+ *  Cur M0R4C2 t   Up M0R3C2  t   Down M0R5C2  _   Left M0R4C1  9   Right M0R4C3  9  -  T to x - step count     -1 
+ *  Cur M0R1C4 t   Up M0R0C4  9   Down M0R2C4  T   Left M0R1C3  9   Right M0R1C5  _  -  B to x - step count     -1 
+ *  Cur M0R2C4 T   Up M0R1C4  t   Down M0R3C4  9   Left M0R2C3  2   Right M0R2C5  _  -  L to x - step count     -1 
+ *  Cur M0R2C3 2   Up M0R1C3  9   Down M0R3C3  2   Left M0R2C2  t   Right M0R2C4  T  -  B to x - step count     -1 
+ *  Cur M0R3C3 2   Up M0R2C3  2   Down M0R4C3  9   Left M0R3C2  t   Right M0R3C4  9  -  L to x - step count     -1 
+ *  Cur M0R3C2 t   Up M0R2C2  t   Down M0R4C2  t   Left M0R3C1  t   Right M0R3C3  2  -  T to x - step count     -1 
+ *  Cur M0R3C1 t   Up M0R2C1  T   Down M0R4C1  9   Left M0R3C0  t   Right M0R3C2  t  -  R to x - step count     -1 
+ *  Cur M0R4C2 t   Up M0R3C2  t   Down M0R5C2  _   Left M0R4C1  9   Right M0R4C3  9  -  T to x - step count     -1 
+ *  Cur M0R3C2 t   Up M0R2C2  t   Down M0R4C2  t   Left M0R3C1  t   Right M0R3C3  2  -  R to x - step count     -1 
+ *  Cur M0R3C3 2   Up M0R2C3  2   Down M0R4C3  9   Left M0R3C2  t   Right M0R3C4  9  -  T to x - step count     -1 
+ *  Cur M0R1C4 t   Up M0R0C4  9   Down M0R2C4  T   Left M0R1C3  9   Right M0R1C5  _  -  B to x - step count     -1 
+ *  Cur M0R2C4 T   Up M0R1C4  t   Down M0R3C4  9   Left M0R2C3  2   Right M0R2C5  _  -  L to x - step count     -1 
+ *  Cur M0R2C3 2   Up M0R1C3  9   Down M0R3C3  2   Left M0R2C2  t   Right M0R2C4  T  -  L to x - step count     -1 
+ *  Cur M0R2C2 t   Up M0R1C2  2   Down M0R3C2  t   Left M0R2C1  T   Right M0R2C3  2  -  L to x - step count     -1 
+ *  Cur M0R2C1 T   Up M0R1C1  9   Down M0R3C1  t   Left M0R2C0  T   Right M0R2C2  t  -  L to x - step count     -1 
+ *  Cur M0R2C0 T   Up M0R1C0  2   Down M0R3C0  t   Left M0R2C-1 _   Right M0R2C1  T  -  B to x - step count     -1 
+ *  Cur M0R1C0 2   Up M0R0C0  9   Down M0R2C0  T   Left M0R1C-1 _   Right M0R1C1  9  -  B to x - step count     -1 
+ *  Cur M0R2C0 T   Up M0R1C0  2   Down M0R3C0  t   Left M0R2C-1 _   Right M0R2C1  T  -  R to x - step count     -1 
+ *  Cur M0R0C1 2   Up M0R-1C1 _   Down M0R1C1  9   Left M0R0C0  9   Right M0R0C2  t  -  R to x - step count     -1 
+ *  Cur M0R0C3 t   Up M0R-1C3 _   Down M0R1C3  9   Left M0R0C2  t   Right M0R0C4  9  -  L to x - step count     -1 
+ *  Cur M0R0C2 t   Up M0R-1C2 _   Down M0R1C2  2   Left M0R0C1  2   Right M0R0C3  t  -  B to x - step count     -1 
+ *  Cur M0R1C2 2   Up M0R0C2  t   Down M0R2C2  t   Left M0R1C1  9   Right M0R1C3  9  -  B to x - step count     -1 
+ *  Cur M0R4C2 t   Up M0R3C2  t   Down M0R5C2  _   Left M0R4C1  9   Right M0R4C3  9  -  T to x - step count     -1 
+ *  Cur M0R1C4 t   Up M0R0C4  9   Down M0R2C4  T   Left M0R1C3  9   Right M0R1C5  _  -  B to x - step count     -1 
+ *  Cur M0R2C4 T   Up M0R1C4  t   Down M0R3C4  9   Left M0R2C3  2   Right M0R2C5  _  -  L to x - step count     -1 
+ *  Cur M0R2C3 2   Up M0R1C3  9   Down M0R3C3  2   Left M0R2C2  t   Right M0R2C4  T  -  B to x - step count     -1 
+ *  Cur M0R3C3 2   Up M0R2C3  2   Down M0R4C3  9   Left M0R3C2  t   Right M0R3C4  9  -  L to x - step count     -1 
+ *  Cur M0R3C2 t   Up M0R2C2  t   Down M0R4C2  t   Left M0R3C1  t   Right M0R3C3  2  -  T to x - step count     -1 
+ *  Cur M0R4C2 t   Up M0R3C2  t   Down M0R5C2  _   Left M0R4C1  9   Right M0R4C3  9  -  T to x - step count     -1 
+ *  Cur M0R3C2 t   Up M0R2C2  t   Down M0R4C2  t   Left M0R3C1  t   Right M0R3C3  2  -  R to x - step count     -1 
+ *  Cur M0R3C3 2   Up M0R2C3  2   Down M0R4C3  9   Left M0R3C2  t   Right M0R3C4  9  -  T to x - step count     -1 
+ *  Cur M0R1C4 t   Up M0R0C4  9   Down M0R2C4  T   Left M0R1C3  9   Right M0R1C5  _  -  B to x - step count     -1 
+ *  Cur M0R2C4 T   Up M0R1C4  t   Down M0R3C4  9   Left M0R2C3  2   Right M0R2C5  _  -  L to x - step count     -1 
+ *  Cur M0R2C3 2   Up M0R1C3  9   Down M0R3C3  2   Left M0R2C2  t   Right M0R2C4  T  -  L to x - step count     -1 
+ *  Cur M0R2C2 t   Up M0R1C2  2   Down M0R3C2  t   Left M0R2C1  T   Right M0R2C3  2  -  L to x - step count     -1 
+ *  Cur M0R2C1 T   Up M0R1C1  9   Down M0R3C1  t   Left M0R2C0  T   Right M0R2C2  t  -  B to x - step count     -1 
+ *  Cur M0R1C0 2   Up M0R0C0  9   Down M0R2C0  T   Left M0R1C-1 _   Right M0R1C1  9  -  B to x - step count     -1 
+ *  Cur M0R2C0 T   Up M0R1C0  2   Down M0R3C0  t   Left M0R2C-1 _   Right M0R2C1  T  -  R to x - step count     -1 
+ *  Cur M0R2C1 T   Up M0R1C1  9   Down M0R3C1  t   Left M0R2C0  T   Right M0R2C2  t  -  R to x - step count     -1 
+ *  Cur M0R0C1 2   Up M0R-1C1 _   Down M0R1C1  9   Left M0R0C0  9   Right M0R0C2  t  -  R to x - step count     -1 
+ *  Cur M0R0C3 t   Up M0R-1C3 _   Down M0R1C3  9   Left M0R0C2  t   Right M0R0C4  9  -  L to x - step count     -1 
+ *  Cur M0R0C2 t   Up M0R-1C2 _   Down M0R1C2  2   Left M0R0C1  2   Right M0R0C3  t  -  B to x - step count     -1 
+ *  Cur M0R1C2 2   Up M0R0C2  t   Down M0R2C2  t   Left M0R1C1  9   Right M0R1C3  9  -  B to x - step count     -1 
+ *  Cur M0R3C3 2   Up M0R2C3  2   Down M0R4C3  9   Left M0R3C2  t   Right M0R3C4  9  -  T to x - step count     -1 
+ *  Cur M0R1C4 t   Up M0R0C4  9   Down M0R2C4  T   Left M0R1C3  9   Right M0R1C5  _  -  B to x - step count     -1 
+ *  Cur M0R2C4 T   Up M0R1C4  t   Down M0R3C4  9   Left M0R2C3  2   Right M0R2C5  _  -  L to x - step count     -1 
+ *  Cur M0R2C3 2   Up M0R1C3  9   Down M0R3C3  2   Left M0R2C2  t   Right M0R2C4  T  -  L to x - step count     -1 
+ *  Cur M0R2C2 t   Up M0R1C2  2   Down M0R3C2  t   Left M0R2C1  T   Right M0R2C3  2  -  B to x - step count     -1 
+ *  Cur M0R4C2 t   Up M0R3C2  t   Down M0R5C2  _   Left M0R4C1  9   Right M0R4C3  9  -  T to x - step count     -1 
+ *  Cur M0R1C0 2   Up M0R0C0  9   Down M0R2C0  T   Left M0R1C-1 _   Right M0R1C1  9  -  B to x - step count     -1 
+ *  Cur M0R2C0 T   Up M0R1C0  2   Down M0R3C0  t   Left M0R2C-1 _   Right M0R2C1  T  -  R to x - step count     -1 
+ *  Cur M0R2C1 T   Up M0R1C1  9   Down M0R3C1  t   Left M0R2C0  T   Right M0R2C2  t  -  R to x - step count     -1 
+ *  Cur M0R0C1 2   Up M0R-1C1 _   Down M0R1C1  9   Left M0R0C0  9   Right M0R0C2  t  -  R to x - step count     -1 
+ *  Cur M0R0C3 t   Up M0R-1C3 _   Down M0R1C3  9   Left M0R0C2  t   Right M0R0C4  9  -  L to x - step count     -1 
+ *  Cur M0R0C2 t   Up M0R-1C2 _   Down M0R1C2  2   Left M0R0C1  2   Right M0R0C3  t  -  B to x - step count     -1 
+ *  Cur M0R1C2 2   Up M0R0C2  t   Down M0R2C2  t   Left M0R1C1  9   Right M0R1C3  9  -  B to x - step count     -1 
+ *  Cur M0R2C2 t   Up M0R1C2  2   Down M0R3C2  t   Left M0R2C1  T   Right M0R2C3  2  -  R to x - step count     -1 
+ *  Cur M0R1C4 t   Up M0R0C4  9   Down M0R2C4  T   Left M0R1C3  9   Right M0R1C5  _  -  B to x - step count     -1 
+ *  Cur M0R2C4 T   Up M0R1C4  t   Down M0R3C4  9   Left M0R2C3  2   Right M0R2C5  _  -  L to x - step count     -1 
+ *  Cur M0R2C3 2   Up M0R1C3  9   Down M0R3C3  2   Left M0R2C2  t   Right M0R2C4  T  -  B to x - step count     -1 
+ *  Cur M0R3C3 2   Up M0R2C3  2   Down M0R4C3  9   Left M0R3C2  t   Right M0R3C4  9  -  L to x - step count     -1 
+ *  Cur M0R3C2 t   Up M0R2C2  t   Down M0R4C2  t   Left M0R3C1  t   Right M0R3C3  2  -  L to x - step count     -1 
+ *  Cur M0R3C1 t   Up M0R2C1  T   Down M0R4C1  9   Left M0R3C0  t   Right M0R3C2  t  -  L to x - step count     -1 
+ *  Cur M0R3C0 t   Up M0R2C0  T   Down M0R4C0  9   Left M0R3C-1 _   Right M0R3C1  t  -  L to x - step count     -1 
+ * 
+ * min_path_length 2147483647
+ * min_path_row    -1
+ */
