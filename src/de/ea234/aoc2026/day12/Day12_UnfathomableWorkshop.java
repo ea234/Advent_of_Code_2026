@@ -440,27 +440,47 @@ import java.util.Properties;
  */
 public class Day12_UnfathomableWorkshop
 {
-  private static final char   CHAR_TOP            = 'T';
+  private static final char              CHAR_NO_ENTRANCE_USED   = 'X';
 
-  private static final char   CHAR_BOTTOM         = 'B';
+  private static final char              CHAR_NO_EXIT_USED       = 'Y';
+  
+  private static final char              CHAR_TOP            = 'T';
 
-  private static final char   CHAR_LEFT           = 'L';
+  private static final char              CHAR_BOTTOM         = 'B';
 
-  private static final char   CHAR_RIGHT          = 'R';
+  private static final char              CHAR_LEFT           = 'L';
 
-  private static final char   CHAR_PATH           = '.';
+  private static final char              CHAR_RIGHT          = 'R';
 
-  private static final char   CHAR_NO_MAP         = '_';
+  private static final char              CHAR_PATH           = '.';
 
-  private static final char   CHAR_PATH_TO_GO     = '+';
+  private static final char              CHAR_NO_MAP         = '_';
 
-  private static final char   CHAR_PATH_DISCARDED = 'o';
+  private static final char              CHAR_PATH_TO_GO     = '+';
 
-  private static final int    MAP_INDEX_INPUT     = 0;
+  private static final char              CHAR_PATH_DISCARDED = 'o';
 
-  private static final int    MAP_INDEX_WORK      = 1;
+  private static final int               MAP_INDEX_INPUT     = 0;
 
-  private static final String STR_COMBINE_SPACER  = "     ";
+  private static final int               MAP_INDEX_WORK      = 1;
+
+  private static final char              DIRECTION_UP        = 'U';
+
+  private static final char              DIRECTION_DOWN      = 'D';
+
+  private static final char              DIRECTION_LEFT      = 'L';
+
+  private static final char              DIRECTION_RIGHT     = 'R';
+
+  private static final String            STR_COMBINE_SPACER  = "     ";
+
+  private static HashMap< String, Room > hash_map_rooms      = null;
+
+  private static Properties              recursion_prop      = null;
+
+  private static int                     grid_height         = -1;
+
+  private static int                     grid_width          = -1;
 
   public static void main( String[] args )
   {
@@ -606,7 +626,12 @@ public class Day12_UnfathomableWorkshop
     wl( "Traversing grid" );
     wl( "" );
 
-    String negative_rooms = "";
+    /*
+     * Collect information about rooms that can't be entered.
+     */
+    var negative_rooms_prop = new Properties();
+
+    var negative_rooms_str  = "";
 
     for ( String cur_room_name : room_order )
     {
@@ -620,20 +645,31 @@ public class Day12_UnfathomableWorkshop
            * Room has no path from any Entrance to any Entrance.
            * Mark the room name as invalid.
            */
-          negative_rooms += cur_room_name;
+          negative_rooms_str += cur_room_name;
+
+          negative_rooms_prop.setProperty( "" + cur_room_name, "Room has no entrance enabled" );
         }
       }
     }
-
+    
+    /*
+     * All starts with the first room from the input
+     */
     var room_one = hash_map_rooms.getOrDefault( room_order.get( 0 ), null );
 
     if ( room_one == null )
     {
-      wl( "#### Error: Room One not found" );
+      wl( "#### Error #### Room One not found" );
 
       return;
     }
 
+    /*
+     * Get the recursion prop for storing the expanded grid.
+     * (... just for starting purposes, lets do this. Maybe 
+     *  one can use the recursion grid from the room itself.
+     *  Maybe creating the expanded grid is not a thing)
+     */
     recursion_prop = new Properties();
 
     Location end_locations = room_one.addRecursionMap( MAP_INDEX_INPUT, recursion_prop, MAP_INDEX_INPUT, 0, 0 );
@@ -642,10 +678,14 @@ public class Day12_UnfathomableWorkshop
     wl( "end_locations.col " + end_locations.col );
 
     int grid_map_nr = MAP_INDEX_INPUT;
-    
-    grid_height = end_locations.row;
-    grid_width = end_locations.col;
 
+    grid_height = end_locations.row;
+    grid_width  = end_locations.col;
+
+    /*
+     * Get a Debug-Map from the recursion grid.
+     * (this could also be ditched in later versions)
+     */
     var str_debug = new StringBuilder();
 
     for ( int cur_row = 0; cur_row < grid_height; cur_row++ )
@@ -661,11 +701,12 @@ public class Day12_UnfathomableWorkshop
     wl( "" );
     wl( str_debug.toString() );
 
+    
     int min_path_length = Integer.MAX_VALUE;
     int min_path_row = -1;
 
-    recursion_prop.forEach((key, value) ->  wl( String.format( "Key %-10s  %s", key, value ) ) );
-    
+    recursion_prop.forEach( ( key, value ) -> wl( String.format( "Key %-10s  %s", key, value ) ) );
+
     /*
      * Loop over all Room-Names for column 0
      */
@@ -694,7 +735,7 @@ public class Day12_UnfathomableWorkshop
       /*
        * If the room is marked as "negative", continue with the next row.
        */
-      if ( negative_rooms.indexOf( cur_room_location_name ) > -1 )
+      if ( negative_rooms_str.indexOf( cur_room_location_name ) > -1 )
       {
         continue;
       }
@@ -719,7 +760,7 @@ public class Day12_UnfathomableWorkshop
            * If the left entrance is enabled, do a path search.
            */
           rec_nr = 0;
-          
+
           int cur_path_length = doRecPath( DIRECTION_RIGHT, grid_map_nr, cur_row, 0, 0, pKnzDebug );
 
           /*
@@ -750,32 +791,34 @@ public class Day12_UnfathomableWorkshop
     wl( "min_path_row    " + min_path_row );
   }
 
-  
   private static int rec_nr = 0;
-  
+
   private static int doRecPath( char pDirection, int pWorkMap, int pRow, int pCol, int pStepCount, boolean pKnzDebug )
   {
+    /*
+     * Do some prevention for a runaway recursion
+     */
     rec_nr++;
-    
-    if ( rec_nr >5000 ) 
+
+    if ( rec_nr > 5000 )
     {
-      wl( "MAX RECUSIc" );
-      
-      return 10;          
+      wl( "MAX RRECURSION END" );
+
+      return 1;
     }
-    
+
     /*
      * Prevent the row from getting negativ or to heigh
      */
-    if ( ( pRow < 0 ) || ( pRow >= grid_height ) ) 
+    if ( ( pRow < 0 ) || ( pRow >= grid_height ) )
     {
       return -1;
     }
-    
+
     /*
      * Prevent the col from getting negative or to heigh
      */
-    if ( ( pCol < 0 ) || ( pCol >= grid_width ) ) 
+    if ( ( pCol < 0 ) || ( pCol >= grid_width ) )
     {
       return -1;
     }
@@ -791,7 +834,7 @@ public class Day12_UnfathomableWorkshop
        */
       return -1;
     }
-    
+
     /*
      * Mark this position as visited
      */
@@ -800,8 +843,8 @@ public class Day12_UnfathomableWorkshop
     /*
      * Get the current room for the current location from the hashmap
      */
-    Room cur_room   = hash_map_rooms.getOrDefault( recursion_prop.getProperty( "M" + pWorkMap + "R" + pRow + "C" + pCol, "KEY_NO_ROOM_THERE" ), null );
-    
+    Room cur_room = hash_map_rooms.getOrDefault( recursion_prop.getProperty( "M" + pWorkMap + "R" + pRow + "C" + pCol, "KEY_NO_ROOM_THERE" ), null );
+
     /*
      * If the room has no entrace enabled, return -1 
      */
@@ -813,8 +856,8 @@ public class Day12_UnfathomableWorkshop
     /*
      * From which entrance was the room entered
      */
-    char entrance_used = 'x';
-    
+    char entrance_used = CHAR_NO_ENTRANCE_USED;
+
     if ( pDirection == DIRECTION_DOWN  ) entrance_used = CHAR_TOP;    // Direction is down, the algorithm used the top entrance
     if ( pDirection == DIRECTION_UP    ) entrance_used = CHAR_BOTTOM; // Direction is up, the algorithm used the bottom entrance
     if ( pDirection == DIRECTION_LEFT  ) entrance_used = CHAR_RIGHT;  // Direction is left, the algorithm used the right entrance
@@ -829,20 +872,23 @@ public class Day12_UnfathomableWorkshop
     if ( ( pCol == grid_width ) && ( cur_room.getRoomEntranceRightEnabled() ) )
     {
       int steps_to_left_exit = cur_room.getRoomDistanceInfo( entrance_used, CHAR_RIGHT );
-      
-      if ( steps_to_left_exit > 0 ) 
+
+      if ( steps_to_left_exit > 0 )
       {
         return steps_to_left_exit;
-      }      
+      }
     }
-    
+
     /*
      * Set the step-count to this location to -1 (=no path)
      */
     int result_step_count = -1;
-    
-    char exit_used = 'x';
-  
+
+    /*
+     * Create a variable for storing the used exit.
+     */
+    char exit_used = CHAR_NO_EXIT_USED;
+
     /*
      * Adjacent rooms
      * The room, from where the algorithm entered this room, will be null.
@@ -871,87 +917,97 @@ public class Day12_UnfathomableWorkshop
     Room room_left  = pDirection == DIRECTION_RIGHT ? null : hash_map_rooms.getOrDefault( recursion_prop.getProperty( "M" + pWorkMap + "R" + pRow         + "C" + ( pCol - 1 ), "KEY_NO_ROOM_THERE" ), null );
     Room room_right = pDirection == DIRECTION_LEFT  ? null : hash_map_rooms.getOrDefault( recursion_prop.getProperty( "M" + pWorkMap + "R" + pRow         + "C" + ( pCol + 1 ), "KEY_NO_ROOM_THERE" ), null );
     
-    
-    if ( ( result_step_count == -1 ) && ( room_left  != null ) && ( cur_room.getRoomEntranceLeftEnabled()   && room_left.getRoomEntranceRightEnabled() ) ) 
-    { 
+
+    /*
+     * First direction right
+     */
+    if ( ( result_step_count == -1 ) && ( room_right != null ) && ( cur_room.getRoomEntranceRightEnabled() && room_right.getRoomEntranceLeftEnabled() ) )
+    {
       /*
-       * left path enabled   
+       * right path enabled
+       * Step count is 0  -> no path found yet
+       * Right room is set -> there is a right room
+       * This room has the right entrance (or exit) and the right room has the left entrance enabled -> the right room can be entered   
        */
-      
-      result_step_count = doRecPath( DIRECTION_LEFT, pWorkMap, pRow, pCol - 1, pStepCount, pKnzDebug );
-      
-      if ( result_step_count > 0 ) 
+
+      result_step_count = doRecPath( DIRECTION_RIGHT, pWorkMap, pRow, pCol + 1, pStepCount, pKnzDebug );
+
+      if ( result_step_count > 0 )
       {
-        exit_used = CHAR_LEFT;
+        exit_used = CHAR_RIGHT;
       }
     }
-    
-    if ( ( result_step_count == -1 ) && ( room_above != null ) && ( cur_room.getRoomEntranceTopEnabled()    && room_above.getRoomEntranceBottomEnabled() ) ) 
+
+    if ( ( result_step_count == -1 ) && ( room_above != null ) && ( cur_room.getRoomEntranceTopEnabled() && room_above.getRoomEntranceBottomEnabled() ) )
     {
       /*
        * up path enabled
        */
-      
+
       result_step_count = doRecPath( DIRECTION_UP, pWorkMap, pRow - 1, pCol, pStepCount, pKnzDebug );
-      
-      if ( result_step_count > 0 ) 
+
+      if ( result_step_count > 0 )
       {
         exit_used = CHAR_TOP;
       }
     }
-    
-    if ( ( result_step_count == -1 ) && ( room_below != null ) && ( cur_room.getRoomEntranceBottomEnabled() && room_below.getRoomEntranceTopEnabled() ) ) 
+
+    if ( ( result_step_count == -1 ) && ( room_below != null ) && ( cur_room.getRoomEntranceBottomEnabled() && room_below.getRoomEntranceTopEnabled() ) )
     {
       /*
        * down path enabled   
        */
-      
+
       result_step_count = doRecPath( DIRECTION_DOWN, pWorkMap, pRow + 1, pCol, pStepCount, pKnzDebug );
-      
-      if ( result_step_count > 0 ) 
+
+      if ( result_step_count > 0 )
       {
         exit_used = CHAR_BOTTOM;
       }
     }
-    
-    if ( ( result_step_count == -1 ) && ( room_right != null ) && ( cur_room.getRoomEntranceRightEnabled()  && room_right.getRoomEntranceLeftEnabled() ) ) 
-    { 
+
+    /*
+     * The last direction to be checked is left
+     */
+    if ( ( result_step_count == -1 ) && ( room_left != null ) && ( cur_room.getRoomEntranceLeftEnabled() && room_left.getRoomEntranceRightEnabled() ) )
+    {
       /*
-       * right path enabled  
+       * left path enabled
        */
-      
-      result_step_count = doRecPath( DIRECTION_RIGHT, pWorkMap, pRow, pCol + 1, pStepCount, pKnzDebug );
 
-      
-      if ( result_step_count > 0 ) 
+      result_step_count = doRecPath( DIRECTION_LEFT, pWorkMap, pRow, pCol - 1, pStepCount, pKnzDebug );
+
+      if ( result_step_count > 0 )
       {
-        exit_used = CHAR_RIGHT;
+        exit_used = CHAR_LEFT;
       }
-   }
+    }
 
-   /*
-    * If the result step count is greater than 0, than a path is found.
-    * 
-    * Get from the current room the steps from the used entrance to the
-    * used exit and add this value to the step counts. 
-    */
-   if ( result_step_count > 0 )
-   {
-     int steps_to_exit = cur_room.getRoomDistanceInfo( entrance_used, exit_used );
 
-     result_step_count += steps_to_exit;
-   }
-   
-   recursion_prop.setProperty( "M" + pWorkMap + "R" + pRow + "C" + pCol + "_CHECK", "0" );
-   
-   
-   String debug_string_entrances = String.format( " -  %s to %s - step count %6d ", entrance_used, exit_used, result_step_count );
-   
-   wl( debug_string_rooms + debug_string_entrances);
+    /*
+     * If the result step count is greater than 0, than a path is found.
+     * 
+     * Get from the current room the steps from the used entrance to the
+     * used exit and add this value to the step counts. 
+     */
+    if ( result_step_count > 0 )
+    {
+      int steps_to_exit = cur_room.getRoomDistanceInfo( entrance_used, exit_used );
 
-   return result_step_count;
+      result_step_count += steps_to_exit;
+    }
+
+    recursion_prop.setProperty( "M" + pWorkMap + "R" + pRow + "C" + pCol + "_CHECK", "0" );
+
+    String debug_string_entrances = String.format( " -  %s to %s - step count %6d ", entrance_used, exit_used, result_step_count );
+
+    if ( pKnzDebug ) 
+    {
+      wl( debug_string_rooms + debug_string_entrances );
+    }
+
+    return result_step_count;
   }
-
 
   private static class Room
   {
@@ -1135,6 +1191,66 @@ public class Day12_UnfathomableWorkshop
 
       return new Location( pStartRow + recursion_map_height, pStartCol + recursion_map_width, CHAR_NO_MAP );
     }
+
+    /*
+     * Wrong move, don't do this.
+     * The room can not be entered, but in the recursion expansion the 
+     * recursion information of this room can contain valid rooms.
+     * 
+     * So by removing unreachable rooms, you remove the pattern for the recursive expansion.
+     * 
+     * (... and this is, why you should comment your code. Maybe it prevents you from wrong moves)
+     */
+    
+    //private int removeUnreachableRoomsFromRecursionMap( int pMapNr, Properties pPropRoomNames )
+    //{
+    //  /*
+    //   * Remove rooms from the recursion grid, which have no entrances enabled.
+    //   * This will reduce the recursion path algorithm
+    //   */
+    //  
+    //  int negative_room_count = 0;
+    //  
+    //  /*
+    //   * Loop over all rows of the recursion grid
+    //   */
+    //  for ( int cur_row = 0; cur_row < recursion_map_height; cur_row++ )
+    //  {
+    //    /*
+    //     * Loop over all columns of the recursion grid
+    //     */
+    //    for ( int cur_col = 0; cur_col < recursion_map_width; cur_col++ )
+    //    {
+    //      /*
+    //       * Create the current location key
+    //       */
+    //      String cur_key = "M" + pMapNr + "R" +  cur_row  + "C" +  cur_col ;
+    //      
+    //      /*
+    //       * Get the room number from the recursion grid of this room
+    //       */
+    //      String cur_room_nr = recursion_grid.getProperty( cur_key, "KEY_NO_ROOM_THERE" );
+    //      
+    //      /*
+    //       * Check, if the room name exists in the properties
+    //       */
+    //      String is_negative_room = pPropRoomNames.getProperty( cur_room_nr, null );
+    //      
+    //      if ( is_negative_room != null ) 
+    //      {            
+    //        /*
+    //         * If the room name is found, the location is removed from ... oh, error in the thought process
+    //         */
+    //        recursion_grid.remove( cur_key );
+    //        
+    //        negative_room_count++;
+    //      }
+    //    }
+    //  }
+    //
+    //  return negative_room_count;
+    //}    
+    
 
     private void createRoomMap()
     {
