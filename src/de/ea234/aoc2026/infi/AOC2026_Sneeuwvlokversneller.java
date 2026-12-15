@@ -167,6 +167,7 @@ import java.util.Properties;
  * 
  * What is the energy level of the particle after it has left the box for the 10th time?
  * 
+ * 
  * --------------------------------------------------------------------------------
  * 
  * \./..\.
@@ -218,39 +219,39 @@ import java.util.Properties;
  * //+\\.\
  * 
  * 
- * Step  75   Box Leave   1  Row   1   L 21   R 20   E   420 
- * Step  86   Box Leave   2  Row   0   L  1   R  1   E   421 
- * Step 159   Box Leave   3  Row   1   L 20   R 19   E   801 
- * Step 170   Box Leave   4  Row   0   L 23   R 23   E  1330 
- * Step 185   Box Leave   5  Row   0   L  4   R  7   E  1358 
- * Step 280   Box Leave   6  Row   0   L 21   R  4   E  1442 
- * Step 292   Box Leave   7  Row   0   L  1   R 10   E  1452 
- * Step 356   Box Leave   8  Row   1   L 15   R  3   E  1497 
- * Step 367   Box Leave   9  Row   0   L 18   R  9   E  1659 
- * Step 379   Box Leave  10  Row   0   L 21   R 15   E  1974 
+ * Step  14   Box Leave   1  Row   0   L  6   R  6   E    36 
+ * Step  26   Box Leave   2  Row   0   L 10   R 10   E   136 
+ * Step  38   Box Leave   3  Row   0   L 14   R 14   E   332 
+ * Step  50   Box Leave   4  Row   0   L 18   R 18   E   656 
+ * Step  62   Box Leave   5  Row   0   L 22   R 22   E  1140 
+ * Step  74   Box Leave   6  Row   0   L  3   R  3   E  1149 
+ * Step  86   Box Leave   7  Row   0   L  7   R  7   E  1198 
+ * Step  98   Box Leave   8  Row   0   L 11   R 11   E  1319 
+ * Step 110   Box Leave   9  Row   0   L 15   R 15   E  1544 
+ * Step 122   Box Leave  10  Row   0   L 19   R 19   E  1905 
  * 
  * 
- * step_count 378
+ * step_count 121
  * 
- * >>>>v..     .....>>     >>>>v..     .....>>     >>v.>>>     >>>>>>>
- * ^<<<>>>     >>>>v^.     ^<<<>>>     >>>>v^.     ..>>v^.     ^<<<<<<
- * ^......     ....>^.     ^......     ....>^.     ....>^.     ^......
- * ^......     .......     ^......     .......     .......     ^......
- * ^<.....     .......     ^<.....     .......     .......     ^......
- * ^^v....     .......     ^^v....     .......     .......     ^>v....
- * ^^v....     .......     ^^v....     .......     .......     ^<<<<<<
- * ^<>>>v.     .......     ^<>>>v.     .......     .......     ^<<<...
- * v^<<<<.     .......     v^<<<<.     .......     .......     ^......
- * >^.....     .......     >^.....     .......     .......     .......
+ * >>v..>>     >>v..>>     >>v..>>     >>v..>>     >>v..>>     >>v..>>
+ * ..>>v^.     ..>>v^.     ..>>v^.     ..>>v^.     ..>>v^.     ..>>v^.
+ * ....>^.     ....>^.     ....>^.     ....>^.     ....>^.     ....>^.
+ * .......     .......     .......     .......     .......     .......
+ * .......     .......     .......     .......     .......     .......
+ * .......     .......     .......     .......     .......     .......
+ * .......     .......     .......     .......     .......     .......
+ * .......     .......     .......     .......     .......     .......
+ * .......     .......     .......     .......     .......     .......
+ * .......     .......     .......     .......     .......     .......
  * 
- * >>v..>>     >>>>v..     .....>>     >>v..>>     .......     .......
- * ..>>v^.     ^<<<>>>     >>>>v^.     ..>>v^.     .......     .......
- * ....>^.     ^......     ....>^.     ....>^.     .......     .......
- * .......     ^......     .......     .......     .......     .......
- * .......     ^......     .......     .......     .......     .......
- * .......     ^>v....     .......     .......     .......     .......
- * .......     ^<<<<<<     .......     .......     .......     .......
- * .......     ^<<<...     .......     .......     .......     .......
+ * >>v..>>     >>v..>>     >>v..>>     >>v..>>     .......     .......
+ * ..>>v^.     ..>>v^.     ..>>v^.     ..>>v^.     .......     .......
+ * ....>^.     ....>^.     ....>^.     ....>^.     .......     .......
+ * .......     .......     .......     .......     .......     .......
+ * .......     .......     .......     .......     .......     .......
+ * .......     .......     .......     .......     .......     .......
+ * .......     .......     .......     .......     .......     .......
+ * .......     .......     .......     .......     .......     .......
  * .......     .......     .......     .......     .......     .......
  * .......     .......     .......     .......     .......     .......
  * 
@@ -389,7 +390,7 @@ public class AOC2026_Sneeuwvlokversneller
     int max_step_count = pDefaultMaxSteps > 50 ? pDefaultMaxSteps : 30_000;
 
     int count_exit_box = 0;
-    int step_count     = 0;
+    int step_count = 0;
 
     for ( step_count = 0; step_count < max_step_count; step_count++ )
     {
@@ -466,11 +467,11 @@ public class AOC2026_Sneeuwvlokversneller
 
     Direction( int pDeltaRow, int pDeltaColumn, char pMoveChar )
     {
-      this.delta_row = pDeltaRow;
+      this.delta_row    = pDeltaRow;
 
       this.delta_column = pDeltaColumn;
 
-      this.move_char = pMoveChar;
+      this.move_char    = pMoveChar;
     }
 
     public int getDeltaRow()
@@ -533,9 +534,9 @@ public class AOC2026_Sneeuwvlokversneller
 
     public SnowFlake( int pGridHeight, int pGridWidth )
     {
-      index_bottom_wall = pGridHeight;
+      index_bottom_wall    = pGridHeight;
 
-      index_right_wall = pGridWidth;
+      index_right_wall     = pGridWidth;
 
       index_upper_half_end = (int) ( pGridHeight / 2 );
 
@@ -632,7 +633,10 @@ public class AOC2026_Sneeuwvlokversneller
         /*
          * If l < r, the particle turns left.
          */
-        move_direction = Direction.LEFT;
+             if ( move_direction == Direction.LEFT  ) { move_direction = Direction.DOWN;  }
+        else if ( move_direction == Direction.RIGHT ) { move_direction = Direction.UP;    }
+        else if ( move_direction == Direction.DOWN  ) { move_direction = Direction.RIGHT; }
+        else if ( move_direction == Direction.UP    ) { move_direction = Direction.LEFT;  }
 
         turnLeft();
       }
@@ -641,7 +645,10 @@ public class AOC2026_Sneeuwvlokversneller
         /*
          * If l > r, the particle turns right.
          */
-        move_direction = Direction.RIGHT;
+             if ( move_direction == Direction.LEFT  ) { move_direction = Direction.UP;    }
+        else if ( move_direction == Direction.RIGHT ) { move_direction = Direction.DOWN;  }
+        else if ( move_direction == Direction.DOWN  ) { move_direction = Direction.LEFT;  }
+        else if ( move_direction == Direction.UP    ) { move_direction = Direction.RIGHT; }
 
         turnRight();
       }
@@ -813,12 +820,12 @@ public class AOC2026_Sneeuwvlokversneller
                if ( cur_map_char == CHAR_MIRROR_UP_TURN_LEFT     ) { move_direction = Direction.LEFT;  turnLeft();  }
           else if ( cur_map_char == CHAR_MIRROR_UP_TURN_RIGHT    ) { move_direction = Direction.RIGHT; turnRight(); }
           else if ( cur_map_char == CHAR_SPINNER                 ) { changeSpinnerDirection();                      }
-        }         
+        }        
         else if ( move_direction == Direction.DOWN ) 
         {
                if ( cur_map_char == CHAR_MIRROR_DOWN_TURN_LEFT   ) { move_direction = Direction.RIGHT; turnLeft();  }
           else if ( cur_map_char == CHAR_MIRROR_DOWN_TURN_RIGHT  ) { move_direction = Direction.LEFT;  turnRight(); }
-          else if ( cur_map_char == CHAR_SPINNER                 ) { changeSpinnerDirection();                      }
+          else if ( cur_map_char == CHAR_SPINNER                 ) { changeSpinnerDirection(); }
         }        
 
         /*
@@ -937,5 +944,6 @@ public class AOC2026_Sneeuwvlokversneller
   {
     System.out.println( pString );
   }
+
 }
 
