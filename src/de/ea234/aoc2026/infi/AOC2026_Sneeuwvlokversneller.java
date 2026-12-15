@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Properties;
 
@@ -591,16 +592,32 @@ import java.util.Properties;
  * Step  384  Row   9 Col   8  Direction RIGHT  Input char .  MoveMapChar _  lspin 19   rspin 18  enery  1344
  * Step  385  Row   9 Col   9  Direction RIGHT  Input char .  MoveMapChar _  lspin 19   rspin 18  enery  1344
  * 
- * Step   25   Box Leave   1  Row   4   L 10   R 10   E   100 
- * Step   72   Box Leave   2  Row   4   L  2   R  2   E   104 
- * Step  119   Box Leave   3  Row   4   L 17   R 17   E   393 
- * Step  178   Box Leave   4  Row   9   L 15   R 11   E   558 
- * Step  200   Box Leave   5  Row   9   L 23   R 19   E   995 
- * Step  254   Box Leave   6  Row   9   L 17   R  9   E  1148 
- * Step  282   Box Leave   7  Row   9   L  5   R 16   E  1228 
- * Step  342   Box Leave   8  Row   9   L  3   R  2   E  1234 
- * Step  364   Box Leave   9  Row   9   L 11   R 10   E  1344 
- * Step  386   Box Leave  10  Row   9   L 19   R 18   E  1686 
+ * --------------------------------------------------------------------------------
+ * 
+ * /.\\\\\+/\
+ * \+++\.+.\.
+ * /+\\\////\
+ * /+/\+\+\\\
+ * ++\+/.\.\+
+ * \.\/++//++
+ * //.\..+/..
+ * +\+++/\+/+
+ * /++++/.\+/
+ * //+\\.\+..
+ * 
+ * Step     25  Leave Count     1  | Enter Row   0  L  1  R  1 | Leave Row   4  L 10  R 10 | Energy     0 +   100 =   100 
+ * Step     72  Leave Count     2  | Enter Row   4  L 10  R 10 | Leave Row   4  L  2  R  2 | Energy   100 +     4 =   104 
+ * Step    119  Leave Count     3  | Enter Row   4  L  2  R  2 | Leave Row   4  L 17  R 17 | Energy   104 +   289 =   393 
+ * Step    178  Leave Count     4  | Enter Row   4  L 17  R 17 | Leave Row   9  L 15  R 11 | Energy   393 +   165 =   558 
+ * Step    200  Leave Count     5  | Enter Row   9  L 15  R 11 | Leave Row   9  L 23  R 19 | Energy   558 +   437 =   995 
+ * Step    254  Leave Count     6  | Enter Row   9  L 23  R 19 | Leave Row   9  L 17  R  9 | Energy   995 +   153 =  1148 
+ * Step    282  Leave Count     7  | Enter Row   9  L 17  R  9 | Leave Row   9  L  5  R 16 | Energy  1148 +    80 =  1228 
+ * Step    342  Leave Count     8  | Enter Row   9  L  5  R 16 | Leave Row   9  L  3  R  2 | Energy  1228 +     6 =  1234 
+ * Step    364  Leave Count     9  | Enter Row   9  L  3  R  2 | Leave Row   9  L 11  R 10 | Energy  1234 +   110 =  1344 
+ * Step    386  Leave Count    10  | Enter Row   9  L 11  R 10 | Leave Row   9  L 19  R 18 | Energy  1344 +   342 =  1686 
+ * 
+ * 
+ * step_count 385
  * 
  * >>v.>>v...     ....>>v...     ....>>v...     ..........     ..........     ..........
  * ..>>v^>>v.     .>>>v^>>v.     .>>>v^>>v.     ..........     ..........     ...>v.....
@@ -629,11 +646,19 @@ import java.util.Properties;
  * Energy Level 1686
  * 
  * 
+ * 
  * --------------------------------------------------------------------------------
  * 
  * step_count 17619
  * 
  * Energy Level 2052
+ * 
+ * 
+ * 
+ * 10^{15} \bmod 94905947 = \boxed{47665591}
+ *
+ * Ergebnis: 47.665.591
+ * 
  * 
  * </pre>
  */
@@ -779,7 +804,7 @@ public class AOC2026_Sneeuwvlokversneller
 
     for ( step_count = 0; step_count < max_step_count; step_count++ )
     {
-      count_exit_box += snow_flake.doMove( pKnzDebug );
+      count_exit_box += snow_flake.doMove( false );
 
       if ( count_exit_box == 10 ) break;
     }
@@ -790,6 +815,32 @@ public class AOC2026_Sneeuwvlokversneller
      * *******************************************************************************************************
      */
 
+    boolean knz_do_part_2 = false;
+    
+    if ( knz_do_part_2 ) 
+    {
+      snow_flake.reset( 0, 1,1, true );
+      
+      snow_flake.doMoveAllLSpins();
+  
+      var list_data_points = snow_flake.getListDataPoints();
+      
+      list_data_points.sort(
+          Comparator.comparing(DataPoint::getHashMapKey)
+      );
+      
+      int xx = 0;
+      for ( DataPoint cur_dp : list_data_points ) 
+      {
+        wl( cur_dp.toString()  );
+        
+        xx++;
+        
+        if ( xx == 44120 ) break;
+      }
+    }
+    
+    
     
     /*
      * Check each entrance row for the result for the increase in energy gain.
@@ -808,6 +859,8 @@ public class AOC2026_Sneeuwvlokversneller
     {
       wl( "" );
       wl( snow_flake.getStringDataPoints() );
+      wl( "" );
+      wl( "step_count " + step_count );
       wl( "" );
       wl( snow_flake.getStringMoveMaps( 0, 5 ) );
   
@@ -866,11 +919,11 @@ public class AOC2026_Sneeuwvlokversneller
 
     Direction( int pDeltaRow, int pDeltaColumn, char pMoveChar )
     {
-      this.delta_row    = pDeltaRow;
+      this.delta_row = pDeltaRow;
 
       this.delta_column = pDeltaColumn;
 
-      this.move_char    = pMoveChar;
+      this.move_char = pMoveChar;
     }
 
     public int getDeltaRow()
@@ -889,11 +942,21 @@ public class AOC2026_Sneeuwvlokversneller
     }
   }
 
-  private record DataPoint( int step, int boxLeaveCount, int rspin, int lspin, int energyLevel, int row )
+  private record DataPoint( int step, int boxLeaveCount, int enterRowNr, int enterRSpin, int enterLSpin, int leaveRowNr, int leaveRSpin, int leaveLSpin, int leaveEnergyLevel, int energyLevelOld )
   {
     public String toString()
     {
-      return String.format( "Step %4d   Box Leave %3d  Row %3d   L %2d   R %2d   E %5d ", step, boxLeaveCount, row, lspin, rspin, energyLevel );
+      return String.format( "Step %6d  Leave Count %5d  | Enter Row %3d  L %2d  R %2d | Leave Row %3d  L %2d  R %2d | Energy %5d + %5d = %5d ", step, boxLeaveCount, enterRowNr, enterLSpin, enterRSpin, leaveRowNr, leaveLSpin, leaveRSpin, energyLevelOld, ( leaveEnergyLevel - energyLevelOld ), leaveEnergyLevel );
+    }
+
+    public String getHashMapKey()
+    {
+      return getHashMapKey( enterRowNr, enterLSpin, enterRSpin );
+    }
+
+    public String getHashMapKey( int pStartRow, int pStartLSpin, int pStartRSpin )
+    {
+      return String.format( "Row %4d L %2d R %2d", pStartRow, pStartLSpin, pStartRSpin );
     }
   }
 
@@ -908,18 +971,24 @@ public class AOC2026_Sneeuwvlokversneller
     private int               move_map_nr          = 0;
 
     private int               move_step_count      = 0;
-    
+
     private int               box_leave_count      = 0;
 
-    private int               r_spin               = 1;
+    private int               enter_row_r_spin     = 0;
 
-    private int               l_spin               = 1;
+    private int               enter_row_l_spin     = 0;
 
-    private int               energy_level         = 0;
+    private int               enter_row_nr         = 0;
 
-    private int               row_pos              = 0;
+    private int               cur_r_spin           = 1;
 
-    private int               col_pos              = 0;
+    private int               cur_l_spin           = 1;
+
+    private int               cur_energy_level     = 0;
+
+    private int               cur_row_pos          = 0;
+
+    private int               cur_col_pos          = 0;
 
     private int               index_top_wall       = -1;
 
@@ -939,15 +1008,18 @@ public class AOC2026_Sneeuwvlokversneller
 
       index_upper_half_end = ( grid_height - 1 ) / 2;
       
-      reset( 0 );
+      reset( 0, 1, 1, true );
     }
-
-    public void reset( int pStartRow )
+    
+    public void reset( int pStartRow, int pStartLSpin, int pStartRSpin, boolean pKnzResetDataPoints )
     {
       /*
        * Create a new list for storing the data points
        */
-      data_points = new ArrayList< DataPoint >();
+      if ( ( pKnzResetDataPoints ) || ( data_points == null ) )
+      {
+        data_points = new ArrayList< DataPoint >();
+      }
 
       /*
        * Create a new move map
@@ -967,15 +1039,20 @@ public class AOC2026_Sneeuwvlokversneller
       /*
        * Set r_spin and l_spin to 1
        */
-      r_spin = 1;
-      l_spin = 1;
+      cur_r_spin = pStartRSpin;
+      cur_l_spin = pStartLSpin;
+      
+      enter_row_l_spin = pStartLSpin;
+      enter_row_r_spin = pStartRSpin;
 
-      energy_level = 0;
+      cur_energy_level = 0;
 
       /*
        * Set the row to the given row 
        */
-      row_pos = pStartRow;
+      cur_row_pos = pStartRow;
+      
+      enter_row_nr = pStartRow;
 
       /*
        * Initially the snow flake is not in the box
@@ -984,7 +1061,7 @@ public class AOC2026_Sneeuwvlokversneller
        * To get to position of row 0 and col 0, the
        * init value for col_pos has to be -1. 
        */
-      col_pos = -1;
+      cur_col_pos = -1;
 
       /*
        * Set the initial move direction to RIGHT
@@ -1009,12 +1086,12 @@ public class AOC2026_Sneeuwvlokversneller
 
     private void turnLeft()
     {
-      l_spin = ( l_spin % 23 ) + 1;
+      cur_l_spin = ( cur_l_spin % 23 ) + 1;
     }
 
     private void turnRight()
     {
-      r_spin = ( r_spin % 23 ) + 1;
+      cur_r_spin = ( cur_r_spin % 23 ) + 1;
     }
 
     private void updateEnergyLevel()
@@ -1025,12 +1102,12 @@ public class AOC2026_Sneeuwvlokversneller
        * (e + l * r) % 94905947
        */
 
-      energy_level = ( energy_level + ( l_spin * r_spin ) ) % 94905947;
+      cur_energy_level = ( cur_energy_level + ( cur_l_spin * cur_r_spin ) ) % 94905947;
     }
 
     private void changeSpinnerDirection()
     {
-      if ( l_spin < r_spin )
+      if ( cur_l_spin < cur_r_spin )
       {
         /*
          * If l < r, the particle turns left.
@@ -1042,7 +1119,7 @@ public class AOC2026_Sneeuwvlokversneller
 
         turnLeft();
       }
-      else if ( l_spin > r_spin )
+      else if ( cur_l_spin > cur_r_spin )
       {
         /*
          * If l > r, the particle turns right.
@@ -1064,9 +1141,60 @@ public class AOC2026_Sneeuwvlokversneller
 
     private void debugCurStatus()
     {
-      if ( col_pos == -1 ) wl( "" );
+      if ( cur_col_pos == -1 ) wl( "" );
       
-      wl( String.format( "Step %4d  Row %3d Col %3d  Direction %-5s  Input char %s  MoveMapChar %s  lspin %2d   rspin %2d  enery %5d", move_step_count, row_pos, col_pos, move_direction, getInputMapChar( 0, row_pos, col_pos ), getMoveMapChar( move_map_nr, row_pos, col_pos ), l_spin, r_spin, energy_level ) );
+      wl( String.format( "Step %4d  Row %3d Col %3d  Direction %-5s  Input char %s  MoveMapChar %s  lspin %2d   rspin %2d  enery %5d", move_step_count, cur_row_pos, cur_col_pos, move_direction, getInputMapChar( 0, cur_row_pos, cur_col_pos ), getMoveMapChar( move_map_nr, cur_row_pos, cur_col_pos ), cur_l_spin, cur_r_spin, cur_energy_level ) );
+    }
+    
+    public int doMoveAllLSpins()
+    {
+      for ( int cur_start_l_spin = 0; cur_start_l_spin < 24; cur_start_l_spin++ )
+      {
+        for ( int cur_start_r_spin = 0; cur_start_r_spin < 24; cur_start_r_spin++ )
+        {
+          if ( doMoveAllRows( cur_start_l_spin, cur_start_r_spin ) == 0 )
+          {
+            return 0;
+          }
+        } ;
+      }
+
+      return 1;
+    }
+    
+    public int doMoveAllRows( int pStartLSpin, int pStartRSpin )
+    {
+      for ( int cur_start_row = 0; cur_start_row < grid_height; cur_start_row++ )
+      {
+        reset( cur_start_row, pStartLSpin, pStartRSpin, false );
+
+        wl( String.format( "doMoveAllRows  %4d  l %2d  r %2d", cur_start_row, pStartLSpin, pStartRSpin ) );
+
+        if ( doMoveUntilExit() == 0 )
+        {
+          return 0;
+        }
+      } ;
+
+      return 1;
+    }
+    
+    
+    public int doMoveUntilExit()
+    {
+      int knz_prevent_something = 0;
+      
+      while ( doMove( false ) == 0 ) 
+      {
+        knz_prevent_something++;
+        
+        if ( knz_prevent_something == 20_000 ) 
+        {
+          return 0;
+        }
+      };
+      
+      return 1;
     }
     
     public int doMove( boolean pKnzDebug )
@@ -1084,13 +1212,13 @@ public class AOC2026_Sneeuwvlokversneller
        * Set the snowflake path char to the current position in the 
        * current map. Mark the location as visited.
        */
-      setMoveMapChar( move_map_nr, row_pos, col_pos, move_direction.getChar() );
+      setMoveMapChar( move_map_nr, cur_row_pos, cur_col_pos, move_direction.getChar() );
 
       /*
        * Calculate the new position
        */
-      int new_row = row_pos + move_direction.getDeltaRow();
-      int new_col = col_pos + move_direction.getDeltaColumn();
+      int new_row = cur_row_pos + move_direction.getDeltaRow();
+      int new_col = cur_col_pos + move_direction.getDeltaColumn();
 
       /*
        * ********************************************************************************
@@ -1140,7 +1268,7 @@ public class AOC2026_Sneeuwvlokversneller
          * of the box; otherwise, it turns left.
          * 
          */
-        if ( row_pos <= index_upper_half_end )
+        if ( cur_row_pos <= index_upper_half_end )
         {
           /*
            * Upper half: turn right
@@ -1173,6 +1301,8 @@ public class AOC2026_Sneeuwvlokversneller
         /*
          * Leaving the box changes the energy level
          */
+        int energy_level_start = cur_energy_level;
+        
         updateEnergyLevel();
         
         box_leave_count++;
@@ -1180,21 +1310,28 @@ public class AOC2026_Sneeuwvlokversneller
         /*
          * Collect data points
          */
-        data_points.add( new DataPoint( move_step_count, box_leave_count, r_spin, l_spin, energy_level, row_pos ) );
+        data_points.add( new DataPoint( move_step_count, box_leave_count, enter_row_nr, enter_row_r_spin, enter_row_l_spin, cur_row_pos, cur_r_spin, cur_l_spin, cur_energy_level, energy_level_start ) );
 
         /*
          * Set the column position to -1 (=reentering the room)
          * The move direction is right, so the next iteration will 
          * result in col_pos = 0.
          */
-        col_pos = -1;
+        cur_col_pos = -1;
 
         /*
          * Increase the move map counter.
          * In doing so, all mirrors and spinners will be taken from the input map.
          */
         move_map_nr++;
-
+        
+        /*
+         * Save the enter values for the next datapoint
+         */
+        enter_row_r_spin = cur_r_spin;
+        enter_row_l_spin = cur_l_spin;
+        enter_row_nr     = cur_row_pos;
+        
         /*
          * Set the result value to 1 
          */
@@ -1260,8 +1397,8 @@ public class AOC2026_Sneeuwvlokversneller
         /*
          * Update position variables
          */
-        row_pos = new_row;
-        col_pos = new_col;
+        cur_row_pos = new_row;
+        cur_col_pos = new_col;
       }
 
       /*
@@ -1323,19 +1460,24 @@ public class AOC2026_Sneeuwvlokversneller
       return str_result.toString();
     }
     
+    private List< DataPoint > getListDataPoints()
+    {
+      return data_points;
+    }
+    
     private int getEnergyLevel()
     {
-      return energy_level;
+      return cur_energy_level;
     }
 
     private int getLSpin()
     {
-      return l_spin;
+      return cur_l_spin;
     }
     
     private int getRSpin()
     {
-      return r_spin;
+      return cur_r_spin;
     }    
   }
 
@@ -1389,4 +1531,534 @@ public class AOC2026_Sneeuwvlokversneller
     System.out.println( pString );
   }
 }
-
+/*
+ * Step     60  Leave Count  5159  | Enter Row   8  L 20  R  5 | Leave Row   9  L 16  R 16 | Energy     0 +   256 =   256 
+ * Step     80  Leave Count  5169  | Enter Row   8  L 20  R  6 | Leave Row   9  L 22  R 19 | Energy     0 +   418 =   418 
+ * Step     80  Leave Count  5179  | Enter Row   8  L 20  R  7 | Leave Row   9  L 22  R 20 | Energy     0 +   440 =   440 
+ * Step     80  Leave Count  5189  | Enter Row   8  L 20  R  8 | Leave Row   9  L 22  R 21 | Energy     0 +   462 =   462 
+ * Step     79  Leave Count  5199  | Enter Row   8  L 20  R  9 | Leave Row   9  L 21  R 21 | Energy     0 +   441 =   441 
+ * Step    117  Leave Count  5209  | Enter Row   8  L 20  R 10 | Leave Row   2  L  6  R 15 | Energy     0 +    90 =    90 
+ * Step    104  Leave Count  5219  | Enter Row   8  L 20  R 11 | Leave Row   9  L  2  R  8 | Energy     0 +    16 =    16 
+ * Step     94  Leave Count  5229  | Enter Row   8  L 20  R 12 | Leave Row   9  L  1  R  4 | Energy     0 +     4 =     4 
+ * Step     61  Leave Count  5239  | Enter Row   8  L 20  R 13 | Leave Row   9  L 17  R  2 | Energy     0 +    34 =    34 
+ * Step     63  Leave Count  5249  | Enter Row   8  L 20  R 14 | Leave Row   9  L 16  R 10 | Energy     0 +   160 =   160 
+ * Step     55  Leave Count  5259  | Enter Row   8  L 20  R 15 | Leave Row   9  L 13  R  8 | Energy     0 +   104 =   104 
+ * Step     55  Leave Count  5269  | Enter Row   8  L 20  R 16 | Leave Row   9  L 13  R  9 | Energy     0 +   117 =   117 
+ * Step     55  Leave Count  5279  | Enter Row   8  L 20  R 17 | Leave Row   9  L 13  R 10 | Energy     0 +   130 =   130 
+ * Step     38  Leave Count  5289  | Enter Row   8  L 20  R 18 | Leave Row   9  L  9  R  7 | Energy     0 +    63 =    63 
+ * Step     22  Leave Count  5299  | Enter Row   8  L 20  R 19 | Leave Row   9  L  5  R  4 | Energy     0 +    20 =    20 
+ * Step     16  Leave Count  5309  | Enter Row   8  L 20  R 20 | Leave Row   9  L  1  R  1 | Energy     0 +     1 =     1 
+ * Step     51  Leave Count  5319  | Enter Row   8  L 20  R 21 | Leave Row   2  L  7  R 16 | Energy     0 +   112 =   112 
+ * Step     35  Leave Count  5329  | Enter Row   8  L 20  R 22 | Leave Row   9  L 14  R  4 | Energy     0 +    56 =    56 
+ * Step     24  Leave Count  5339  | Enter Row   8  L 20  R 23 | Leave Row   9  L  8  R  7 | Energy     0 +    56 =    56 
+ * Step     44  Leave Count  5349  | Enter Row   8  L 21  R  0 | Leave Row   9  L 14  R 12 | Energy     0 +   168 =   168 
+ * Step     34  Leave Count  5359  | Enter Row   8  L 21  R  1 | Leave Row   9  L 11  R 10 | Energy     0 +   110 =   110 
+ * Step     33  Leave Count  5369  | Enter Row   8  L 21  R  2 | Leave Row   9  L 10  R 10 | Energy     0 +   100 =   100 
+ * Step     70  Leave Count  5379  | Enter Row   8  L 21  R  3 | Leave Row   2  L 22  R 23 | Energy     0 +   506 =   506 
+ * Step    121  Leave Count  5389  | Enter Row   8  L 21  R  4 | Leave Row   9  L  8  R  6 | Energy     0 +    48 =    48 
+ * Step     61  Leave Count  5399  | Enter Row   8  L 21  R  5 | Leave Row   9  L 18  R 17 | Energy     0 +   306 =   306 
+ * Step     60  Leave Count  5409  | Enter Row   8  L 21  R  6 | Leave Row   9  L 17  R 17 | Energy     0 +   289 =   289 
+ * Step     80  Leave Count  5419  | Enter Row   8  L 21  R  7 | Leave Row   9  L 23  R 20 | Energy     0 +   460 =   460 
+ * Step     80  Leave Count  5429  | Enter Row   8  L 21  R  8 | Leave Row   9  L 23  R 21 | Energy     0 +   483 =   483 
+ * Step     80  Leave Count  5439  | Enter Row   8  L 21  R  9 | Leave Row   9  L 23  R 22 | Energy     0 +   506 =   506 
+ * Step     79  Leave Count  5449  | Enter Row   8  L 21  R 10 | Leave Row   9  L 22  R 22 | Energy     0 +   484 =   484 
+ * Step    103  Leave Count  5459  | Enter Row   8  L 21  R 11 | Leave Row   9  L  2  R  7 | Energy     0 +    14 =    14 
+ * Step     94  Leave Count  5469  | Enter Row   8  L 21  R 12 | Leave Row   9  L  2  R  4 | Energy     0 +     8 =     8 
+ * Step     61  Leave Count  5479  | Enter Row   8  L 21  R 13 | Leave Row   9  L 18  R  2 | Energy     0 +    36 =    36 
+ * Step     63  Leave Count  5489  | Enter Row   8  L 21  R 14 | Leave Row   9  L 17  R 10 | Energy     0 +   170 =   170 
+ * Step     55  Leave Count  5499  | Enter Row   8  L 21  R 15 | Leave Row   9  L 14  R  8 | Energy     0 +   112 =   112 
+ * Step     55  Leave Count  5509  | Enter Row   8  L 21  R 16 | Leave Row   9  L 14  R  9 | Energy     0 +   126 =   126 
+ * Step     55  Leave Count  5519  | Enter Row   8  L 21  R 17 | Leave Row   9  L 14  R 10 | Energy     0 +   140 =   140 
+ * Step     72  Leave Count  5529  | Enter Row   8  L 21  R 18 | Leave Row   2  L 16  R 17 | Energy     0 +   272 =   272 
+ * Step     38  Leave Count  5539  | Enter Row   8  L 21  R 19 | Leave Row   9  L 10  R  8 | Energy     0 +    80 =    80 
+ * Step     29  Leave Count  5549  | Enter Row   8  L 21  R 20 | Leave Row   9  L  9  R  4 | Energy     0 +    36 =    36 
+ * Step     16  Leave Count  5559  | Enter Row   8  L 21  R 21 | Leave Row   9  L  2  R  2 | Energy     0 +     4 =     4 
+ * Step     45  Leave Count  5569  | Enter Row   8  L 21  R 22 | Leave Row   2  L  6  R 15 | Energy     0 +    90 =    90 
+ * Step     29  Leave Count  5579  | Enter Row   8  L 21  R 23 | Leave Row   9  L 10  R  8 | Energy     0 +    80 =    80 
+ * Step     52  Leave Count  5589  | Enter Row   8  L 22  R  0 | Leave Row   2  L 15  R 16 | Energy     0 +   240 =   240 
+ * Step     44  Leave Count  5599  | Enter Row   8  L 22  R  1 | Leave Row   9  L 15  R 13 | Energy     0 +   195 =   195 
+ * Step     34  Leave Count  5609  | Enter Row   8  L 22  R  2 | Leave Row   9  L 12  R 11 | Energy     0 +   132 =   132 
+ * Step     33  Leave Count  5619  | Enter Row   8  L 22  R  3 | Leave Row   9  L 11  R 11 | Energy     0 +   121 =   121 
+ * Step     70  Leave Count  5629  | Enter Row   8  L 22  R  4 | Leave Row   2  L 23  R  1 | Energy     0 +    23 =    23 
+ * Step    153  Leave Count  5639  | Enter Row   8  L 22  R  5 | Leave Row   2  L 14  R 16 | Energy     0 +   224 =   224 
+ * Step     61  Leave Count  5649  | Enter Row   8  L 22  R  6 | Leave Row   9  L 19  R 18 | Energy     0 +   342 =   342 
+ * Step     60  Leave Count  5659  | Enter Row   8  L 22  R  7 | Leave Row   9  L 18  R 18 | Energy     0 +   324 =   324 
+ * Step     80  Leave Count  5669  | Enter Row   8  L 22  R  8 | Leave Row   9  L  1  R 21 | Energy     0 +    21 =    21 
+ * Step     80  Leave Count  5679  | Enter Row   8  L 22  R  9 | Leave Row   9  L  1  R 22 | Energy     0 +    22 =    22 
+ * Step     80  Leave Count  5689  | Enter Row   8  L 22  R 10 | Leave Row   9  L  1  R 23 | Energy     0 +    23 =    23 
+ * Step     79  Leave Count  5699  | Enter Row   8  L 22  R 11 | Leave Row   9  L 23  R 23 | Energy     0 +   529 =   529 
+ * Step    127  Leave Count  5709  | Enter Row   8  L 22  R 12 | Leave Row   2  L 13  R 14 | Energy     0 +   182 =   182 
+ * Step     61  Leave Count  5719  | Enter Row   8  L 22  R 13 | Leave Row   9  L 19  R  2 | Energy     0 +    38 =    38 
+ * Step     63  Leave Count  5729  | Enter Row   8  L 22  R 14 | Leave Row   9  L 18  R 10 | Energy     0 +   180 =   180 
+ * Step     55  Leave Count  5739  | Enter Row   8  L 22  R 15 | Leave Row   9  L 15  R  8 | Energy     0 +   120 =   120 
+ * Step     55  Leave Count  5749  | Enter Row   8  L 22  R 16 | Leave Row   9  L 15  R  9 | Energy     0 +   135 =   135 
+ * Step     55  Leave Count  5759  | Enter Row   8  L 22  R 17 | Leave Row   9  L 15  R 10 | Energy     0 +   150 =   150 
+ * Step     39  Leave Count  5769  | Enter Row   8  L 22  R 18 | Leave Row   9  L  8  R  8 | Energy     0 +    64 =    64 
+ * Step     72  Leave Count  5779  | Enter Row   8  L 22  R 19 | Leave Row   2  L 17  R 18 | Energy     0 +   306 =   306 
+ * Step     38  Leave Count  5789  | Enter Row   8  L 22  R 20 | Leave Row   9  L 11  R  9 | Energy     0 +    99 =    99 
+ * Step     22  Leave Count  5799  | Enter Row   8  L 22  R 21 | Leave Row   9  L  7  R  6 | Energy     0 +    42 =    42 
+ * Step     41  Leave Count  5809  | Enter Row   8  L 22  R 22 | Leave Row   9  L 11  R 11 | Energy     0 +   121 =   121 
+ * Step     55  Leave Count  5819  | Enter Row   8  L 22  R 23 | Leave Row   2  L 12  R 13 | Energy     0 +   156 =   156 
+ * Step     16  Leave Count  5829  | Enter Row   8  L 23  R  0 | Leave Row   9  L  4  R  4 | Energy     0 +    16 =    16 
+ * Step     55  Leave Count  5839  | Enter Row   8  L 23  R  1 | Leave Row   2  L 13  R 14 | Energy     0 +   182 =   182 
+ * Step     29  Leave Count  5849  | Enter Row   8  L 23  R  2 | Leave Row   9  L 12  R 10 | Energy     0 +   120 =   120 
+ * Step     24  Leave Count  5859  | Enter Row   8  L 23  R  3 | Leave Row   9  L 11  R 10 | Energy     0 +   110 =   110 
+ * Step     21  Leave Count  5869  | Enter Row   8  L 23  R  4 | Leave Row   9  L  8  R  8 | Energy     0 +    64 =    64 
+ * Step     30  Leave Count  5879  | Enter Row   8  L 23  R  5 | Leave Row   9  L 14  R 11 | Energy     0 +   154 =   154 
+ * Step     28  Leave Count  5889  | Enter Row   8  L 23  R  6 | Leave Row   9  L 14  R 12 | Energy     0 +   168 =   168 
+ * Step     28  Leave Count  5899  | Enter Row   8  L 23  R  7 | Leave Row   9  L 14  R 13 | Energy     0 +   182 =   182 
+ * Step     26  Leave Count  5909  | Enter Row   8  L 23  R  8 | Leave Row   9  L 12  R 12 | Energy     0 +   144 =   144 
+ * Step     72  Leave Count  5919  | Enter Row   8  L 23  R  9 | Leave Row   2  L 23  R  1 | Energy     0 +    23 =    23 
+ * Step     35  Leave Count  5929  | Enter Row   8  L 23  R 10 | Leave Row   9  L 17  R 15 | Energy     0 +   255 =   255 
+ * Step     35  Leave Count  5939  | Enter Row   8  L 23  R 11 | Leave Row   9  L 17  R 16 | Energy     0 +   272 =   272 
+ * Step     34  Leave Count  5949  | Enter Row   8  L 23  R 12 | Leave Row   9  L 16  R 16 | Energy     0 +   256 =   256 
+ * Step     41  Leave Count  5959  | Enter Row   8  L 23  R 13 | Leave Row   9  L 20  R 17 | Energy     0 +   340 =   340 
+ * Step     41  Leave Count  5969  | Enter Row   8  L 23  R 14 | Leave Row   9  L 20  R 18 | Energy     0 +   360 =   360 
+ * Step     41  Leave Count  5979  | Enter Row   8  L 23  R 15 | Leave Row   9  L 20  R 19 | Energy     0 +   380 =   380 
+ * Step     41  Leave Count  5989  | Enter Row   8  L 23  R 16 | Leave Row   9  L 20  R 20 | Energy     0 +   400 =   400 
+ * Step     41  Leave Count  5999  | Enter Row   8  L 23  R 17 | Leave Row   9  L 20  R 21 | Energy     0 +   420 =   420 
+ * Step     41  Leave Count  6009  | Enter Row   8  L 23  R 18 | Leave Row   9  L 20  R 22 | Energy     0 +   440 =   440 
+ * Step     41  Leave Count  6019  | Enter Row   8  L 23  R 19 | Leave Row   9  L 20  R 23 | Energy     0 +   460 =   460 
+ * Step     35  Leave Count  6029  | Enter Row   8  L 23  R 20 | Leave Row   9  L 17  R  2 | Energy     0 +    34 =    34 
+ * Step     35  Leave Count  6039  | Enter Row   8  L 23  R 21 | Leave Row   9  L 17  R  3 | Energy     0 +    51 =    51 
+ * Step     35  Leave Count  6049  | Enter Row   8  L 23  R 22 | Leave Row   9  L 17  R  4 | Energy     0 +    68 =    68 
+ * Step     29  Leave Count  6059  | Enter Row   8  L 23  R 23 | Leave Row   9  L 12  R  8 | Energy     0 +    96 =    96 
+ * Step     15  Leave Count   310  | Enter Row   9  L  0  R  0 | Leave Row   9  L  3  R  3 | Energy     0 +     9 =     9 
+ * Step     58  Leave Count   320  | Enter Row   9  L  0  R  1 | Leave Row   2  L 15  R 16 | Energy     0 +   240 =   240 
+ * Step     38  Leave Count   330  | Enter Row   9  L  0  R  2 | Leave Row   9  L 13  R 11 | Energy     0 +   143 =   143 
+ * Step     27  Leave Count   340  | Enter Row   9  L  0  R  3 | Leave Row   9  L 10  R  9 | Energy     0 +    90 =    90 
+ * Step     40  Leave Count   350  | Enter Row   9  L  0  R  4 | Leave Row   9  L 13  R 13 | Energy     0 +   169 =   169 
+ * Step     51  Leave Count   360  | Enter Row   9  L  0  R  5 | Leave Row   2  L 17  R 18 | Energy     0 +   306 =   306 
+ * Step     43  Leave Count   370  | Enter Row   9  L  0  R  6 | Leave Row   9  L 17  R 15 | Energy     0 +   255 =   255 
+ * Step     33  Leave Count   380  | Enter Row   9  L  0  R  7 | Leave Row   9  L 14  R 13 | Energy     0 +   182 =   182 
+ * Step     32  Leave Count   390  | Enter Row   9  L  0  R  8 | Leave Row   9  L 13  R 13 | Energy     0 +   169 =   169 
+ * Step     69  Leave Count   400  | Enter Row   9  L  0  R  9 | Leave Row   2  L  2  R  3 | Energy     0 +     6 =     6 
+ * Step    137  Leave Count   410  | Enter Row   9  L  0  R 10 | Leave Row   2  L 15  R 17 | Energy     0 +   255 =   255 
+ * Step     60  Leave Count   420  | Enter Row   9  L  0  R 11 | Leave Row   9  L 21  R 20 | Energy     0 +   420 =   420 
+ * Step     59  Leave Count   430  | Enter Row   9  L  0  R 12 | Leave Row   9  L 20  R 20 | Energy     0 +   400 =   400 
+ * Step    132  Leave Count   440  | Enter Row   9  L  0  R 13 | Leave Row   2  L 16  R 17 | Energy     0 +   272 =   272 
+ * Step    117  Leave Count   450  | Enter Row   9  L  0  R 14 | Leave Row   2  L 15  R 17 | Energy     0 +   255 =   255 
+ * Step     93  Leave Count   460  | Enter Row   9  L  0  R 15 | Leave Row   9  L  5  R  4 | Energy     0 +    20 =    20 
+ * Step     60  Leave Count   470  | Enter Row   9  L  0  R 16 | Leave Row   9  L 21  R  2 | Energy     0 +    42 =    42 
+ * Step     62  Leave Count   480  | Enter Row   9  L  0  R 17 | Leave Row   9  L 20  R 10 | Energy     0 +   200 =   200 
+ * Step     54  Leave Count   490  | Enter Row   9  L  0  R 18 | Leave Row   9  L 17  R  8 | Energy     0 +   136 =   136 
+ * Step     54  Leave Count   500  | Enter Row   9  L  0  R 19 | Leave Row   9  L 17  R  9 | Energy     0 +   153 =   153 
+ * Step     54  Leave Count   510  | Enter Row   9  L  0  R 20 | Leave Row   9  L 17  R 10 | Energy     0 +   170 =   170 
+ * Step     42  Leave Count   520  | Enter Row   9  L  0  R 21 | Leave Row   9  L 13  R 11 | Energy     0 +   143 =   143 
+ * Step     42  Leave Count   530  | Enter Row   9  L  0  R 22 | Leave Row   9  L 13  R 12 | Energy     0 +   156 =   156 
+ * Step     15  Leave Count   540  | Enter Row   9  L  0  R 23 | Leave Row   9  L  3  R  3 | Energy     0 +     9 =     9 
+ * Step     22  Leave Count   550  | Enter Row   9  L  1  R  0 | Leave Row   9  L  9  R  8 | Energy     0 +    72 =    72 
+ * Step     15  Leave Count   560  | Enter Row   9  L  1  R  1 | Leave Row   9  L  4  R  4 | Energy     0 +    16 =    16 
+ * Step     58  Leave Count   570  | Enter Row   9  L  1  R  2 | Leave Row   2  L 16  R 17 | Energy     0 +   272 =   272 
+ * Step     38  Leave Count   580  | Enter Row   9  L  1  R  3 | Leave Row   9  L 14  R 12 | Energy     0 +   168 =   168 
+ * Step     27  Leave Count   590  | Enter Row   9  L  1  R  4 | Leave Row   9  L 11  R 10 | Energy     0 +   110 =   110 
+ * Step     40  Leave Count   600  | Enter Row   9  L  1  R  5 | Leave Row   9  L 14  R 14 | Energy     0 +   196 =   196 
+ * Step     51  Leave Count   610  | Enter Row   9  L  1  R  6 | Leave Row   2  L 18  R 19 | Energy     0 +   342 =   342 
+ * Step     43  Leave Count   620  | Enter Row   9  L  1  R  7 | Leave Row   9  L 18  R 16 | Energy     0 +   288 =   288 
+ * Step     33  Leave Count   630  | Enter Row   9  L  1  R  8 | Leave Row   9  L 15  R 14 | Energy     0 +   210 =   210 
+ * Step     32  Leave Count   640  | Enter Row   9  L  1  R  9 | Leave Row   9  L 14  R 14 | Energy     0 +   196 =   196 
+ * Step    109  Leave Count   650  | Enter Row   9  L  1  R 10 | Leave Row   7  L 11  R 12 | Energy     0 +   132 =   132 
+ * Step     78  Leave Count   660  | Enter Row   9  L  1  R 11 | Leave Row   9  L 23  R  6 | Energy     0 +   138 =   138 
+ * Step     60  Leave Count   670  | Enter Row   9  L  1  R 12 | Leave Row   9  L 22  R 21 | Energy     0 +   462 =   462 
+ * Step     59  Leave Count   680  | Enter Row   9  L  1  R 13 | Leave Row   9  L 21  R 21 | Energy     0 +   441 =   441 
+ * Step    132  Leave Count   690  | Enter Row   9  L  1  R 14 | Leave Row   2  L 17  R 18 | Energy     0 +   306 =   306 
+ * Step     93  Leave Count   700  | Enter Row   9  L  1  R 15 | Leave Row   9  L  6  R  4 | Energy     0 +    24 =    24 
+ * Step     60  Leave Count   710  | Enter Row   9  L  1  R 16 | Leave Row   9  L 22  R  2 | Energy     0 +    44 =    44 
+ * Step     62  Leave Count   720  | Enter Row   9  L  1  R 17 | Leave Row   9  L 21  R 10 | Energy     0 +   210 =   210 
+ * Step     54  Leave Count   730  | Enter Row   9  L  1  R 18 | Leave Row   9  L 18  R  8 | Energy     0 +   144 =   144 
+ * Step     54  Leave Count   740  | Enter Row   9  L  1  R 19 | Leave Row   9  L 18  R  9 | Energy     0 +   162 =   162 
+ * Step     54  Leave Count   750  | Enter Row   9  L  1  R 20 | Leave Row   9  L 18  R 10 | Energy     0 +   180 =   180 
+ * Step     42  Leave Count   760  | Enter Row   9  L  1  R 21 | Leave Row   9  L 14  R 11 | Energy     0 +   154 =   154 
+ * Step     42  Leave Count   770  | Enter Row   9  L  1  R 22 | Leave Row   9  L 14  R 12 | Energy     0 +   168 =   168 
+ * Step     22  Leave Count   780  | Enter Row   9  L  1  R 23 | Leave Row   9  L  9  R  8 | Energy     0 +    72 =    72 
+ * Step     22  Leave Count   790  | Enter Row   9  L  2  R  0 | Leave Row   9  L 10  R  8 | Energy     0 +    80 =    80 
+ * Step     22  Leave Count   800  | Enter Row   9  L  2  R  1 | Leave Row   9  L 10  R  9 | Energy     0 +    90 =    90 
+ * Step     15  Leave Count   810  | Enter Row   9  L  2  R  2 | Leave Row   9  L  5  R  5 | Energy     0 +    25 =    25 
+ * Step     58  Leave Count   820  | Enter Row   9  L  2  R  3 | Leave Row   2  L 17  R 18 | Energy     0 +   306 =   306 
+ * Step     38  Leave Count   830  | Enter Row   9  L  2  R  4 | Leave Row   9  L 15  R 13 | Energy     0 +   195 =   195 
+ * Step     27  Leave Count   840  | Enter Row   9  L  2  R  5 | Leave Row   9  L 12  R 11 | Energy     0 +   132 =   132 
+ * Step     40  Leave Count   850  | Enter Row   9  L  2  R  6 | Leave Row   9  L 15  R 15 | Energy     0 +   225 =   225 
+ * Step     51  Leave Count   860  | Enter Row   9  L  2  R  7 | Leave Row   2  L 19  R 20 | Energy     0 +   380 =   380 
+ * Step     43  Leave Count   870  | Enter Row   9  L  2  R  8 | Leave Row   9  L 19  R 17 | Energy     0 +   323 =   323 
+ * Step     33  Leave Count   880  | Enter Row   9  L  2  R  9 | Leave Row   9  L 16  R 15 | Energy     0 +   240 =   240 
+ * Step     32  Leave Count   890  | Enter Row   9  L  2  R 10 | Leave Row   9  L 15  R 15 | Energy     0 +   225 =   225 
+ * Step     69  Leave Count   900  | Enter Row   9  L  2  R 11 | Leave Row   2  L  4  R  5 | Energy     0 +    20 =    20 
+ * Step     78  Leave Count   910  | Enter Row   9  L  2  R 12 | Leave Row   9  L  1  R  7 | Energy     0 +     7 =     7 
+ * Step     60  Leave Count   920  | Enter Row   9  L  2  R 13 | Leave Row   9  L 23  R 22 | Energy     0 +   506 =   506 
+ * Step     59  Leave Count   930  | Enter Row   9  L  2  R 14 | Leave Row   9  L 22  R 22 | Energy     0 +   484 =   484 
+ * Step     93  Leave Count   940  | Enter Row   9  L  2  R 15 | Leave Row   9  L  7  R  4 | Energy     0 +    28 =    28 
+ * Step     60  Leave Count   950  | Enter Row   9  L  2  R 16 | Leave Row   9  L 23  R  2 | Energy     0 +    46 =    46 
+ * Step     62  Leave Count   960  | Enter Row   9  L  2  R 17 | Leave Row   9  L 22  R 10 | Energy     0 +   220 =   220 
+ * Step     54  Leave Count   970  | Enter Row   9  L  2  R 18 | Leave Row   9  L 19  R  8 | Energy     0 +   152 =   152 
+ * Step     54  Leave Count   980  | Enter Row   9  L  2  R 19 | Leave Row   9  L 19  R  9 | Energy     0 +   171 =   171 
+ * Step     54  Leave Count   990  | Enter Row   9  L  2  R 20 | Leave Row   9  L 19  R 10 | Energy     0 +   190 =   190 
+ * Step     42  Leave Count  1000  | Enter Row   9  L  2  R 21 | Leave Row   9  L 15  R 11 | Energy     0 +   165 =   165 
+ * Step     42  Leave Count  1010  | Enter Row   9  L  2  R 22 | Leave Row   9  L 15  R 12 | Energy     0 +   180 =   180 
+ * Step     22  Leave Count  1020  | Enter Row   9  L  2  R 23 | Leave Row   9  L 10  R  8 | Energy     0 +    80 =    80 
+ * Step     22  Leave Count  1030  | Enter Row   9  L  3  R  0 | Leave Row   9  L 11  R  8 | Energy     0 +    88 =    88 
+ * Step     22  Leave Count  1040  | Enter Row   9  L  3  R  1 | Leave Row   9  L 11  R  9 | Energy     0 +    99 =    99 
+ * Step     22  Leave Count  1050  | Enter Row   9  L  3  R  2 | Leave Row   9  L 11  R 10 | Energy     0 +   110 =   110 
+ * Step     15  Leave Count  1060  | Enter Row   9  L  3  R  3 | Leave Row   9  L  6  R  6 | Energy     0 +    36 =    36 
+ * Step     58  Leave Count  1070  | Enter Row   9  L  3  R  4 | Leave Row   2  L 18  R 19 | Energy     0 +   342 =   342 
+ * Step     38  Leave Count  1080  | Enter Row   9  L  3  R  5 | Leave Row   9  L 16  R 14 | Energy     0 +   224 =   224 
+ * Step     27  Leave Count  1090  | Enter Row   9  L  3  R  6 | Leave Row   9  L 13  R 12 | Energy     0 +   156 =   156 
+ * Step     40  Leave Count  1100  | Enter Row   9  L  3  R  7 | Leave Row   9  L 16  R 16 | Energy     0 +   256 =   256 
+ * Step     51  Leave Count  1110  | Enter Row   9  L  3  R  8 | Leave Row   2  L 20  R 21 | Energy     0 +   420 =   420 
+ * Step     43  Leave Count  1120  | Enter Row   9  L  3  R  9 | Leave Row   9  L 20  R 18 | Energy     0 +   360 =   360 
+ * Step     33  Leave Count  1130  | Enter Row   9  L  3  R 10 | Leave Row   9  L 17  R 16 | Energy     0 +   272 =   272 
+ * Step     32  Leave Count  1140  | Enter Row   9  L  3  R 11 | Leave Row   9  L 16  R 16 | Energy     0 +   256 =   256 
+ * Step     94  Leave Count  1150  | Enter Row   9  L  3  R 12 | Leave Row   9  L 10  R  7 | Energy     0 +    70 =    70 
+ * Step    115  Leave Count  1160  | Enter Row   9  L  3  R 13 | Leave Row   2  L 13  R 15 | Energy     0 +   195 =   195 
+ * Step     60  Leave Count  1170  | Enter Row   9  L  3  R 14 | Leave Row   9  L  1  R 23 | Energy     0 +    23 =    23 
+ * Step     59  Leave Count  1180  | Enter Row   9  L  3  R 15 | Leave Row   9  L 23  R 23 | Energy     0 +   529 =   529 
+ * Step     60  Leave Count  1190  | Enter Row   9  L  3  R 16 | Leave Row   9  L  1  R  2 | Energy     0 +     2 =     2 
+ * Step     62  Leave Count  1200  | Enter Row   9  L  3  R 17 | Leave Row   9  L 23  R 10 | Energy     0 +   230 =   230 
+ * Step     54  Leave Count  1210  | Enter Row   9  L  3  R 18 | Leave Row   9  L 20  R  8 | Energy     0 +   160 =   160 
+ * Step     54  Leave Count  1220  | Enter Row   9  L  3  R 19 | Leave Row   9  L 20  R  9 | Energy     0 +   180 =   180 
+ * Step     54  Leave Count  1230  | Enter Row   9  L  3  R 20 | Leave Row   9  L 20  R 10 | Energy     0 +   200 =   200 
+ * Step     42  Leave Count  1240  | Enter Row   9  L  3  R 21 | Leave Row   9  L 16  R 11 | Energy     0 +   176 =   176 
+ * Step     42  Leave Count  1250  | Enter Row   9  L  3  R 22 | Leave Row   9  L 16  R 12 | Energy     0 +   192 =   192 
+ * Step     22  Leave Count  1260  | Enter Row   9  L  3  R 23 | Leave Row   9  L 11  R  8 | Energy     0 +    88 =    88 
+ * Step     22  Leave Count  1270  | Enter Row   9  L  4  R  0 | Leave Row   9  L 12  R  8 | Energy     0 +    96 =    96 
+ * Step     22  Leave Count  1280  | Enter Row   9  L  4  R  1 | Leave Row   9  L 12  R  9 | Energy     0 +   108 =   108 
+ * Step     22  Leave Count  1290  | Enter Row   9  L  4  R  2 | Leave Row   9  L 12  R 10 | Energy     0 +   120 =   120 
+ * Step     22  Leave Count  1300  | Enter Row   9  L  4  R  3 | Leave Row   9  L 12  R 11 | Energy     0 +   132 =   132 
+ * Step     15  Leave Count  1310  | Enter Row   9  L  4  R  4 | Leave Row   9  L  7  R  7 | Energy     0 +    49 =    49 
+ * Step     58  Leave Count  1320  | Enter Row   9  L  4  R  5 | Leave Row   2  L 19  R 20 | Energy     0 +   380 =   380 
+ * Step     38  Leave Count  1330  | Enter Row   9  L  4  R  6 | Leave Row   9  L 17  R 15 | Energy     0 +   255 =   255 
+ * Step     27  Leave Count  1340  | Enter Row   9  L  4  R  7 | Leave Row   9  L 14  R 13 | Energy     0 +   182 =   182 
+ * Step     40  Leave Count  1350  | Enter Row   9  L  4  R  8 | Leave Row   9  L 17  R 17 | Energy     0 +   289 =   289 
+ * Step     51  Leave Count  1360  | Enter Row   9  L  4  R  9 | Leave Row   2  L 21  R 22 | Energy     0 +   462 =   462 
+ * Step     43  Leave Count  1370  | Enter Row   9  L  4  R 10 | Leave Row   9  L 21  R 19 | Energy     0 +   399 =   399 
+ * Step     33  Leave Count  1380  | Enter Row   9  L  4  R 11 | Leave Row   9  L 18  R 17 | Energy     0 +   306 =   306 
+ * Step     32  Leave Count  1390  | Enter Row   9  L  4  R 12 | Leave Row   9  L 17  R 17 | Energy     0 +   289 =   289 
+ * Step     69  Leave Count  1400  | Enter Row   9  L  4  R 13 | Leave Row   2  L  6  R  7 | Energy     0 +    42 =    42 
+ * Step    115  Leave Count  1410  | Enter Row   9  L  4  R 14 | Leave Row   2  L 14  R 16 | Energy     0 +   224 =   224 
+ * Step     93  Leave Count  1420  | Enter Row   9  L  4  R 15 | Leave Row   9  L  9  R  4 | Energy     0 +    36 =    36 
+ * Step     59  Leave Count  1430  | Enter Row   9  L  4  R 16 | Leave Row   9  L  1  R  1 | Energy     0 +     1 =     1 
+ * Step     62  Leave Count  1440  | Enter Row   9  L  4  R 17 | Leave Row   9  L  1  R 10 | Energy     0 +    10 =    10 
+ * Step     54  Leave Count  1450  | Enter Row   9  L  4  R 18 | Leave Row   9  L 21  R  8 | Energy     0 +   168 =   168 
+ * Step     54  Leave Count  1460  | Enter Row   9  L  4  R 19 | Leave Row   9  L 21  R  9 | Energy     0 +   189 =   189 
+ * Step     54  Leave Count  1470  | Enter Row   9  L  4  R 20 | Leave Row   9  L 21  R 10 | Energy     0 +   210 =   210 
+ * Step     42  Leave Count  1480  | Enter Row   9  L  4  R 21 | Leave Row   9  L 17  R 11 | Energy     0 +   187 =   187 
+ * Step     42  Leave Count  1490  | Enter Row   9  L  4  R 22 | Leave Row   9  L 17  R 12 | Energy     0 +   204 =   204 
+ * Step     22  Leave Count  1500  | Enter Row   9  L  4  R 23 | Leave Row   9  L 12  R  8 | Energy     0 +    96 =    96 
+ * Step     22  Leave Count  1510  | Enter Row   9  L  5  R  0 | Leave Row   9  L 13  R  8 | Energy     0 +   104 =   104 
+ * Step     22  Leave Count  1520  | Enter Row   9  L  5  R  1 | Leave Row   9  L 13  R  9 | Energy     0 +   117 =   117 
+ * Step     22  Leave Count  1530  | Enter Row   9  L  5  R  2 | Leave Row   9  L 13  R 10 | Energy     0 +   130 =   130 
+ * Step     22  Leave Count  1540  | Enter Row   9  L  5  R  3 | Leave Row   9  L 13  R 11 | Energy     0 +   143 =   143 
+ * Step     22  Leave Count  1550  | Enter Row   9  L  5  R  4 | Leave Row   9  L 13  R 12 | Energy     0 +   156 =   156 
+ * Step     15  Leave Count  1560  | Enter Row   9  L  5  R  5 | Leave Row   9  L  8  R  8 | Energy     0 +    64 =    64 
+ * Step     58  Leave Count  1570  | Enter Row   9  L  5  R  6 | Leave Row   2  L 20  R 21 | Energy     0 +   420 =   420 
+ * Step     38  Leave Count  1580  | Enter Row   9  L  5  R  7 | Leave Row   9  L 18  R 16 | Energy     0 +   288 =   288 
+ * Step     27  Leave Count  1590  | Enter Row   9  L  5  R  8 | Leave Row   9  L 15  R 14 | Energy     0 +   210 =   210 
+ * Step     40  Leave Count  1600  | Enter Row   9  L  5  R  9 | Leave Row   9  L 18  R 18 | Energy     0 +   324 =   324 
+ * Step     51  Leave Count  1610  | Enter Row   9  L  5  R 10 | Leave Row   2  L 22  R 23 | Energy     0 +   506 =   506 
+ * Step     43  Leave Count  1620  | Enter Row   9  L  5  R 11 | Leave Row   9  L 22  R 20 | Energy     0 +   440 =   440 
+ * Step     33  Leave Count  1630  | Enter Row   9  L  5  R 12 | Leave Row   9  L 19  R 18 | Energy     0 +   342 =   342 
+ * Step     32  Leave Count  1640  | Enter Row   9  L  5  R 13 | Leave Row   9  L 18  R 18 | Energy     0 +   324 =   324 
+ * Step     69  Leave Count  1650  | Enter Row   9  L  5  R 14 | Leave Row   2  L  7  R  8 | Energy     0 +    56 =    56 
+ * Step    126  Leave Count  1660  | Enter Row   9  L  5  R 15 | Leave Row   9  L 16  R 14 | Energy     0 +   224 =   224 
+ * Step     60  Leave Count  1670  | Enter Row   9  L  5  R 16 | Leave Row   9  L  3  R  2 | Energy     0 +     6 =     6 
+ * Step     68  Leave Count  1680  | Enter Row   9  L  5  R 17 | Leave Row   9  L  5  R  9 | Energy     0 +    45 =    45 
+ * Step     54  Leave Count  1690  | Enter Row   9  L  5  R 18 | Leave Row   9  L 22  R  8 | Energy     0 +   176 =   176 
+ * Step     54  Leave Count  1700  | Enter Row   9  L  5  R 19 | Leave Row   9  L 22  R  9 | Energy     0 +   198 =   198 
+ * Step     54  Leave Count  1710  | Enter Row   9  L  5  R 20 | Leave Row   9  L 22  R 10 | Energy     0 +   220 =   220 
+ * Step     42  Leave Count  1720  | Enter Row   9  L  5  R 21 | Leave Row   9  L 18  R 11 | Energy     0 +   198 =   198 
+ * Step     42  Leave Count  1730  | Enter Row   9  L  5  R 22 | Leave Row   9  L 18  R 12 | Energy     0 +   216 =   216 
+ * Step     22  Leave Count  1740  | Enter Row   9  L  5  R 23 | Leave Row   9  L 13  R  8 | Energy     0 +   104 =   104 
+ * Step     22  Leave Count  1750  | Enter Row   9  L  6  R  0 | Leave Row   9  L 14  R  8 | Energy     0 +   112 =   112 
+ * Step     22  Leave Count  1760  | Enter Row   9  L  6  R  1 | Leave Row   9  L 14  R  9 | Energy     0 +   126 =   126 
+ * Step     22  Leave Count  1770  | Enter Row   9  L  6  R  2 | Leave Row   9  L 14  R 10 | Energy     0 +   140 =   140 
+ * Step     22  Leave Count  1780  | Enter Row   9  L  6  R  3 | Leave Row   9  L 14  R 11 | Energy     0 +   154 =   154 
+ * Step     22  Leave Count  1790  | Enter Row   9  L  6  R  4 | Leave Row   9  L 14  R 12 | Energy     0 +   168 =   168 
+ * Step     22  Leave Count  1800  | Enter Row   9  L  6  R  5 | Leave Row   9  L 14  R 13 | Energy     0 +   182 =   182 
+ * Step     15  Leave Count  1810  | Enter Row   9  L  6  R  6 | Leave Row   9  L  9  R  9 | Energy     0 +    81 =    81 
+ * Step     58  Leave Count  1820  | Enter Row   9  L  6  R  7 | Leave Row   2  L 21  R 22 | Energy     0 +   462 =   462 
+ * Step     38  Leave Count  1830  | Enter Row   9  L  6  R  8 | Leave Row   9  L 19  R 17 | Energy     0 +   323 =   323 
+ * Step     27  Leave Count  1840  | Enter Row   9  L  6  R  9 | Leave Row   9  L 16  R 15 | Energy     0 +   240 =   240 
+ * Step     40  Leave Count  1850  | Enter Row   9  L  6  R 10 | Leave Row   9  L 19  R 19 | Energy     0 +   361 =   361 
+ * Step     51  Leave Count  1860  | Enter Row   9  L  6  R 11 | Leave Row   2  L 23  R  1 | Energy     0 +    23 =    23 
+ * Step     43  Leave Count  1870  | Enter Row   9  L  6  R 12 | Leave Row   9  L 23  R 21 | Energy     0 +   483 =   483 
+ * Step     33  Leave Count  1880  | Enter Row   9  L  6  R 13 | Leave Row   9  L 20  R 19 | Energy     0 +   380 =   380 
+ * Step     32  Leave Count  1890  | Enter Row   9  L  6  R 14 | Leave Row   9  L 19  R 19 | Energy     0 +   361 =   361 
+ * Step     69  Leave Count  1900  | Enter Row   9  L  6  R 15 | Leave Row   2  L  8  R  9 | Energy     0 +    72 =    72 
+ * Step    137  Leave Count  1910  | Enter Row   9  L  6  R 16 | Leave Row   2  L 21  R 23 | Energy     0 +   483 =   483 
+ * Step     68  Leave Count  1920  | Enter Row   9  L  6  R 17 | Leave Row   9  L  6  R  9 | Energy     0 +    54 =    54 
+ * Step     54  Leave Count  1930  | Enter Row   9  L  6  R 18 | Leave Row   9  L 23  R  8 | Energy     0 +   184 =   184 
+ * Step     54  Leave Count  1940  | Enter Row   9  L  6  R 19 | Leave Row   9  L 23  R  9 | Energy     0 +   207 =   207 
+ * Step     54  Leave Count  1950  | Enter Row   9  L  6  R 20 | Leave Row   9  L 23  R 10 | Energy     0 +   230 =   230 
+ * Step     42  Leave Count  1960  | Enter Row   9  L  6  R 21 | Leave Row   9  L 19  R 11 | Energy     0 +   209 =   209 
+ * Step     42  Leave Count  1970  | Enter Row   9  L  6  R 22 | Leave Row   9  L 19  R 12 | Energy     0 +   228 =   228 
+ * Step     22  Leave Count  1980  | Enter Row   9  L  6  R 23 | Leave Row   9  L 14  R  8 | Energy     0 +   112 =   112 
+ * Step     22  Leave Count  1990  | Enter Row   9  L  7  R  0 | Leave Row   9  L 15  R  8 | Energy     0 +   120 =   120 
+ * Step     22  Leave Count  2000  | Enter Row   9  L  7  R  1 | Leave Row   9  L 15  R  9 | Energy     0 +   135 =   135 
+ * Step     22  Leave Count  2010  | Enter Row   9  L  7  R  2 | Leave Row   9  L 15  R 10 | Energy     0 +   150 =   150 
+ * Step     22  Leave Count  2020  | Enter Row   9  L  7  R  3 | Leave Row   9  L 15  R 11 | Energy     0 +   165 =   165 
+ * Step     22  Leave Count  2030  | Enter Row   9  L  7  R  4 | Leave Row   9  L 15  R 12 | Energy     0 +   180 =   180 
+ * Step     22  Leave Count  2040  | Enter Row   9  L  7  R  5 | Leave Row   9  L 15  R 13 | Energy     0 +   195 =   195 
+ * Step     22  Leave Count  2050  | Enter Row   9  L  7  R  6 | Leave Row   9  L 15  R 14 | Energy     0 +   210 =   210 
+ * Step     15  Leave Count  2060  | Enter Row   9  L  7  R  7 | Leave Row   9  L 10  R 10 | Energy     0 +   100 =   100 
+ * Step     58  Leave Count  2070  | Enter Row   9  L  7  R  8 | Leave Row   2  L 22  R 23 | Energy     0 +   506 =   506 
+ * Step     38  Leave Count  2080  | Enter Row   9  L  7  R  9 | Leave Row   9  L 20  R 18 | Energy     0 +   360 =   360 
+ * Step     27  Leave Count  2090  | Enter Row   9  L  7  R 10 | Leave Row   9  L 17  R 16 | Energy     0 +   272 =   272 
+ * Step     40  Leave Count  2100  | Enter Row   9  L  7  R 11 | Leave Row   9  L 20  R 20 | Energy     0 +   400 =   400 
+ * Step     51  Leave Count  2110  | Enter Row   9  L  7  R 12 | Leave Row   2  L  1  R  2 | Energy     0 +     2 =     2 
+ * Step     43  Leave Count  2120  | Enter Row   9  L  7  R 13 | Leave Row   9  L  1  R 22 | Energy     0 +    22 =    22 
+ * Step     33  Leave Count  2130  | Enter Row   9  L  7  R 14 | Leave Row   9  L 21  R 20 | Energy     0 +   420 =   420 
+ * Step     32  Leave Count  2140  | Enter Row   9  L  7  R 15 | Leave Row   9  L 20  R 20 | Energy     0 +   400 =   400 
+ * Step     60  Leave Count  2150  | Enter Row   9  L  7  R 16 | Leave Row   9  L  5  R  2 | Energy     0 +    10 =    10 
+ * Step     68  Leave Count  2160  | Enter Row   9  L  7  R 17 | Leave Row   9  L  7  R  9 | Energy     0 +    63 =    63 
+ * Step     54  Leave Count  2170  | Enter Row   9  L  7  R 18 | Leave Row   9  L  1  R  8 | Energy     0 +     8 =     8 
+ * Step     54  Leave Count  2180  | Enter Row   9  L  7  R 19 | Leave Row   9  L  1  R  9 | Energy     0 +     9 =     9 
+ * Step     54  Leave Count  2190  | Enter Row   9  L  7  R 20 | Leave Row   9  L  1  R 10 | Energy     0 +    10 =    10 
+ * Step     42  Leave Count  2200  | Enter Row   9  L  7  R 21 | Leave Row   9  L 20  R 11 | Energy     0 +   220 =   220 
+ * Step     42  Leave Count  2210  | Enter Row   9  L  7  R 22 | Leave Row   9  L 20  R 12 | Energy     0 +   240 =   240 
+ * Step     22  Leave Count  2220  | Enter Row   9  L  7  R 23 | Leave Row   9  L 15  R  8 | Energy     0 +   120 =   120 
+ * Step     22  Leave Count  2230  | Enter Row   9  L  8  R  0 | Leave Row   9  L 16  R  8 | Energy     0 +   128 =   128 
+ * Step     22  Leave Count  2240  | Enter Row   9  L  8  R  1 | Leave Row   9  L 16  R  9 | Energy     0 +   144 =   144 
+ * Step     22  Leave Count  2250  | Enter Row   9  L  8  R  2 | Leave Row   9  L 16  R 10 | Energy     0 +   160 =   160 
+ * Step     22  Leave Count  2260  | Enter Row   9  L  8  R  3 | Leave Row   9  L 16  R 11 | Energy     0 +   176 =   176 
+ * Step     22  Leave Count  2270  | Enter Row   9  L  8  R  4 | Leave Row   9  L 16  R 12 | Energy     0 +   192 =   192 
+ * Step     22  Leave Count  2280  | Enter Row   9  L  8  R  5 | Leave Row   9  L 16  R 13 | Energy     0 +   208 =   208 
+ * Step     22  Leave Count  2290  | Enter Row   9  L  8  R  6 | Leave Row   9  L 16  R 14 | Energy     0 +   224 =   224 
+ * Step     22  Leave Count  2300  | Enter Row   9  L  8  R  7 | Leave Row   9  L 16  R 15 | Energy     0 +   240 =   240 
+ * Step     15  Leave Count  2310  | Enter Row   9  L  8  R  8 | Leave Row   9  L 11  R 11 | Energy     0 +   121 =   121 
+ * Step     58  Leave Count  2320  | Enter Row   9  L  8  R  9 | Leave Row   2  L 23  R  1 | Energy     0 +    23 =    23 
+ * Step     38  Leave Count  2330  | Enter Row   9  L  8  R 10 | Leave Row   9  L 21  R 19 | Energy     0 +   399 =   399 
+ * Step     27  Leave Count  2340  | Enter Row   9  L  8  R 11 | Leave Row   9  L 18  R 17 | Energy     0 +   306 =   306 
+ * Step     40  Leave Count  2350  | Enter Row   9  L  8  R 12 | Leave Row   9  L 21  R 21 | Energy     0 +   441 =   441 
+ * Step     51  Leave Count  2360  | Enter Row   9  L  8  R 13 | Leave Row   2  L  2  R  3 | Energy     0 +     6 =     6 
+ * Step     49  Leave Count  2370  | Enter Row   9  L  8  R 14 | Leave Row   9  L  5  R 22 | Energy     0 +   110 =   110 
+ * Step     33  Leave Count  2380  | Enter Row   9  L  8  R 15 | Leave Row   9  L 22  R 21 | Energy     0 +   462 =   462 
+ * Step     32  Leave Count  2390  | Enter Row   9  L  8  R 16 | Leave Row   9  L 21  R 21 | Energy     0 +   441 =   441 
+ * Step     68  Leave Count  2400  | Enter Row   9  L  8  R 17 | Leave Row   9  L  8  R  9 | Energy     0 +    72 =    72 
+ * Step     60  Leave Count  2410  | Enter Row   9  L  8  R 18 | Leave Row   9  L  5  R  7 | Energy     0 +    35 =    35 
+ * Step     60  Leave Count  2420  | Enter Row   9  L  8  R 19 | Leave Row   9  L  5  R  8 | Energy     0 +    40 =    40 
+ * Step     60  Leave Count  2430  | Enter Row   9  L  8  R 20 | Leave Row   9  L  5  R  9 | Energy     0 +    45 =    45 
+ * Step     42  Leave Count  2440  | Enter Row   9  L  8  R 21 | Leave Row   9  L 21  R 11 | Energy     0 +   231 =   231 
+ * Step     42  Leave Count  2450  | Enter Row   9  L  8  R 22 | Leave Row   9  L 21  R 12 | Energy     0 +   252 =   252 
+ * Step     22  Leave Count  2460  | Enter Row   9  L  8  R 23 | Leave Row   9  L 16  R  8 | Energy     0 +   128 =   128 
+ * Step     22  Leave Count  2470  | Enter Row   9  L  9  R  0 | Leave Row   9  L 17  R  8 | Energy     0 +   136 =   136 
+ * Step     22  Leave Count  2480  | Enter Row   9  L  9  R  1 | Leave Row   9  L 17  R  9 | Energy     0 +   153 =   153 
+ * Step     22  Leave Count  2490  | Enter Row   9  L  9  R  2 | Leave Row   9  L 17  R 10 | Energy     0 +   170 =   170 
+ * Step     22  Leave Count  2500  | Enter Row   9  L  9  R  3 | Leave Row   9  L 17  R 11 | Energy     0 +   187 =   187 
+ * Step     22  Leave Count  2510  | Enter Row   9  L  9  R  4 | Leave Row   9  L 17  R 12 | Energy     0 +   204 =   204 
+ * Step     22  Leave Count  2520  | Enter Row   9  L  9  R  5 | Leave Row   9  L 17  R 13 | Energy     0 +   221 =   221 
+ * Step     22  Leave Count  2530  | Enter Row   9  L  9  R  6 | Leave Row   9  L 17  R 14 | Energy     0 +   238 =   238 
+ * Step     22  Leave Count  2540  | Enter Row   9  L  9  R  7 | Leave Row   9  L 17  R 15 | Energy     0 +   255 =   255 
+ * Step     22  Leave Count  2550  | Enter Row   9  L  9  R  8 | Leave Row   9  L 17  R 16 | Energy     0 +   272 =   272 
+ * Step     15  Leave Count  2560  | Enter Row   9  L  9  R  9 | Leave Row   9  L 12  R 12 | Energy     0 +   144 =   144 
+ * Step     58  Leave Count  2570  | Enter Row   9  L  9  R 10 | Leave Row   2  L  1  R  2 | Energy     0 +     2 =     2 
+ * Step     38  Leave Count  2580  | Enter Row   9  L  9  R 11 | Leave Row   9  L 22  R 20 | Energy     0 +   440 =   440 
+ * Step     27  Leave Count  2590  | Enter Row   9  L  9  R 12 | Leave Row   9  L 19  R 18 | Energy     0 +   342 =   342 
+ * Step     40  Leave Count  2600  | Enter Row   9  L  9  R 13 | Leave Row   9  L 22  R 22 | Energy     0 +   484 =   484 
+ * Step     51  Leave Count  2610  | Enter Row   9  L  9  R 14 | Leave Row   2  L  3  R  4 | Energy     0 +    12 =    12 
+ * Step     49  Leave Count  2620  | Enter Row   9  L  9  R 15 | Leave Row   9  L  6  R 23 | Energy     0 +   138 =   138 
+ * Step     33  Leave Count  2630  | Enter Row   9  L  9  R 16 | Leave Row   9  L 23  R 22 | Energy     0 +   506 =   506 
+ * Step     32  Leave Count  2640  | Enter Row   9  L  9  R 17 | Leave Row   9  L 22  R 22 | Energy     0 +   484 =   484 
+ * Step     60  Leave Count  2650  | Enter Row   9  L  9  R 18 | Leave Row   9  L  6  R  7 | Energy     0 +    42 =    42 
+ * Step     60  Leave Count  2660  | Enter Row   9  L  9  R 19 | Leave Row   9  L  6  R  8 | Energy     0 +    48 =    48 
+ * Step     60  Leave Count  2670  | Enter Row   9  L  9  R 20 | Leave Row   9  L  6  R  9 | Energy     0 +    54 =    54 
+ * Step     42  Leave Count  2680  | Enter Row   9  L  9  R 21 | Leave Row   9  L 22  R 11 | Energy     0 +   242 =   242 
+ * Step     42  Leave Count  2690  | Enter Row   9  L  9  R 22 | Leave Row   9  L 22  R 12 | Energy     0 +   264 =   264 
+ * Step     22  Leave Count  2700  | Enter Row   9  L  9  R 23 | Leave Row   9  L 17  R  8 | Energy     0 +   136 =   136 
+ * Step     22  Leave Count  2710  | Enter Row   9  L 10  R  0 | Leave Row   9  L 18  R  8 | Energy     0 +   144 =   144 
+ * Step     22  Leave Count  2720  | Enter Row   9  L 10  R  1 | Leave Row   9  L 18  R  9 | Energy     0 +   162 =   162 
+ * Step     22  Leave Count  2730  | Enter Row   9  L 10  R  2 | Leave Row   9  L 18  R 10 | Energy     0 +   180 =   180 
+ * Step     22  Leave Count  2740  | Enter Row   9  L 10  R  3 | Leave Row   9  L 18  R 11 | Energy     0 +   198 =   198 
+ * Step     22  Leave Count  2750  | Enter Row   9  L 10  R  4 | Leave Row   9  L 18  R 12 | Energy     0 +   216 =   216 
+ * Step     22  Leave Count  2760  | Enter Row   9  L 10  R  5 | Leave Row   9  L 18  R 13 | Energy     0 +   234 =   234 
+ * Step     22  Leave Count  2770  | Enter Row   9  L 10  R  6 | Leave Row   9  L 18  R 14 | Energy     0 +   252 =   252 
+ * Step     22  Leave Count  2780  | Enter Row   9  L 10  R  7 | Leave Row   9  L 18  R 15 | Energy     0 +   270 =   270 
+ * Step     22  Leave Count  2790  | Enter Row   9  L 10  R  8 | Leave Row   9  L 18  R 16 | Energy     0 +   288 =   288 
+ * Step     22  Leave Count  2800  | Enter Row   9  L 10  R  9 | Leave Row   9  L 18  R 17 | Energy     0 +   306 =   306 
+ * Step     15  Leave Count  2810  | Enter Row   9  L 10  R 10 | Leave Row   9  L 13  R 13 | Energy     0 +   169 =   169 
+ * Step     58  Leave Count  2820  | Enter Row   9  L 10  R 11 | Leave Row   2  L  2  R  3 | Energy     0 +     6 =     6 
+ * Step     38  Leave Count  2830  | Enter Row   9  L 10  R 12 | Leave Row   9  L 23  R 21 | Energy     0 +   483 =   483 
+ * Step     27  Leave Count  2840  | Enter Row   9  L 10  R 13 | Leave Row   9  L 20  R 19 | Energy     0 +   380 =   380 
+ * Step     40  Leave Count  2850  | Enter Row   9  L 10  R 14 | Leave Row   9  L 23  R 23 | Energy     0 +   529 =   529 
+ * Step     75  Leave Count  2860  | Enter Row   9  L 10  R 15 | Leave Row   3  L  8  R  9 | Energy     0 +    72 =    72 
+ * Step     43  Leave Count  2870  | Enter Row   9  L 10  R 16 | Leave Row   9  L  4  R  2 | Energy     0 +     8 =     8 
+ * Step     33  Leave Count  2880  | Enter Row   9  L 10  R 17 | Leave Row   9  L  1  R 23 | Energy     0 +    23 =    23 
+ * Step     32  Leave Count  2890  | Enter Row   9  L 10  R 18 | Leave Row   9  L 23  R 23 | Energy     0 +   529 =   529 
+ * Step     69  Leave Count  2900  | Enter Row   9  L 10  R 19 | Leave Row   5  L 13  R 14 | Energy     0 +   182 =   182 
+ * Step     81  Leave Count  2910  | Enter Row   9  L 10  R 20 | Leave Row   2  L 16  R 18 | Energy     0 +   288 =   288 
+ * Step     42  Leave Count  2920  | Enter Row   9  L 10  R 21 | Leave Row   9  L 23  R 11 | Energy     0 +   253 =   253 
+ * Step     42  Leave Count  2930  | Enter Row   9  L 10  R 22 | Leave Row   9  L 23  R 12 | Energy     0 +   276 =   276 
+ * Step     22  Leave Count  2940  | Enter Row   9  L 10  R 23 | Leave Row   9  L 18  R  8 | Energy     0 +   144 =   144 
+ * Step     22  Leave Count  2950  | Enter Row   9  L 11  R  0 | Leave Row   9  L 19  R  8 | Energy     0 +   152 =   152 
+ * Step     22  Leave Count  2960  | Enter Row   9  L 11  R  1 | Leave Row   9  L 19  R  9 | Energy     0 +   171 =   171 
+ * Step     22  Leave Count  2970  | Enter Row   9  L 11  R  2 | Leave Row   9  L 19  R 10 | Energy     0 +   190 =   190 
+ * Step     22  Leave Count  2980  | Enter Row   9  L 11  R  3 | Leave Row   9  L 19  R 11 | Energy     0 +   209 =   209 
+ * Step     22  Leave Count  2990  | Enter Row   9  L 11  R  4 | Leave Row   9  L 19  R 12 | Energy     0 +   228 =   228 
+ * Step     22  Leave Count  3000  | Enter Row   9  L 11  R  5 | Leave Row   9  L 19  R 13 | Energy     0 +   247 =   247 
+ * Step     22  Leave Count  3010  | Enter Row   9  L 11  R  6 | Leave Row   9  L 19  R 14 | Energy     0 +   266 =   266 
+ * Step     22  Leave Count  3020  | Enter Row   9  L 11  R  7 | Leave Row   9  L 19  R 15 | Energy     0 +   285 =   285 
+ * Step     22  Leave Count  3030  | Enter Row   9  L 11  R  8 | Leave Row   9  L 19  R 16 | Energy     0 +   304 =   304 
+ * Step     22  Leave Count  3040  | Enter Row   9  L 11  R  9 | Leave Row   9  L 19  R 17 | Energy     0 +   323 =   323 
+ * Step     22  Leave Count  3050  | Enter Row   9  L 11  R 10 | Leave Row   9  L 19  R 18 | Energy     0 +   342 =   342 
+ * Step     15  Leave Count  3060  | Enter Row   9  L 11  R 11 | Leave Row   9  L 14  R 14 | Energy     0 +   196 =   196 
+ * Step     74  Leave Count  3070  | Enter Row   9  L 11  R 12 | Leave Row   2  L  7  R  8 | Energy     0 +    56 =    56 
+ * Step     38  Leave Count  3080  | Enter Row   9  L 11  R 13 | Leave Row   9  L  1  R 22 | Energy     0 +    22 =    22 
+ * Step     27  Leave Count  3090  | Enter Row   9  L 11  R 14 | Leave Row   9  L 21  R 20 | Energy     0 +   420 =   420 
+ * Step     40  Leave Count  3100  | Enter Row   9  L 11  R 15 | Leave Row   9  L  1  R  1 | Energy     0 +     1 =     1 
+ * Step     51  Leave Count  3110  | Enter Row   9  L 11  R 16 | Leave Row   2  L  5  R  6 | Energy     0 +    30 =    30 
+ * Step     43  Leave Count  3120  | Enter Row   9  L 11  R 17 | Leave Row   9  L  5  R  3 | Energy     0 +    15 =    15 
+ * Step     39  Leave Count  3130  | Enter Row   9  L 11  R 18 | Leave Row   9  L  5  R 23 | Energy     0 +   115 =   115 
+ * Step     32  Leave Count  3140  | Enter Row   9  L 11  R 19 | Leave Row   9  L  1  R  1 | Energy     0 +     1 =     1 
+ * Step     54  Leave Count  3150  | Enter Row   9  L 11  R 20 | Leave Row   9  L  8  R  5 | Energy     0 +    40 =    40 
+ * Step     42  Leave Count  3160  | Enter Row   9  L 11  R 21 | Leave Row   9  L  1  R 11 | Energy     0 +    11 =    11 
+ * Step     42  Leave Count  3170  | Enter Row   9  L 11  R 22 | Leave Row   9  L  1  R 12 | Energy     0 +    12 =    12 
+ * Step     22  Leave Count  3180  | Enter Row   9  L 11  R 23 | Leave Row   9  L 19  R  8 | Energy     0 +   152 =   152 
+ * Step     22  Leave Count  3190  | Enter Row   9  L 12  R  0 | Leave Row   9  L 20  R  8 | Energy     0 +   160 =   160 
+ * Step     22  Leave Count  3200  | Enter Row   9  L 12  R  1 | Leave Row   9  L 20  R  9 | Energy     0 +   180 =   180 
+ * Step     22  Leave Count  3210  | Enter Row   9  L 12  R  2 | Leave Row   9  L 20  R 10 | Energy     0 +   200 =   200 
+ * Step     22  Leave Count  3220  | Enter Row   9  L 12  R  3 | Leave Row   9  L 20  R 11 | Energy     0 +   220 =   220 
+ * Step     22  Leave Count  3230  | Enter Row   9  L 12  R  4 | Leave Row   9  L 20  R 12 | Energy     0 +   240 =   240 
+ * Step     22  Leave Count  3240  | Enter Row   9  L 12  R  5 | Leave Row   9  L 20  R 13 | Energy     0 +   260 =   260 
+ * Step     22  Leave Count  3250  | Enter Row   9  L 12  R  6 | Leave Row   9  L 20  R 14 | Energy     0 +   280 =   280 
+ * Step     22  Leave Count  3260  | Enter Row   9  L 12  R  7 | Leave Row   9  L 20  R 15 | Energy     0 +   300 =   300 
+ * Step     22  Leave Count  3270  | Enter Row   9  L 12  R  8 | Leave Row   9  L 20  R 16 | Energy     0 +   320 =   320 
+ * Step     22  Leave Count  3280  | Enter Row   9  L 12  R  9 | Leave Row   9  L 20  R 17 | Energy     0 +   340 =   340 
+ * Step     22  Leave Count  3290  | Enter Row   9  L 12  R 10 | Leave Row   9  L 20  R 18 | Energy     0 +   360 =   360 
+ * Step     22  Leave Count  3300  | Enter Row   9  L 12  R 11 | Leave Row   9  L 20  R 19 | Energy     0 +   380 =   380 
+ * Step     15  Leave Count  3310  | Enter Row   9  L 12  R 12 | Leave Row   9  L 15  R 15 | Energy     0 +   225 =   225 
+ * Step     54  Leave Count  3320  | Enter Row   9  L 12  R 13 | Leave Row   2  L  6  R  7 | Energy     0 +    42 =    42 
+ * Step     44  Leave Count  3330  | Enter Row   9  L 12  R 14 | Leave Row   9  L  5  R 22 | Energy     0 +   110 =   110 
+ * Step     27  Leave Count  3340  | Enter Row   9  L 12  R 15 | Leave Row   9  L 22  R 21 | Energy     0 +   462 =   462 
+ * Step     58  Leave Count  3350  | Enter Row   9  L 12  R 16 | Leave Row   9  L 11  R  3 | Energy     0 +    33 =    33 
+ * Step     60  Leave Count  3360  | Enter Row   9  L 12  R 17 | Leave Row   9  L  8  R  9 | Energy     0 +    72 =    72 
+ * Step     52  Leave Count  3370  | Enter Row   9  L 12  R 18 | Leave Row   9  L  9  R  3 | Energy     0 +    27 =    27 
+ * Step     33  Leave Count  3380  | Enter Row   9  L 12  R 19 | Leave Row   9  L  3  R  2 | Energy     0 +     6 =     6 
+ * Step     32  Leave Count  3390  | Enter Row   9  L 12  R 20 | Leave Row   9  L  2  R  2 | Energy     0 +     4 =     4 
+ * Step     48  Leave Count  3400  | Enter Row   9  L 12  R 21 | Leave Row   9  L  5  R 10 | Energy     0 +    50 =    50 
+ * Step     48  Leave Count  3410  | Enter Row   9  L 12  R 22 | Leave Row   9  L  5  R 11 | Energy     0 +    55 =    55 
+ * Step     22  Leave Count  3420  | Enter Row   9  L 12  R 23 | Leave Row   9  L 20  R  8 | Energy     0 +   160 =   160 
+ * Step     22  Leave Count  3430  | Enter Row   9  L 13  R  0 | Leave Row   9  L 21  R  8 | Energy     0 +   168 =   168 
+ * Step     22  Leave Count  3440  | Enter Row   9  L 13  R  1 | Leave Row   9  L 21  R  9 | Energy     0 +   189 =   189 
+ * Step     22  Leave Count  3450  | Enter Row   9  L 13  R  2 | Leave Row   9  L 21  R 10 | Energy     0 +   210 =   210 
+ * Step     22  Leave Count  3460  | Enter Row   9  L 13  R  3 | Leave Row   9  L 21  R 11 | Energy     0 +   231 =   231 
+ * Step     22  Leave Count  3470  | Enter Row   9  L 13  R  4 | Leave Row   9  L 21  R 12 | Energy     0 +   252 =   252 
+ * Step     22  Leave Count  3480  | Enter Row   9  L 13  R  5 | Leave Row   9  L 21  R 13 | Energy     0 +   273 =   273 
+ * Step     22  Leave Count  3490  | Enter Row   9  L 13  R  6 | Leave Row   9  L 21  R 14 | Energy     0 +   294 =   294 
+ * Step     22  Leave Count  3500  | Enter Row   9  L 13  R  7 | Leave Row   9  L 21  R 15 | Energy     0 +   315 =   315 
+ * Step     22  Leave Count  3510  | Enter Row   9  L 13  R  8 | Leave Row   9  L 21  R 16 | Energy     0 +   336 =   336 
+ * Step     22  Leave Count  3520  | Enter Row   9  L 13  R  9 | Leave Row   9  L 21  R 17 | Energy     0 +   357 =   357 
+ * Step     22  Leave Count  3530  | Enter Row   9  L 13  R 10 | Leave Row   9  L 21  R 18 | Energy     0 +   378 =   378 
+ * Step     22  Leave Count  3540  | Enter Row   9  L 13  R 11 | Leave Row   9  L 21  R 19 | Energy     0 +   399 =   399 
+ * Step     22  Leave Count  3550  | Enter Row   9  L 13  R 12 | Leave Row   9  L 21  R 20 | Energy     0 +   420 =   420 
+ * Step     15  Leave Count  3560  | Enter Row   9  L 13  R 13 | Leave Row   9  L 16  R 16 | Energy     0 +   256 =   256 
+ * Step     54  Leave Count  3570  | Enter Row   9  L 13  R 14 | Leave Row   2  L  7  R  8 | Energy     0 +    56 =    56 
+ * Step     44  Leave Count  3580  | Enter Row   9  L 13  R 15 | Leave Row   9  L  6  R 23 | Energy     0 +   138 =   138 
+ * Step     27  Leave Count  3590  | Enter Row   9  L 13  R 16 | Leave Row   9  L 23  R 22 | Energy     0 +   506 =   506 
+ * Step     61  Leave Count  3600  | Enter Row   9  L 13  R 17 | Leave Row   2  L 14  R  6 | Energy     0 +    84 =    84 
+ * Step    108  Leave Count  3610  | Enter Row   9  L 13  R 18 | Leave Row   2  L 17  R 18 | Energy     0 +   306 =   306 
+ * Step     52  Leave Count  3620  | Enter Row   9  L 13  R 19 | Leave Row   9  L 10  R  4 | Energy     0 +    40 =    40 
+ * Step     33  Leave Count  3630  | Enter Row   9  L 13  R 20 | Leave Row   9  L  4  R  3 | Energy     0 +    12 =    12 
+ * Step     48  Leave Count  3640  | Enter Row   9  L 13  R 21 | Leave Row   9  L  6  R 10 | Energy     0 +    60 =    60 
+ * Step     48  Leave Count  3650  | Enter Row   9  L 13  R 22 | Leave Row   9  L  6  R 11 | Energy     0 +    66 =    66 
+ * Step     22  Leave Count  3660  | Enter Row   9  L 13  R 23 | Leave Row   9  L 21  R  8 | Energy     0 +   168 =   168 
+ * Step     22  Leave Count  3670  | Enter Row   9  L 14  R  0 | Leave Row   9  L 22  R  8 | Energy     0 +   176 =   176 
+ * Step     22  Leave Count  3680  | Enter Row   9  L 14  R  1 | Leave Row   9  L 22  R  9 | Energy     0 +   198 =   198 
+ * Step     22  Leave Count  3690  | Enter Row   9  L 14  R  2 | Leave Row   9  L 22  R 10 | Energy     0 +   220 =   220 
+ * Step     22  Leave Count  3700  | Enter Row   9  L 14  R  3 | Leave Row   9  L 22  R 11 | Energy     0 +   242 =   242 
+ * Step     22  Leave Count  3710  | Enter Row   9  L 14  R  4 | Leave Row   9  L 22  R 12 | Energy     0 +   264 =   264 
+ * Step     22  Leave Count  3720  | Enter Row   9  L 14  R  5 | Leave Row   9  L 22  R 13 | Energy     0 +   286 =   286 
+ * Step     22  Leave Count  3730  | Enter Row   9  L 14  R  6 | Leave Row   9  L 22  R 14 | Energy     0 +   308 =   308 
+ * Step     22  Leave Count  3740  | Enter Row   9  L 14  R  7 | Leave Row   9  L 22  R 15 | Energy     0 +   330 =   330 
+ * Step     22  Leave Count  3750  | Enter Row   9  L 14  R  8 | Leave Row   9  L 22  R 16 | Energy     0 +   352 =   352 
+ * Step     22  Leave Count  3760  | Enter Row   9  L 14  R  9 | Leave Row   9  L 22  R 17 | Energy     0 +   374 =   374 
+ * Step     22  Leave Count  3770  | Enter Row   9  L 14  R 10 | Leave Row   9  L 22  R 18 | Energy     0 +   396 =   396 
+ * Step     22  Leave Count  3780  | Enter Row   9  L 14  R 11 | Leave Row   9  L 22  R 19 | Energy     0 +   418 =   418 
+ * Step     22  Leave Count  3790  | Enter Row   9  L 14  R 12 | Leave Row   9  L 22  R 20 | Energy     0 +   440 =   440 
+ * Step     22  Leave Count  3800  | Enter Row   9  L 14  R 13 | Leave Row   9  L 22  R 21 | Energy     0 +   462 =   462 
+ * Step     15  Leave Count  3810  | Enter Row   9  L 14  R 14 | Leave Row   9  L 17  R 17 | Energy     0 +   289 =   289 
+ * Step     58  Leave Count  3820  | Enter Row   9  L 14  R 15 | Leave Row   2  L  6  R  7 | Energy     0 +    42 =    42 
+ * Step     38  Leave Count  3830  | Enter Row   9  L 14  R 16 | Leave Row   9  L  4  R  2 | Energy     0 +     8 =     8 
+ * Step     27  Leave Count  3840  | Enter Row   9  L 14  R 17 | Leave Row   9  L  1  R 23 | Energy     0 +    23 =    23 
+ * Step     61  Leave Count  3850  | Enter Row   9  L 14  R 18 | Leave Row   2  L 15  R  7 | Energy     0 +   105 =   105 
+ * Step     61  Leave Count  3860  | Enter Row   9  L 14  R 19 | Leave Row   5  L 13  R 14 | Energy     0 +   182 =   182 
+ * Step     65  Leave Count  3870  | Enter Row   9  L 14  R 20 | Leave Row   2  L 13  R 11 | Energy     0 +   143 =   143 
+ * Step     48  Leave Count  3880  | Enter Row   9  L 14  R 21 | Leave Row   9  L  7  R 10 | Energy     0 +    70 =    70 
+ * Step     48  Leave Count  3890  | Enter Row   9  L 14  R 22 | Leave Row   9  L  7  R 11 | Energy     0 +    77 =    77 
+ * Step     22  Leave Count  3900  | Enter Row   9  L 14  R 23 | Leave Row   9  L 22  R  8 | Energy     0 +   176 =   176 
+ * Step     22  Leave Count  3910  | Enter Row   9  L 15  R  0 | Leave Row   9  L 23  R  8 | Energy     0 +   184 =   184 
+ * Step     22  Leave Count  3920  | Enter Row   9  L 15  R  1 | Leave Row   9  L 23  R  9 | Energy     0 +   207 =   207 
+ * Step     22  Leave Count  3930  | Enter Row   9  L 15  R  2 | Leave Row   9  L 23  R 10 | Energy     0 +   230 =   230 
+ * Step     22  Leave Count  3940  | Enter Row   9  L 15  R  3 | Leave Row   9  L 23  R 11 | Energy     0 +   253 =   253 
+ * Step     22  Leave Count  3950  | Enter Row   9  L 15  R  4 | Leave Row   9  L 23  R 12 | Energy     0 +   276 =   276 
+ * Step     22  Leave Count  3960  | Enter Row   9  L 15  R  5 | Leave Row   9  L 23  R 13 | Energy     0 +   299 =   299 
+ * Step     22  Leave Count  3970  | Enter Row   9  L 15  R  6 | Leave Row   9  L 23  R 14 | Energy     0 +   322 =   322 
+ * Step     22  Leave Count  3980  | Enter Row   9  L 15  R  7 | Leave Row   9  L 23  R 15 | Energy     0 +   345 =   345 
+ * Step     22  Leave Count  3990  | Enter Row   9  L 15  R  8 | Leave Row   9  L 23  R 16 | Energy     0 +   368 =   368 
+ * Step     22  Leave Count  4000  | Enter Row   9  L 15  R  9 | Leave Row   9  L 23  R 17 | Energy     0 +   391 =   391 
+ * Step     22  Leave Count  4010  | Enter Row   9  L 15  R 10 | Leave Row   9  L 23  R 18 | Energy     0 +   414 =   414 
+ * Step     22  Leave Count  4020  | Enter Row   9  L 15  R 11 | Leave Row   9  L 23  R 19 | Energy     0 +   437 =   437 
+ * Step     22  Leave Count  4030  | Enter Row   9  L 15  R 12 | Leave Row   9  L 23  R 20 | Energy     0 +   460 =   460 
+ * Step     22  Leave Count  4040  | Enter Row   9  L 15  R 13 | Leave Row   9  L 23  R 21 | Energy     0 +   483 =   483 
+ * Step     22  Leave Count  4050  | Enter Row   9  L 15  R 14 | Leave Row   9  L 23  R 22 | Energy     0 +   506 =   506 
+ * Step     15  Leave Count  4060  | Enter Row   9  L 15  R 15 | Leave Row   9  L 18  R 18 | Energy     0 +   324 =   324 
+ * Step     58  Leave Count  4070  | Enter Row   9  L 15  R 16 | Leave Row   2  L  7  R  8 | Energy     0 +    56 =    56 
+ * Step     38  Leave Count  4080  | Enter Row   9  L 15  R 17 | Leave Row   9  L  5  R  3 | Energy     0 +    15 =    15 
+ * Step     33  Leave Count  4090  | Enter Row   9  L 15  R 18 | Leave Row   9  L  5  R 23 | Energy     0 +   115 =   115 
+ * Step     65  Leave Count  4100  | Enter Row   9  L 15  R 19 | Leave Row   3  L 13  R  9 | Energy     0 +   117 =   117 
+ * Step     63  Leave Count  4110  | Enter Row   9  L 15  R 20 | Leave Row   2  L 12  R 13 | Energy     0 +   156 =   156 
+ * Step     48  Leave Count  4120  | Enter Row   9  L 15  R 21 | Leave Row   9  L  8  R 10 | Energy     0 +    80 =    80 
+ * Step     48  Leave Count  4130  | Enter Row   9  L 15  R 22 | Leave Row   9  L  8  R 11 | Energy     0 +    88 =    88 
+ * Step     22  Leave Count  4140  | Enter Row   9  L 15  R 23 | Leave Row   9  L 23  R  8 | Energy     0 +   184 =   184 
+ * Step     22  Leave Count  4150  | Enter Row   9  L 16  R  0 | Leave Row   9  L  1  R  8 | Energy     0 +     8 =     8 
+ * Step     22  Leave Count  4160  | Enter Row   9  L 16  R  1 | Leave Row   9  L  1  R  9 | Energy     0 +     9 =     9 
+ * Step     22  Leave Count  4170  | Enter Row   9  L 16  R  2 | Leave Row   9  L  1  R 10 | Energy     0 +    10 =    10 
+ * Step     22  Leave Count  4180  | Enter Row   9  L 16  R  3 | Leave Row   9  L  1  R 11 | Energy     0 +    11 =    11 
+ * Step     22  Leave Count  4190  | Enter Row   9  L 16  R  4 | Leave Row   9  L  1  R 12 | Energy     0 +    12 =    12 
+ * Step     22  Leave Count  4200  | Enter Row   9  L 16  R  5 | Leave Row   9  L  1  R 13 | Energy     0 +    13 =    13 
+ * Step     22  Leave Count  4210  | Enter Row   9  L 16  R  6 | Leave Row   9  L  1  R 14 | Energy     0 +    14 =    14 
+ * Step     22  Leave Count  4220  | Enter Row   9  L 16  R  7 | Leave Row   9  L  1  R 15 | Energy     0 +    15 =    15 
+ * Step     22  Leave Count  4230  | Enter Row   9  L 16  R  8 | Leave Row   9  L  1  R 16 | Energy     0 +    16 =    16 
+ * Step     22  Leave Count  4240  | Enter Row   9  L 16  R  9 | Leave Row   9  L  1  R 17 | Energy     0 +    17 =    17 
+ * Step     22  Leave Count  4250  | Enter Row   9  L 16  R 10 | Leave Row   9  L  1  R 18 | Energy     0 +    18 =    18 
+ * Step     22  Leave Count  4260  | Enter Row   9  L 16  R 11 | Leave Row   9  L  1  R 19 | Energy     0 +    19 =    19 
+ * Step     22  Leave Count  4270  | Enter Row   9  L 16  R 12 | Leave Row   9  L  1  R 20 | Energy     0 +    20 =    20 
+ * Step     22  Leave Count  4280  | Enter Row   9  L 16  R 13 | Leave Row   9  L  1  R 21 | Energy     0 +    21 =    21 
+ * Step     22  Leave Count  4290  | Enter Row   9  L 16  R 14 | Leave Row   9  L  1  R 22 | Energy     0 +    22 =    22 
+ * Step     22  Leave Count  4300  | Enter Row   9  L 16  R 15 | Leave Row   9  L  1  R 23 | Energy     0 +    23 =    23 
+ * Step     15  Leave Count  4310  | Enter Row   9  L 16  R 16 | Leave Row   9  L 19  R 19 | Energy     0 +   361 =   361 
+ * Step     58  Leave Count  4320  | Enter Row   9  L 16  R 17 | Leave Row   2  L  8  R  9 | Energy     0 +    72 =    72 
+ * Step     45  Leave Count  4330  | Enter Row   9  L 16  R 18 | Leave Row   9  L  9  R  3 | Energy     0 +    27 =    27 
+ * Step     27  Leave Count  4340  | Enter Row   9  L 16  R 19 | Leave Row   9  L  3  R  2 | Energy     0 +     6 =     6 
+ * Step     59  Leave Count  4350  | Enter Row   9  L 16  R 20 | Leave Row   9  L 13  R  9 | Energy     0 +   117 =   117 
+ * Step     55  Leave Count  4360  | Enter Row   9  L 16  R 21 | Leave Row   9  L 12  R  9 | Energy     0 +   108 =   108 
+ * Step     55  Leave Count  4370  | Enter Row   9  L 16  R 22 | Leave Row   9  L 12  R 10 | Energy     0 +   120 =   120 
+ * Step     22  Leave Count  4380  | Enter Row   9  L 16  R 23 | Leave Row   9  L  1  R  8 | Energy     0 +     8 =     8 
+ * Step     28  Leave Count  4390  | Enter Row   9  L 17  R  0 | Leave Row   9  L  5  R  7 | Energy     0 +    35 =    35 
+ * Step     28  Leave Count  4400  | Enter Row   9  L 17  R  1 | Leave Row   9  L  5  R  8 | Energy     0 +    40 =    40 
+ * Step     28  Leave Count  4410  | Enter Row   9  L 17  R  2 | Leave Row   9  L  5  R  9 | Energy     0 +    45 =    45 
+ * Step     28  Leave Count  4420  | Enter Row   9  L 17  R  3 | Leave Row   9  L  5  R 10 | Energy     0 +    50 =    50 
+ * Step     28  Leave Count  4430  | Enter Row   9  L 17  R  4 | Leave Row   9  L  5  R 11 | Energy     0 +    55 =    55 
+ * Step     28  Leave Count  4440  | Enter Row   9  L 17  R  5 | Leave Row   9  L  5  R 12 | Energy     0 +    60 =    60 
+ * Step     28  Leave Count  4450  | Enter Row   9  L 17  R  6 | Leave Row   9  L  5  R 13 | Energy     0 +    65 =    65 
+ * Step     28  Leave Count  4460  | Enter Row   9  L 17  R  7 | Leave Row   9  L  5  R 14 | Energy     0 +    70 =    70 
+ * Step     28  Leave Count  4470  | Enter Row   9  L 17  R  8 | Leave Row   9  L  5  R 15 | Energy     0 +    75 =    75 
+ * Step     28  Leave Count  4480  | Enter Row   9  L 17  R  9 | Leave Row   9  L  5  R 16 | Energy     0 +    80 =    80 
+ * Step     28  Leave Count  4490  | Enter Row   9  L 17  R 10 | Leave Row   9  L  5  R 17 | Energy     0 +    85 =    85 
+ * Step     28  Leave Count  4500  | Enter Row   9  L 17  R 11 | Leave Row   9  L  5  R 18 | Energy     0 +    90 =    90 
+ * Step     28  Leave Count  4510  | Enter Row   9  L 17  R 12 | Leave Row   9  L  5  R 19 | Energy     0 +    95 =    95 
+ * Step     28  Leave Count  4520  | Enter Row   9  L 17  R 13 | Leave Row   9  L  5  R 20 | Energy     0 +   100 =   100 
+ * Step     28  Leave Count  4530  | Enter Row   9  L 17  R 14 | Leave Row   9  L  5  R 21 | Energy     0 +   105 =   105 
+ * Step     28  Leave Count  4540  | Enter Row   9  L 17  R 15 | Leave Row   9  L  5  R 22 | Energy     0 +   110 =   110 
+ * Step     28  Leave Count  4550  | Enter Row   9  L 17  R 16 | Leave Row   9  L  5  R 23 | Energy     0 +   115 =   115 
+ * Step     15  Leave Count  4560  | Enter Row   9  L 17  R 17 | Leave Row   9  L 20  R 20 | Energy     0 +   400 =   400 
+ * Step     58  Leave Count  4570  | Enter Row   9  L 17  R 18 | Leave Row   2  L  9  R 10 | Energy     0 +    90 =    90 
+ * Step     45  Leave Count  4580  | Enter Row   9  L 17  R 19 | Leave Row   9  L 10  R  4 | Energy     0 +    40 =    40 
+ * Step     27  Leave Count  4590  | Enter Row   9  L 17  R 20 | Leave Row   9  L  4  R  3 | Energy     0 +    12 =    12 
+ * Step     48  Leave Count  4600  | Enter Row   9  L 17  R 21 | Leave Row   9  L 10  R 10 | Energy     0 +   100 =   100 
+ * Step     92  Leave Count  4610  | Enter Row   9  L 17  R 22 | Leave Row   2  L 20  R 21 | Energy     0 +   420 =   420 
+ * Step     28  Leave Count  4620  | Enter Row   9  L 17  R 23 | Leave Row   9  L  5  R  7 | Energy     0 +    35 =    35 
+ * Step     28  Leave Count  4630  | Enter Row   9  L 18  R  0 | Leave Row   9  L  6  R  7 | Energy     0 +    42 =    42 
+ * Step     28  Leave Count  4640  | Enter Row   9  L 18  R  1 | Leave Row   9  L  6  R  8 | Energy     0 +    48 =    48 
+ * Step     28  Leave Count  4650  | Enter Row   9  L 18  R  2 | Leave Row   9  L  6  R  9 | Energy     0 +    54 =    54 
+ * Step     28  Leave Count  4660  | Enter Row   9  L 18  R  3 | Leave Row   9  L  6  R 10 | Energy     0 +    60 =    60 
+ * Step     28  Leave Count  4670  | Enter Row   9  L 18  R  4 | Leave Row   9  L  6  R 11 | Energy     0 +    66 =    66 
+ * Step     28  Leave Count  4680  | Enter Row   9  L 18  R  5  * 
+ */
