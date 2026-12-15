@@ -4,7 +4,6 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Properties;
 
@@ -12,7 +11,8 @@ import java.util.Properties;
  * <pre>
  * 
  * https://aoc.infi.nl/2026
- *
+ * 
+ * https://github.com/ea234/Advent_of_Code_2026/blob/main/src/de/ea234/aoc2026/infi/AOC2026_Sneeuwvlokversneller.java
  *
  * Introduction
  * Last year, Santa Claus invested a lot of money in developing robot elves to manufacture
@@ -167,13 +167,100 @@ import java.util.Properties;
  * 
  * What is the energy level of the particle after it has left the box for the 10th time?
  * 
+ * --------------------------------------------------------------------------------
+ * 
+ * \./..\.
+ * .......
+ * ..\....
+ * .......
+ * \..../.
+ * ....../
+ * 
+ * 
+ * Step  24   Box Leave   1  Row   2   L  6   R  2   E    12 
+ * Step  41   Box Leave   2  Row   0   L  8   R  4   E    44 
+ * Step  68   Box Leave   3  Row   0   L  9   R  9   E   125 
+ * Step  95   Box Leave   4  Row   0   L 10   R 14   E   265 
+ * Step 122   Box Leave   5  Row   0   L 11   R 19   E   474 
+ * Step 149   Box Leave   6  Row   0   L 12   R  1   E   486 
+ * Step 176   Box Leave   7  Row   0   L 13   R  6   E   564 
+ * Step 203   Box Leave   8  Row   0   L 14   R 11   E   718 
+ * 
+ * 
+ * step_count 203
+ * 
+ * v.v<<<.     ......>     >>>>>>>     >>>>>>>     >>>>>>>     >>>>>>>
+ * v.v..^.     ......^     ^....v.     ^....v.     ^....v.     ^....v.
+ * v.>>>>>     >>v...^     ^....v.     ^....v.     ^....v.     ^....v.
+ * v....^.     ..v...^     ^....v.     ^....v.     ^....v.     ^....v.
+ * >>>>>^.     ..v...^     ^<<<<<.     ^<<<<<.     ^<<<<<.     ^<<<<<.
+ * .......     ..>>>>^     .......     .......     .......     .......
+ * 
+ * >>>>>>>     >>>>>>>     .......     .......     .......     .......
+ * ^....v.     ^....v.     .......     .......     .......     .......
+ * ^....v.     ^....v.     .......     .......     .......     .......
+ * ^....v.     ^....v.     .......     .......     .......     .......
+ * ^<<<<<.     ^<<<<<.     .......     .......     .......     .......
+ * .......     .......     .......     .......     .......     .......
+ * 
+ * 
+ * --------------------------------------------------------------------------------
+ * 
+ * /.\\\+/
+ * \+++\.+
+ * /+\\\//
+ * /+/\+\+
+ * ++\+/.\
+ * \.\/++/
+ * //.\..+
+ * +\+++\/
+ * /++++/\
+ * //+\\.\
+ * 
+ * 
+ * Step  75   Box Leave   1  Row   1   L 21   R 20   E   420 
+ * Step  86   Box Leave   2  Row   0   L  1   R  1   E   421 
+ * Step 159   Box Leave   3  Row   1   L 20   R 19   E   801 
+ * Step 170   Box Leave   4  Row   0   L 23   R 23   E  1330 
+ * Step 185   Box Leave   5  Row   0   L  4   R  7   E  1358 
+ * Step 280   Box Leave   6  Row   0   L 21   R  4   E  1442 
+ * Step 292   Box Leave   7  Row   0   L  1   R 10   E  1452 
+ * Step 356   Box Leave   8  Row   1   L 15   R  3   E  1497 
+ * Step 367   Box Leave   9  Row   0   L 18   R  9   E  1659 
+ * Step 379   Box Leave  10  Row   0   L 21   R 15   E  1974 
+ * 
+ * 
+ * step_count 378
+ * 
+ * >>>>v..     .....>>     >>>>v..     .....>>     >>v.>>>     >>>>>>>
+ * ^<<<>>>     >>>>v^.     ^<<<>>>     >>>>v^.     ..>>v^.     ^<<<<<<
+ * ^......     ....>^.     ^......     ....>^.     ....>^.     ^......
+ * ^......     .......     ^......     .......     .......     ^......
+ * ^<.....     .......     ^<.....     .......     .......     ^......
+ * ^^v....     .......     ^^v....     .......     .......     ^>v....
+ * ^^v....     .......     ^^v....     .......     .......     ^<<<<<<
+ * ^<>>>v.     .......     ^<>>>v.     .......     .......     ^<<<...
+ * v^<<<<.     .......     v^<<<<.     .......     .......     ^......
+ * >^.....     .......     >^.....     .......     .......     .......
+ * 
+ * >>v..>>     >>>>v..     .....>>     >>v..>>     .......     .......
+ * ..>>v^.     ^<<<>>>     >>>>v^.     ..>>v^.     .......     .......
+ * ....>^.     ^......     ....>^.     ....>^.     .......     .......
+ * .......     ^......     .......     .......     .......     .......
+ * .......     ^......     .......     .......     .......     .......
+ * .......     ^>v....     .......     .......     .......     .......
+ * .......     ^<<<<<<     .......     .......     .......     .......
+ * .......     ^<<<...     .......     .......     .......     .......
+ * .......     .......     .......     .......     .......     .......
+ * .......     .......     .......     .......     .......     .......
+ * 
  * </pre>
  */
 public class AOC2026_Sneeuwvlokversneller
 {
-  private static final char   CHAR_MIRROR_DOWN_TURN_LEFT   = '/';
+  private static final char   CHAR_MIRROR_DOWN_TURN_LEFT   = '\\';
 
-  private static final char   CHAR_MIRROR_DOWN_TURN_RIGHT  = '\\';
+  private static final char   CHAR_MIRROR_DOWN_TURN_RIGHT  = '/';
 
   private static final char   CHAR_MIRROR_UP_TURN_LEFT     = '\\';
 
@@ -183,25 +270,15 @@ public class AOC2026_Sneeuwvlokversneller
 
   private static final char   CHAR_MIRROR_LEFT_TURN_RIGHT  = '\\';
 
-  private static final char   CHAR_MIRROR_RIGHT_TURN_LEFT  = '\\';
+  private static final char   CHAR_MIRROR_RIGHT_TURN_LEFT  = '/';
 
-  private static final char   CHAR_MIRROR_RIGHT_TURN_RIGHT = '/';
+  private static final char   CHAR_MIRROR_RIGHT_TURN_RIGHT = '\\';
 
   private static final char   CHAR_SPINNER                 = '+';
 
   private static final char   CHAR_FREE_SPACE              = '.';
 
   private static final char   CHAR_NO_MAP                  = '_';
-
-  private static final char   CHAR_SNOWFLAKE_PATH          = '*';
-
-  private static final char   DIRECTION_UP                 = 'U';
-
-  private static final char   DIRECTION_DOWN               = 'D';
-
-  private static final char   DIRECTION_LEFT               = 'L';
-
-  private static final char   DIRECTION_RIGHT              = 'R';
 
   private static final String STR_COMBINE_SPACER           = "     ";
 
@@ -217,6 +294,18 @@ public class AOC2026_Sneeuwvlokversneller
   {
     var test_input = new ArrayList< String >();
 
+    test_input.add( "\\./..\\." );
+    test_input.add( "......." );
+    test_input.add( "..\\...." );
+    test_input.add( "......." );
+    test_input.add( "\\..../." );
+    //test_input.add( ".+......" );
+    test_input.add( "....../.." );
+
+    calculate01( test_input, 203, true );
+
+    test_input.clear();
+
     test_input.add( "/.\\\\\\+/" );
     test_input.add( "\\+++\\.+.\\." );
     test_input.add( "/+\\\\\\////\\" );
@@ -228,15 +317,20 @@ public class AOC2026_Sneeuwvlokversneller
     test_input.add( "/++++/\\.\\+/" );
     test_input.add( "//+\\\\.\\+.." );
 
-    calculate01( test_input, true );
+    calculate01( test_input, -1, true );
+
+    test_input.clear();
 
     //calculate01( getListProd(), true );
 
     System.exit( 0 );
   }
 
-  private static void calculate01( List< String > pListInput, boolean pKnzDebug )
+  private static void calculate01( List< String > pListInput, int pDefaultMaxSteps, boolean pKnzDebug )
   {
+    wl( "" );
+    wl( "--------------------------------------------------------------------------------" );
+
     /*
      * *******************************************************************************************************
      * Create the map from input  
@@ -281,7 +375,49 @@ public class AOC2026_Sneeuwvlokversneller
       cur_row++;
     }
 
+    wl( "" );
     wl( getDebugMap( MAP_INDEX_INPUT ) );
+
+    /*
+     * *******************************************************************************************************
+     * Create a snow flake and do the moves until 10 exits are count, or the max step count is reached  
+     * *******************************************************************************************************
+     */
+
+    var snow_flake = new SnowFlake( grid_height, grid_width );
+
+    int max_step_count = pDefaultMaxSteps > 50 ? pDefaultMaxSteps : 30_000;
+
+    int count_exit_box = 0;
+    int step_count     = 0;
+
+    for ( step_count = 0; step_count < max_step_count; step_count++ )
+    {
+      count_exit_box += snow_flake.doMove();
+
+      if ( count_exit_box == 10 ) break;
+    }
+
+    /*
+     * *******************************************************************************************************
+     * Debug output  
+     * *******************************************************************************************************
+     */
+
+    wl( "" );
+    wl( snow_flake.getStringDataPoints() );
+    wl( "" );
+    wl( "step_count " + step_count );
+    wl( "" );
+    wl( snow_flake.getStringMoveMaps( 0, 5 ) );
+
+    if ( count_exit_box > 5 )
+    {
+      wl( "" );
+      wl( snow_flake.getStringMoveMaps( 6, 11 ) );
+    }
+
+    wl( "" );
   }
 
   private static void setInputMapChar( int pMap, int pRow, int pCol, char pChar )
@@ -320,17 +456,21 @@ public class AOC2026_Sneeuwvlokversneller
 
   private enum Direction
   {
-    RIGHT ( 0, 1 ), LEFT ( 0, -1 ), UP ( -1, 0 ), DOWN ( 1, 0 );
+    RIGHT ( 0, 1, '>' ), LEFT ( 0, -1, '<' ), UP ( -1, 0, '^' ), DOWN ( 1, 0, 'v' );
 
-    private final int delta_row;
+    private final int  delta_row;
 
-    private final int delta_column;
+    private final int  delta_column;
 
-    Direction( int pDeltaRow, int pDeltaColumn )
+    private final char move_char;
+
+    Direction( int pDeltaRow, int pDeltaColumn, char pMoveChar )
     {
       this.delta_row = pDeltaRow;
-      
+
       this.delta_column = pDeltaColumn;
+
+      this.move_char = pMoveChar;
     }
 
     public int getDeltaRow()
@@ -342,34 +482,110 @@ public class AOC2026_Sneeuwvlokversneller
     {
       return delta_column;
     }
+
+    public char getChar()
+    {
+      return move_char;
+    }
+  }
+
+  private record DataPoint( int step, int boxLeaveCount, int rspin, int lspin, int energyLevel, int row )
+  {
+    public String toString()
+    {
+      return String.format( "Step %3d   Box Leave %3d  Row %3d   L %2d   R %2d   E %5d ", step, boxLeaveCount, row, lspin, rspin, energyLevel );
+    }
   }
 
   private static class SnowFlake
   {
-    private int        row_pos        = 0;
+    private List< DataPoint > data_points          = null;
 
-    private int        col_pos        = 0;
+    private Direction         move_direction       = Direction.RIGHT;
 
-    private Direction  move_direction = Direction.RIGHT;
+    private Properties        move_maps            = null;
 
-    private int        move_map_nr    = 0;
+    private int               move_map_nr          = 0;
 
-    private Properties move_maps      = null;
+    private int               move_step_count      = 0;
+    
+    private int               box_leave_count      = 0;
 
-    public SnowFlake()
+    private int               r_spin               = 1;
+
+    private int               l_spin               = 1;
+
+    private int               energy_level         = 0;
+
+    private int               row_pos              = 0;
+
+    private int               col_pos              = 0;
+
+    private int               index_top_wall       = -1;
+
+    private int               index_bottom_wall    = -1;
+
+    private int               index_left_wall      = -1;
+
+    private int               index_right_wall     = -1;
+
+    private int               index_upper_half_end = 0;
+
+    public SnowFlake( int pGridHeight, int pGridWidth )
     {
+      index_bottom_wall = pGridHeight;
+
+      index_right_wall = pGridWidth;
+
+      index_upper_half_end = (int) ( pGridHeight / 2 );
+
       reset();
     }
-    
+
     public void reset()
     {
-      row_pos = 0;
-      col_pos = 0;
-      
-      move_map_nr = 0;
-      
+      /*
+       * Create a new list for storing the data points
+       */
+      data_points = new ArrayList< DataPoint >();
+
+      /*
+       * Create a new move map
+       */
       move_maps = new Properties();
-      
+
+      /*
+       * Set the start move map number to 0
+       */
+      move_map_nr = 0;
+
+      /*
+       * Set the step counter to 0
+       */
+      move_step_count = 0;
+
+      /*
+       * Set r_spin and l_spin to 1
+       */
+      r_spin = 1;
+      l_spin = 1;
+
+      energy_level = 0;
+
+      row_pos = 0;
+
+      /*
+       * Initially the snow flake is not in the box
+       * The first move will be right, to enter the box.
+       * The right move will change the col_pos plus 1.
+       * To get to position of row 0 and col 0, the
+       * init value for col_pos has to be -1. 
+       */
+      col_pos = -1;
+
+      /*
+       * Set the initial move direction to RIGHT
+       */
       move_direction = Direction.RIGHT;
     }
 
@@ -383,73 +599,292 @@ public class AOC2026_Sneeuwvlokversneller
       return move_maps.getProperty( "M" + pMap + "R" + pRow + "C" + pCol, "" + CHAR_NO_MAP ).charAt( 0 );
     }
 
-    public int doMove()
+    private char getMoveMapChar( int pMap, int pRow, int pCol, String pDefault )
     {
-      int new_row = row_pos + move_direction.getDeltaRow();
-      int new_col = col_pos + move_direction.getDeltaColumn();
-      
-      int did_leave_the_box_to_the_right = 0;
-      
+      return move_maps.getProperty( "M" + pMap + "R" + pRow + "C" + pCol, pDefault ).charAt( 0 );
+    }
+
+    private void turnLeft()
+    {
+      l_spin = ( l_spin % 23 ) + 1;
+    }
+
+    private void turnRight()
+    {
+      r_spin = ( r_spin % 23 ) + 1;
+    }
+
+    private void updateEnergyLevel()
+    {
       /*
-       * Check the path map, wether the current location was already visited.
-       * If the spot was visited, there is no mirror or spinner at that location. 
+       * the new energy level is calculated as follows:
+       * 
+       * (e + l * r) % 94905947
        */
-      char cur_map_char = getMoveMapChar( move_map_nr, new_row, new_col );
-      
-      if ( cur_map_char == CHAR_NO_MAP ) 
+
+      energy_level = ( energy_level + ( l_spin * r_spin ) ) % 94905947;
+    }
+
+    private void changeSpinnerDirection()
+    {
+      if ( l_spin < r_spin )
       {
         /*
-         * If the location was not visited, get the char from the global map
+         * If l < r, the particle turns left.
          */
-        cur_map_char = getInputMapChar( MAP_INDEX_INPUT, new_row, new_col );
-    
-      }
+        move_direction = Direction.LEFT;
 
-      /*
-       * 
-       */
-      
-      if ( move_direction == Direction.RIGHT ) 
-      {
-             if ( cur_map_char == CHAR_MIRROR_RIGHT_TURN_LEFT  ) { move_direction = Direction.UP;   }
-        else if ( cur_map_char == CHAR_MIRROR_RIGHT_TURN_RIGHT ) { move_direction = Direction.DOWN; }
-        else if ( cur_map_char == CHAR_SPINNER                 ) {  }
+        turnLeft();
       }
-      else if ( move_direction == Direction.LEFT ) 
+      else if ( l_spin > r_spin )
       {
-             if ( cur_map_char == CHAR_MIRROR_LEFT_TURN_LEFT  ) { move_direction = Direction.DOWN; }
-        else if ( cur_map_char == CHAR_MIRROR_LEFT_TURN_RIGHT ) { move_direction = Direction.UP;   }
-        else if ( cur_map_char == CHAR_SPINNER                ) {  }
+        /*
+         * If l > r, the particle turns right.
+         */
+        move_direction = Direction.RIGHT;
+
+        turnRight();
       }
-      else if ( move_direction == Direction.UP ) 
-      {
-             if ( cur_map_char == CHAR_MIRROR_UP_TURN_LEFT  ) { move_direction = Direction.LEFT;  }
-        else if ( cur_map_char == CHAR_MIRROR_UP_TURN_RIGHT ) { move_direction = Direction.RIGHT; }
-        else if ( cur_map_char == CHAR_SPINNER              ) {  }
-      }        
-      else if ( move_direction == Direction.DOWN ) 
-      {
-             if ( cur_map_char == CHAR_MIRROR_DOWN_TURN_LEFT  ) { move_direction = Direction.RIGHT; }
-        else if ( cur_map_char == CHAR_MIRROR_DOWN_TURN_RIGHT ) { move_direction = Direction.LEFT;  }
-        else if ( cur_map_char == CHAR_SPINNER                ) {  }
-      }        
-      
-      /*
-       * Update position variables
-       */
-      row_pos = new_row;      
-      col_pos = new_col;
-      
+      //else
+      //{
+      //  /*
+      //   * If l == r, the particle does not turn.
+      //   */
+      //}
+    }
+
+    public int doMove()
+    {
+      int did_leave_the_box_to_the_right = 0;
+
+      move_step_count++;
+
       /*
        * Set the snowflake path char to the current position in the 
        * current map. Mark the location as visited.
        */
-      setMoveMapChar( move_map_nr, new_row, new_col, CHAR_SNOWFLAKE_PATH );
-      
+      setMoveMapChar( move_map_nr, row_pos, col_pos, move_direction.getChar() );
+
+      /*
+       * Calculate the new position
+       */
+      int new_row = row_pos + move_direction.getDeltaRow();
+      int new_col = col_pos + move_direction.getDeltaColumn();
+
+      /*
+       * ********************************************************************************
+       * Changes in move direction for the current step, by hitting a side of the box 
+       * ********************************************************************************
+       */
+
+      if ( new_row == index_top_wall )
+      {
+        /*
+         * When hitting the top side, the particle turns right.
+         * 
+         * To hit the top side, the move direction has to be UP.
+         * When moving UP a right turn will result in the direction RIGHT.
+         * 
+         * The new direction forces the particle to move to right side.
+         */
+        move_direction = Direction.RIGHT;
+
+        turnRight();
+      }
+      else if ( new_row == index_bottom_wall )
+      {
+        /*
+         * When hitting the bottom side, the particle turns left.
+         * 
+         * To hit the bottom side, the move direction has to be DOWN.
+         * When moving DOWN a left turn will result in the direction RIGHT.
+         * 
+         * The new direction forces the particle to move to right side.
+         */
+        move_direction = Direction.RIGHT;
+
+        turnLeft();
+      }
+      else if ( new_col == index_left_wall )
+      {
+        /*
+         * Hitting the left side.
+         * 
+         * To hit the left side, the move direction has to be LEFT.
+         * When moving left, a turn will result in UP or DOWN.
+         * 
+         * The new direction forces the particle to move to top or bottom side.
+         */
+        if ( row_pos > index_upper_half_end )
+        {
+          move_direction = Direction.UP;
+
+          turnRight();
+        }
+        else
+        {
+          move_direction = Direction.DOWN;
+
+          turnLeft();
+        }
+      }
+      else if ( new_col == index_right_wall )
+      {
+        /*
+         * To hit the right side, the move direction has to be RIGHT.
+         * 
+         * Leave the box on the right side and reenter the box on the left.
+         * The move direction will not change. After reentering the box, 
+         * it will still be RIGHT. So a recalculation of the coordinates
+         * will not affect the new position.
+         */
+
+        /*
+         * Leaving the box changes the energy level
+         */
+        updateEnergyLevel();
+        
+        box_leave_count++;
+
+        /*
+         * Collect data points
+         */
+        data_points.add( new DataPoint( move_step_count, box_leave_count, r_spin, l_spin, energy_level, row_pos ) );
+
+        /*
+         * Set the column position to 0 (=reentering the room)
+         */
+        col_pos = 0;
+
+        new_col = 0;
+
+        /*
+         * Increase the move map counter.
+         * In doing so, all mirrors and spinners will be taken from the input map.
+         */
+        move_map_nr++;
+
+        /*
+         * Set the result value to 1 
+         */
+        did_leave_the_box_to_the_right = 1;
+      }
+      else
+      {
+        /*
+         * If the snow flake did not leave the box or hit a side
+         */
+
+        /*
+         * Check the path map, wether the current location was already visited.
+         * If the spot was visited, there is no mirror or spinner at that location. 
+         */
+        char cur_map_char = getMoveMapChar( move_map_nr, new_row, new_col );
+
+        if ( cur_map_char == CHAR_NO_MAP )
+        {
+          /*
+           * If the location was not visited before, get the char from the global map
+           */
+
+          cur_map_char = getInputMapChar( MAP_INDEX_INPUT, new_row, new_col );
+        }
+
+        /*
+         * ********************************************************************************
+         * Changes in move direction for the next step, by hitting a mirror or spinner 
+         * ********************************************************************************
+         */
+
+        if ( move_direction == Direction.RIGHT ) 
+        {
+               if ( cur_map_char == CHAR_MIRROR_RIGHT_TURN_LEFT  ) { move_direction = Direction.UP;   turnLeft();  }
+          else if ( cur_map_char == CHAR_MIRROR_RIGHT_TURN_RIGHT ) { move_direction = Direction.DOWN; turnRight(); }
+          else if ( cur_map_char == CHAR_SPINNER                 ) { changeSpinnerDirection();                     }
+        }
+        else if ( move_direction == Direction.LEFT ) 
+        {
+               if ( cur_map_char == CHAR_MIRROR_LEFT_TURN_LEFT   ) { move_direction = Direction.DOWN; turnLeft();  }
+          else if ( cur_map_char == CHAR_MIRROR_LEFT_TURN_RIGHT  ) { move_direction = Direction.UP;   turnRight(); }
+          else if ( cur_map_char == CHAR_SPINNER                 ) { changeSpinnerDirection();                     }
+        }
+        else if ( move_direction == Direction.UP ) 
+        {
+               if ( cur_map_char == CHAR_MIRROR_UP_TURN_LEFT     ) { move_direction = Direction.LEFT;  turnLeft();  }
+          else if ( cur_map_char == CHAR_MIRROR_UP_TURN_RIGHT    ) { move_direction = Direction.RIGHT; turnRight(); }
+          else if ( cur_map_char == CHAR_SPINNER                 ) { changeSpinnerDirection();                      }
+        }         
+        else if ( move_direction == Direction.DOWN ) 
+        {
+               if ( cur_map_char == CHAR_MIRROR_DOWN_TURN_LEFT   ) { move_direction = Direction.RIGHT; turnLeft();  }
+          else if ( cur_map_char == CHAR_MIRROR_DOWN_TURN_RIGHT  ) { move_direction = Direction.LEFT;  turnRight(); }
+          else if ( cur_map_char == CHAR_SPINNER                 ) { changeSpinnerDirection();                      }
+        }        
+
+        /*
+         * Update position variables
+         */
+        row_pos = new_row;
+        col_pos = new_col;
+      }
+
       /*
        * Return the information, wether the snowflake has exited the box on the right 
        */
       return did_leave_the_box_to_the_right;
+    }
+
+    private String getStringMoveMap( int pMapNr )
+    {
+      if ( grid_height == -1 ) return "Map not generated";
+
+      var debug_map = new StringBuilder();
+
+      for ( int cur_row = 0; cur_row < grid_height; cur_row++ )
+      {
+        for ( int cur_col = 0; cur_col < grid_width; cur_col++ )
+        {
+          debug_map.append( getMoveMapChar( pMapNr, cur_row, cur_col, "." ) );
+        }
+
+        debug_map.append( "\n" );
+      }
+
+      return debug_map.toString();
+    }
+
+    private String getStringMoveMaps( int pMapNrFrom, int pMapNrTo )
+    {
+      String str_result = "";
+
+      for ( int cur_map_nr = pMapNrFrom; cur_map_nr <= pMapNrTo; cur_map_nr++ )
+      {
+        String cur_map_str = getStringMoveMap( cur_map_nr );
+
+        if ( cur_map_nr == pMapNrFrom )
+        {
+          str_result = cur_map_str;
+        }
+        else
+        {
+          str_result = combineStrings( str_result, cur_map_str );
+        }
+      }
+
+      return str_result;
+    }
+
+    private String getStringDataPoints()
+    {
+      StringBuilder str_result = new StringBuilder();
+
+      for ( DataPoint cur_dp : data_points )
+      {
+        str_result.append( cur_dp.toString() );
+        str_result.append( "\n" );
+      }
+
+      return str_result.toString();
     }
   }
 
@@ -502,5 +937,5 @@ public class AOC2026_Sneeuwvlokversneller
   {
     System.out.println( pString );
   }
-
 }
+
