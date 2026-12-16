@@ -5,12 +5,14 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Properties;
 
 /**
  * <pre>
  * 
+ * ---- Sneeuwvlokversneller ----
  * https://aoc.infi.nl/2026
  * 
  * https://github.com/ea234/Advent_of_Code_2026/blob/main/src/de/ea234/aoc2026/infi/AOC2026_Sneeuwvlokversneller.java
@@ -656,7 +658,6 @@ import java.util.Properties;
  * 
  * 
  * 10^{15} \bmod 94905947 = \boxed{47665591}
- *
  * Ergebnis: 47.665.591
  * 
  * 
@@ -701,12 +702,12 @@ public class AOC2026_Sneeuwvlokversneller
     var test_input = new ArrayList< String >();
 
     test_input.add( "\\./..\\." );
-    test_input.add( "......." );
-    test_input.add( "..\\...." );
-    test_input.add( "......." );
-    test_input.add( "\\..../." );
-    //test_input.add( ".+......" );
-    test_input.add( "...../." );
+    test_input.add( "......."   );
+    test_input.add( "..\\...."  );
+    test_input.add( "......."   );
+    test_input.add( "\\..../."  );
+    //test_input.add( ".+......"  );
+    test_input.add( "...../."   );
 
     //calculate01( test_input, 50, true );
 
@@ -794,17 +795,16 @@ public class AOC2026_Sneeuwvlokversneller
      * *******************************************************************************************************
      */
 
-    var snow_flake = new SnowFlake( grid_height, grid_width );
+    var snow_flake_1 = new SnowFlake( grid_height, grid_width );
 
     int max_step_count = pDefaultMaxSteps > 10 ? pDefaultMaxSteps : 30_000;
 
     int count_exit_box = 0;
-
-    int step_count     = 0;
+    int step_count = 0;
 
     for ( step_count = 0; step_count < max_step_count; step_count++ )
     {
-      count_exit_box += snow_flake.doMove( false );
+      count_exit_box += snow_flake_1.doMove( false );
 
       if ( count_exit_box == 10 ) break;
     }
@@ -815,66 +815,74 @@ public class AOC2026_Sneeuwvlokversneller
      * *******************************************************************************************************
      */
 
-    boolean knz_do_part_2 = false;
-    
-    if ( knz_do_part_2 ) 
+    boolean knz_do_part_2 = true;
+
+    if ( knz_do_part_2 )
     {
-      snow_flake.reset( 0, 1,1, true );
-      
-      snow_flake.doMoveAllLSpins();
-  
-      var list_data_points = snow_flake.getListDataPoints();
-      
-      list_data_points.sort(
-          Comparator.comparing(DataPoint::getHashMapKey)
-      );
-      
-      int xx = 0;
-      for ( DataPoint cur_dp : list_data_points ) 
+      /*
+       * Create a second snow flake
+       */
+      var snow_flake_2 = new SnowFlake( grid_height, grid_width );
+
+      /*
+       * Do all moves for all input rows, all 23 lspin's and all 23 rspin's.
+       * The result is a list for every combination of input values, with 
+       * the according result values.
+       * 
+       * Calculate all Entry-Rows.
+       */
+      snow_flake_2.doMoveAllRowsAndSpins();
+
+      /*
+       * Just for debug-purposes, create a sortet list
+       */
+      var list_data_points = snow_flake_2.getListDataPoints();
+
+      list_data_points.sort( Comparator.comparing( DataPoint::getEnterHashMapKey ) );
+
+      for ( DataPoint cur_dp : list_data_points )
       {
-        wl( cur_dp.toString()  );
-        
-        xx++;
-        
-        if ( xx == 44120 ) break;
+        wl( cur_dp.toString() );
       }
+
+      /*
+       * Traverse the Map only with the information from the DataPoint-Hashmap
+       */
+      var energy_level_2 = snow_flake_2.doMoveFromDataPointHashMap( 100, 0, 1, 1, false );
+
+      wl( "" );
+      wl( "energy_level_2  " + energy_level_2 );
+      wl( "" );
+      wl( snow_flake_1.getStringDataPoints() );
+      wl( "" );
     }
-    
-    
-    
-    /*
-     * Check each entrance row for the result for the increase in energy gain.
-     * 
-     * Input for hash map: row l-spin r-spin result row output and enery gain
-     */
-    
-    
+
     /*
      * *******************************************************************************************************
-     * Debug output  
+     * Debug output for part 1  
      * *******************************************************************************************************
      */
 
-    if ( pKnzDebug )
+    if ( ( knz_do_part_2 == false ) && ( pKnzDebug ) )
     {
       wl( "" );
-      wl( snow_flake.getStringDataPoints() );
+      wl( snow_flake_1.getStringDataPoints() );
       wl( "" );
       wl( "step_count " + step_count );
       wl( "" );
-      wl( snow_flake.getStringMoveMaps( 0, 5 ) );
-  
+      wl( snow_flake_1.getStringMoveMaps( 0, 5 ) );
+
       if ( count_exit_box > 5 )
       {
         wl( "" );
-        wl( snow_flake.getStringMoveMaps( 6, 11 ) );
+        wl( snow_flake_1.getStringMoveMaps( 6, 11 ) );
       }
     }
-    
+
     wl( "" );
     wl( "step_count " + step_count );
     wl( "" );
-    wl( "Energy Level " + snow_flake.getEnergyLevel() );
+    wl( "Energy Level " + snow_flake_1.getEnergyLevel() );
     wl( "" );
   }
 
@@ -919,11 +927,11 @@ public class AOC2026_Sneeuwvlokversneller
 
     Direction( int pDeltaRow, int pDeltaColumn, char pMoveChar )
     {
-      this.delta_row = pDeltaRow;
+      this.delta_row    = pDeltaRow;
 
       this.delta_column = pDeltaColumn;
 
-      this.move_char = pMoveChar;
+      this.move_char    = pMoveChar;
     }
 
     public int getDeltaRow()
@@ -949,56 +957,85 @@ public class AOC2026_Sneeuwvlokversneller
       return String.format( "Step %6d  Leave Count %5d  | Enter Row %3d  L %2d  R %2d | Leave Row %3d  L %2d  R %2d | Energy %5d + %5d = %5d ", step, boxLeaveCount, enterRowNr, enterLSpin, enterRSpin, leaveRowNr, leaveLSpin, leaveRSpin, energyLevelOld, ( leaveEnergyLevel - energyLevelOld ), leaveEnergyLevel );
     }
 
-    public String getHashMapKey()
+    public int getEnergyGain()
     {
+      /*
+       * Returns the gain in energy level for the grid entry values.
+       */
+      return leaveEnergyLevel - energyLevelOld;
+    }
+
+    public String getEnterHashMapKey()
+    {
+      /*
+       * Returns the hashmap key with the values for entering the map-
+       */
       return getHashMapKey( enterRowNr, enterLSpin, enterRSpin );
     }
 
-    public String getHashMapKey( int pStartRow, int pStartLSpin, int pStartRSpin )
+    public String getLeaveHashMapKey()
     {
-      return String.format( "Row %4d L %2d R %2d", pStartRow, pStartLSpin, pStartRSpin );
+      /*
+       * Returns the hashmap key with the values for leaving the map
+       */
+      return getHashMapKey( leaveRowNr, leaveLSpin, leaveRSpin );
     }
+  }
+
+  private static String getHashMapKey( int pStartRow, int pStartLSpin, int pStartRSpin )
+  {
+    return String.format( "Row %4d L %2d R %2d", pStartRow, pStartLSpin, pStartRSpin );
   }
 
   private static class SnowFlake
   {
-    private List< DataPoint > data_points          = null;
+    private HashMap< String, DataPoint > move_key_hash_map    = null;
 
-    private Direction         move_direction       = Direction.RIGHT;
+    private List< DataPoint >            data_points          = null;
 
-    private Properties        move_maps            = null;
+    private Direction                    move_direction       = Direction.RIGHT;
 
-    private int               move_map_nr          = 0;
+    /*
+     * For each box/map entry there is a new move map generated.
+     * The information is stored with a key.
+     * The key is "M<map nr>R<cur row>C<cur col>"
+     */
+    private Properties                   move_maps            = null;
 
-    private int               move_step_count      = 0;
+    /*
+     * Stores the current move map number.
+     */
+    private int                          move_map_nr          = 0;
 
-    private int               box_leave_count      = 0;
+    private int                          move_step_count      = 0;
 
-    private int               enter_row_r_spin     = 0;
+    private int                          box_leave_count      = 0;
 
-    private int               enter_row_l_spin     = 0;
+    private int                          enter_row_r_spin     = 0;
 
-    private int               enter_row_nr         = 0;
+    private int                          enter_row_l_spin     = 0;
 
-    private int               cur_r_spin           = 1;
+    private int                          enter_row_nr         = 0;
 
-    private int               cur_l_spin           = 1;
+    private int                          cur_r_spin           = 1;
 
-    private int               cur_energy_level     = 0;
+    private int                          cur_l_spin           = 1;
 
-    private int               cur_row_pos          = 0;
+    private int                          cur_energy_level     = 0;
 
-    private int               cur_col_pos          = 0;
+    private int                          cur_row_pos          = 0;
 
-    private int               index_top_wall       = -1;
+    private int                          cur_col_pos          = 0;
 
-    private int               index_bottom_wall    = -1;
+    private int                          index_top_wall       = -1;
 
-    private int               index_left_wall      = -1;
+    private int                          index_bottom_wall    = -1;
 
-    private int               index_right_wall     = -1;
+    private int                          index_left_wall      = -1;
 
-    private int               index_upper_half_end = 0;
+    private int                          index_right_wall     = -1;
+
+    private int                          index_upper_half_end = 0;
 
     public SnowFlake( int pGridHeight, int pGridWidth )
     {
@@ -1007,14 +1044,15 @@ public class AOC2026_Sneeuwvlokversneller
       index_right_wall     = pGridWidth;
 
       index_upper_half_end = ( grid_height - 1 ) / 2;
-      
+
       reset( 0, 1, 1, true );
     }
-    
+
     public void reset( int pStartRow, int pStartLSpin, int pStartRSpin, boolean pKnzResetDataPoints )
     {
       /*
-       * Create a new list for storing the data points
+       * Create a new list for storing the data points.
+       * Only if the parameter is set to true, or the variable data_points is null.
        */
       if ( ( pKnzResetDataPoints ) || ( data_points == null ) )
       {
@@ -1041,7 +1079,7 @@ public class AOC2026_Sneeuwvlokversneller
        */
       cur_r_spin = pStartRSpin;
       cur_l_spin = pStartLSpin;
-      
+
       enter_row_l_spin = pStartLSpin;
       enter_row_r_spin = pStartRSpin;
 
@@ -1051,7 +1089,7 @@ public class AOC2026_Sneeuwvlokversneller
        * Set the row to the given row 
        */
       cur_row_pos = pStartRow;
-      
+
       enter_row_nr = pStartRow;
 
       /*
@@ -1067,6 +1105,26 @@ public class AOC2026_Sneeuwvlokversneller
        * Set the initial move direction to RIGHT
        */
       move_direction = Direction.RIGHT;
+    }
+
+    private void addToKeyHashMap( String pKeyEnter, DataPoint pDataPoint )
+    {
+      if ( move_key_hash_map == null )
+      {
+        move_key_hash_map = new HashMap< String, DataPoint >();
+      }
+
+      move_key_hash_map.put( pKeyEnter, pDataPoint );
+    }
+
+    private DataPoint getFromKeyHashMap( String pKeyEnter )
+    {
+      if ( move_key_hash_map == null )
+      {
+        move_key_hash_map = new HashMap< String, DataPoint >();
+      }
+
+      return move_key_hash_map.getOrDefault( pKeyEnter, null );
     }
 
     private void setMoveMapChar( int pMap, int pRow, int pCol, char pChar )
@@ -1146,57 +1204,133 @@ public class AOC2026_Sneeuwvlokversneller
       wl( String.format( "Step %4d  Row %3d Col %3d  Direction %-5s  Input char %s  MoveMapChar %s  lspin %2d   rspin %2d  enery %5d", move_step_count, cur_row_pos, cur_col_pos, move_direction, getInputMapChar( 0, cur_row_pos, cur_col_pos ), getMoveMapChar( move_map_nr, cur_row_pos, cur_col_pos ), cur_l_spin, cur_r_spin, cur_energy_level ) );
     }
     
-    public int doMoveAllLSpins()
+    public int doMoveAllRowsAndSpins()
     {
-      for ( int cur_start_l_spin = 0; cur_start_l_spin < 24; cur_start_l_spin++ )
+      /*
+       * Creating the DataPoint HashMap.
+       * Check all input rows, with all spins.
+       */
+      
+      for ( int cur_start_row = 0; cur_start_row < grid_height; cur_start_row++ )
       {
-        for ( int cur_start_r_spin = 0; cur_start_r_spin < 24; cur_start_r_spin++ )
+        for ( int cur_start_l_spin = 0; cur_start_l_spin < 24; cur_start_l_spin++ )
         {
-          if ( doMoveAllRows( cur_start_l_spin, cur_start_r_spin ) == 0 )
+          for ( int cur_start_r_spin = 0; cur_start_r_spin < 24; cur_start_r_spin++ )
           {
-            return 0;
+            reset( cur_start_row, cur_start_l_spin, cur_start_r_spin, false );
+
+            if ( doMoveUntilExit() == 0 )
+            {
+              return 0;
+            }
           }
-        } ;
+        }
       }
 
       return 1;
     }
-    
-    public int doMoveAllRows( int pStartLSpin, int pStartRSpin )
+
+    public int doMoveRowX( int pStartRow, int pStartLSpin, int pStartRSpin )
     {
-      for ( int cur_start_row = 0; cur_start_row < grid_height; cur_start_row++ )
+      reset( pStartRow, pStartLSpin, pStartRSpin, false );
+
+      wl( String.format( "doMoveRowX  %4d  l %2d  r %2d", pStartRow, pStartLSpin, pStartRSpin ) );
+
+      if ( doMoveUntilExit() == 0 )
       {
-        reset( cur_start_row, pStartLSpin, pStartRSpin, false );
-
-        wl( String.format( "doMoveAllRows  %4d  l %2d  r %2d", cur_start_row, pStartLSpin, pStartRSpin ) );
-
-        if ( doMoveUntilExit() == 0 )
-        {
-          return 0;
-        }
-      } ;
+        return 0;
+      }
 
       return 1;
     }
-    
-    
+
     public int doMoveUntilExit()
     {
       int knz_prevent_something = 0;
-      
-      while ( doMove( false ) == 0 ) 
+
+      while ( doMove( false ) == 0 )
       {
         knz_prevent_something++;
-        
-        if ( knz_prevent_something == 20_000 ) 
+
+        if ( knz_prevent_something == 200_000 )
         {
           return 0;
         }
-      };
-      
+      }
+
       return 1;
     }
-    
+
+    public int doMoveFromDataPointHashMap( int pIterationCount, int pStartRow, int pStartLSpin, int pStartRSpin, boolean pKnzResetDataPoints )
+    {
+      /*
+       * Reset this instance to the given start parameters.
+       * Preserve the data-point list.
+       */
+      reset( pStartRow, pStartLSpin, pStartRSpin, false );
+
+      /*
+       * Create the start hash map key
+       */
+      String data_point_key_hashmap = getHashMapKey( pStartRow, pStartLSpin, pStartRSpin );
+
+      int my_row = pStartRow;
+      int my_lspin = pStartLSpin;
+      int my_rspin = pStartRSpin;
+
+      int my_step_count = 0;
+      int my_energy_level = 0;
+      int iteration_nr = 0;
+
+      while ( iteration_nr < pIterationCount )
+      {
+        iteration_nr++;
+
+        /*
+         * Try to get the datapoint from the hashmap.
+         */
+        var data_point_inst = getFromKeyHashMap( data_point_key_hashmap );
+
+        if ( data_point_inst == null )
+        {
+          /*
+           * If the data point was not found, than calculate it. 
+           * The current hash map key is not changed.
+           */
+          wl( String.format( "- Iteration %4d   Energy Level %6d   Datapoint %s missing", iteration_nr, my_energy_level, data_point_key_hashmap ) );
+
+          doMoveRowX( my_row, my_lspin, my_rspin );
+        }
+        else
+        {
+          wl( String.format( "+ Iteration %4d   Energy Level %6d   Datapoint %s", iteration_nr, my_energy_level, data_point_inst.toString() ) );
+
+          /*
+           * Take the values from the stored DataPoint instance.
+           * 
+           * The step counter is increased by the number of steps.
+           * 
+           * The energy level is increased by the save energy gain.
+           */
+          my_step_count += data_point_inst.step;
+
+          my_energy_level += data_point_inst.getEnergyGain();
+
+          my_row = data_point_inst.leaveRowNr;
+          my_lspin = data_point_inst.leaveLSpin;
+          my_rspin = data_point_inst.leaveRSpin;
+
+          /*
+           * Get the next hashmap key from the datapoint.
+           * The next key consist of the leave values from the current data point.
+           */
+          data_point_key_hashmap = data_point_inst.getLeaveHashMapKey();
+        }
+      }
+
+      return my_energy_level;
+    }
+
     public int doMove( boolean pKnzDebug )
     {
       int did_leave_the_box_to_the_right = 0;
@@ -1215,16 +1349,12 @@ public class AOC2026_Sneeuwvlokversneller
       setMoveMapChar( move_map_nr, cur_row_pos, cur_col_pos, move_direction.getChar() );
 
       /*
-       * Calculate the new position
+       * Calculate the new position.
+       * The new position is stored in temporary variables.
+       * The new positions will be saved, if the step result in a movement.
        */
       int new_row = cur_row_pos + move_direction.getDeltaRow();
       int new_col = cur_col_pos + move_direction.getDeltaColumn();
-
-      /*
-       * ********************************************************************************
-       * Changes in move direction for the current step, by hitting a side of the box 
-       * ********************************************************************************
-       */
 
       if ( new_row == index_top_wall )
       {
@@ -1308,10 +1438,25 @@ public class AOC2026_Sneeuwvlokversneller
         box_leave_count++;
 
         /*
-         * Collect data points
+         * Create a new Datapoint
          */
-        data_points.add( new DataPoint( move_step_count, box_leave_count, enter_row_nr, enter_row_r_spin, enter_row_l_spin, cur_row_pos, cur_r_spin, cur_l_spin, cur_energy_level, energy_level_start ) );
-
+        var cur_data_point = new DataPoint( move_step_count, box_leave_count, enter_row_nr, enter_row_r_spin, enter_row_l_spin, cur_row_pos, cur_r_spin, cur_l_spin, cur_energy_level, energy_level_start ); 
+        
+        /*
+         * Add that data point to the List
+         */
+        data_points.add( cur_data_point );
+        
+        /*
+         * Add the data point to the hashmap.
+         */
+        var hash_map_data_point = getFromKeyHashMap( cur_data_point.getEnterHashMapKey() );
+        
+        if ( hash_map_data_point == null ) 
+        {        
+          addToKeyHashMap( cur_data_point.getEnterHashMapKey(), cur_data_point );
+        }
+        
         /*
          * Set the column position to -1 (=reentering the room)
          * The move direction is right, so the next iteration will 
@@ -1330,7 +1475,7 @@ public class AOC2026_Sneeuwvlokversneller
          */
         enter_row_r_spin = cur_r_spin;
         enter_row_l_spin = cur_l_spin;
-        enter_row_nr     = cur_row_pos;
+        enter_row_nr = cur_row_pos;
         
         /*
          * Set the result value to 1 
@@ -1340,12 +1485,15 @@ public class AOC2026_Sneeuwvlokversneller
       else
       {
         /*
-         * If the snow flake did not leave the box or hit a side
+         * If the snow flake did not leave the box or hit a side, the 
+         * map character of the entered location must be checked.
          */
 
         /*
          * Check the path map, wether the current location was already visited.
-         * If the spot was visited, there is no mirror or spinner at that location. 
+         * If the location was visited before, there is no mirror or spinner at that location.
+         * If the location was visited before, nothings happen (no change in direction).
+         * This is how the mirrors and spinners are 'ereased'.
          */
         char cur_map_char = getMoveMapChar( move_map_nr, new_row, new_col );
 
@@ -1354,7 +1502,6 @@ public class AOC2026_Sneeuwvlokversneller
           /*
            * If the location was not visited before, get the char from the global map
            */
-
           cur_map_char = getInputMapChar( MAP_INDEX_INPUT, new_row, new_col );
         }
 
@@ -1532,6 +1679,135 @@ public class AOC2026_Sneeuwvlokversneller
   }
 }
 /*
+ * Test for traversing 100 times with the data point hashmap.
+ * 
+ * + Iteration    1   Energy Level      0   Datapoint Step     25  Leave Count   251  | Enter Row   0  L  1  R  1 | Leave Row   4  L 10  R 10 | Energy     0 +   100 =   100 
+ * + Iteration    2   Energy Level    100   Datapoint Step     47  Leave Count  2505  | Enter Row   4  L 10  R 10 | Leave Row   4  L  2  R  2 | Energy     0 +     4 =     4 
+ * + Iteration    3   Energy Level    104   Datapoint Step     47  Leave Count   505  | Enter Row   4  L  2  R  2 | Leave Row   4  L 17  R 17 | Energy     0 +   289 =   289 
+ * + Iteration    4   Energy Level    393   Datapoint Step     59  Leave Count  4255  | Enter Row   4  L 17  R 17 | Leave Row   9  L 15  R 11 | Energy     0 +   165 =   165 
+ * + Iteration    5   Energy Level    558   Datapoint Step     22  Leave Count  3720  | Enter Row   9  L 15  R 11 | Leave Row   9  L 23  R 19 | Energy     0 +   437 =   437 
+ * + Iteration    6   Energy Level    995   Datapoint Step     54  Leave Count  5720  | Enter Row   9  L 23  R 19 | Leave Row   9  L 17  R  9 | Energy     0 +   153 =   153 
+ * + Iteration    7   Energy Level   1148   Datapoint Step     28  Leave Count  4180  | Enter Row   9  L 17  R  9 | Leave Row   9  L  5  R 16 | Energy     0 +    80 =    80 
+ * + Iteration    8   Energy Level   1228   Datapoint Step     60  Leave Count  1370  | Enter Row   9  L  5  R 16 | Leave Row   9  L  3  R  2 | Energy     0 +     6 =     6 
+ * + Iteration    9   Energy Level   1234   Datapoint Step     22  Leave Count   750  | Enter Row   9  L  3  R  2 | Leave Row   9  L 11  R 10 | Energy     0 +   110 =   110 
+ * + Iteration   10   Energy Level   1344   Datapoint Step     22  Leave Count  2750  | Enter Row   9  L 11  R 10 | Leave Row   9  L 19  R 18 | Energy     0 +   342 =   342 
+ * + Iteration   11   Energy Level   1686   Datapoint Step     22  Leave Count  4750  | Enter Row   9  L 19  R 18 | Leave Row   9  L  4  R  3 | Energy     0 +    12 =    12
+ *  
+ * + Iteration   12   Energy Level   1698   Datapoint Step     22  Leave Count  1000  | Enter Row   9  L  4  R  3 | Leave Row   9  L 12  R 11 | Energy     0 +   132 =   132 
+ * + Iteration   13   Energy Level   1830   Datapoint Step     22  Leave Count  3000  | Enter Row   9  L 12  R 11 | Leave Row   9  L 20  R 19 | Energy     0 +   380 =   380 
+ * + Iteration   14   Energy Level   2210   Datapoint Step     22  Leave Count  5000  | Enter Row   9  L 20  R 19 | Leave Row   9  L  5  R  4 | Energy     0 +    20 =    20 
+ * + Iteration   15   Energy Level   2230   Datapoint Step     22  Leave Count  1250  | Enter Row   9  L  5  R  4 | Leave Row   9  L 13  R 12 | Energy     0 +   156 =   156 
+ * + Iteration   16   Energy Level   2386   Datapoint Step     22  Leave Count  3250  | Enter Row   9  L 13  R 12 | Leave Row   9  L 21  R 20 | Energy     0 +   420 =   420 
+ * + Iteration   17   Energy Level   2806   Datapoint Step     29  Leave Count  5250  | Enter Row   9  L 21  R 20 | Leave Row   9  L  9  R  4 | Energy     0 +    36 =    36 
+ * + Iteration   18   Energy Level   2842   Datapoint Step     22  Leave Count  2210  | Enter Row   9  L  9  R  4 | Leave Row   9  L 17  R 12 | Energy     0 +   204 =   204 
+ * + Iteration   19   Energy Level   3046   Datapoint Step     28  Leave Count  4210  | Enter Row   9  L 17  R 12 | Leave Row   9  L  5  R 19 | Energy     0 +    95 =    95 
+ * + Iteration   20   Energy Level   3141   Datapoint Step     54  Leave Count  1400  | Enter Row   9  L  5  R 19 | Leave Row   9  L 22  R  9 | Energy     0 +   198 =   198 
+ * + Iteration   21   Energy Level   3339   Datapoint Step     35  Leave Count  5380  | Enter Row   9  L 22  R  9 | Leave Row   9  L 13  R 15 | Energy     0 +   195 =   195 
+ * + Iteration   22   Energy Level   3534   Datapoint Step     44  Leave Count  3280  | Enter Row   9  L 13  R 15 | Leave Row   9  L  6  R 23 | Energy     0 +   138 =   138 
+ * + Iteration   23   Energy Level   3672   Datapoint Step     22  Leave Count  1680  | Enter Row   9  L  6  R 23 | Leave Row   9  L 14  R  8 | Energy     0 +   112 =   112 
+ * + Iteration   24   Energy Level   3784   Datapoint Step     22  Leave Count  3450  | Enter Row   9  L 14  R  8 | Leave Row   9  L 22  R 16 | Energy     0 +   352 =   352 
+ * + Iteration   25   Energy Level   4136   Datapoint Step     35  Leave Count  5450  | Enter Row   9  L 22  R 16 | Leave Row   9  L 13  R 22 | Energy     0 +   286 =   286 
+ * + Iteration   26   Energy Level   4422   Datapoint Step     48  Leave Count  3350  | Enter Row   9  L 13  R 22 | Leave Row   9  L  6  R 11 | Energy     0 +    66 =    66 
+ * + Iteration   27   Energy Level   4488   Datapoint Step     51  Leave Count  1560  | Enter Row   9  L  6  R 11 | Leave Row   2  L 23  R  1 | Energy     0 +    23 =    23 
+ * + Iteration   28   Energy Level   4511   Datapoint Step     33  Leave Count  5533  | Enter Row   2  L 23  R  1 | Leave Row   2  L 11  R 12 | Energy     0 +   132 =   132 
+ * + Iteration   29   Energy Level   4643   Datapoint Step     33  Leave Count  2763  | Enter Row   2  L 11  R 12 | Leave Row   2  L 22  R 23 | Energy     0 +   506 =   506 
+ * + Iteration   30   Energy Level   5149   Datapoint Step     33  Leave Count  5513  | Enter Row   2  L 22  R 23 | Leave Row   2  L 10  R 11 | Energy     0 +   110 =   110 
+ * + Iteration   31   Energy Level   5259   Datapoint Step     33  Leave Count  2513  | Enter Row   2  L 10  R 11 | Leave Row   2  L 21  R 22 | Energy     0 +   462 =   462 
+ * + Iteration   32   Energy Level   5721   Datapoint Step     38  Leave Count  5263  | Enter Row   2  L 21  R 22 | Leave Row   2  L  6  R 15 | Energy     0 +    90 =    90 
+ * + Iteration   33   Energy Level   5811   Datapoint Step     33  Leave Count  1593  | Enter Row   2  L  6  R 15 | Leave Row   2  L 17  R  3 | Energy     0 +    51 =    51 
+ * + Iteration   34   Energy Level   5862   Datapoint Step     84  Leave Count  4113  | Enter Row   2  L 17  R  3 | Leave Row   9  L 21  R 11 | Energy     0 +   231 =   231 
+ * + Iteration   35   Energy Level   6093   Datapoint Step     35  Leave Count  5160  | Enter Row   9  L 21  R 11 | Leave Row   9  L 12  R 17 | Energy     0 +   204 =   204 
+ * + Iteration   36   Energy Level   6297   Datapoint Step     60  Leave Count  3060  | Enter Row   9  L 12  R 17 | Leave Row   9  L  8  R  9 | Energy     0 +    72 =    72 
+ * + Iteration   37   Energy Level   6369   Datapoint Step     58  Leave Count  2020  | Enter Row   9  L  8  R  9 | Leave Row   2  L 23  R  1 | Energy     0 +    23 =    23 
+ * + Iteration   38   Energy Level   6392   Datapoint Step     33  Leave Count  5533  | Enter Row   2  L 23  R  1 | Leave Row   2  L 11  R 12 | Energy     0 +   132 =   132 
+ * + Iteration   39   Energy Level   6524   Datapoint Step     33  Leave Count  2763  | Enter Row   2  L 11  R 12 | Leave Row   2  L 22  R 23 | Energy     0 +   506 =   506 
+ * + Iteration   40   Energy Level   7030   Datapoint Step     33  Leave Count  5513  | Enter Row   2  L 22  R 23 | Leave Row   2  L 10  R 11 | Energy     0 +   110 =   110 
+ * + Iteration   41   Energy Level   7140   Datapoint Step     33  Leave Count  2513  | Enter Row   2  L 10  R 11 | Leave Row   2  L 21  R 22 | Energy     0 +   462 =   462 
+ * + Iteration   42   Energy Level   7602   Datapoint Step     38  Leave Count  5263  | Enter Row   2  L 21  R 22 | Leave Row   2  L  6  R 15 | Energy     0 +    90 =    90 
+ * + Iteration   43   Energy Level   7692   Datapoint Step     33  Leave Count  1593  | Enter Row   2  L  6  R 15 | Leave Row   2  L 17  R  3 | Energy     0 +    51 =    51 
+ * + Iteration   44   Energy Level   7743   Datapoint Step     84  Leave Count  4113  | Enter Row   2  L 17  R  3 | Leave Row   9  L 21  R 11 | Energy     0 +   231 =   231 
+ * + Iteration   45   Energy Level   7974   Datapoint Step     35  Leave Count  5160  | Enter Row   9  L 21  R 11 | Leave Row   9  L 12  R 17 | Energy     0 +   204 =   204 
+ * + Iteration   46   Energy Level   8178   Datapoint Step     60  Leave Count  3060  | Enter Row   9  L 12  R 17 | Leave Row   9  L  8  R  9 | Energy     0 +    72 =    72 
+ * + Iteration   47   Energy Level   8250   Datapoint Step     58  Leave Count  2020  | Enter Row   9  L  8  R  9 | Leave Row   2  L 23  R  1 | Energy     0 +    23 =    23 
+ * + Iteration   48   Energy Level   8273   Datapoint Step     33  Leave Count  5533  | Enter Row   2  L 23  R  1 | Leave Row   2  L 11  R 12 | Energy     0 +   132 =   132 
+ * + Iteration   49   Energy Level   8405   Datapoint Step     33  Leave Count  2763  | Enter Row   2  L 11  R 12 | Leave Row   2  L 22  R 23 | Energy     0 +   506 =   506 
+ * + Iteration   50   Energy Level   8911   Datapoint Step     33  Leave Count  5513  | Enter Row   2  L 22  R 23 | Leave Row   2  L 10  R 11 | Energy     0 +   110 =   110 
+ * + Iteration   51   Energy Level   9021   Datapoint Step     33  Leave Count  2513  | Enter Row   2  L 10  R 11 | Leave Row   2  L 21  R 22 | Energy     0 +   462 =   462 
+ * + Iteration   52   Energy Level   9483   Datapoint Step     38  Leave Count  5263  | Enter Row   2  L 21  R 22 | Leave Row   2  L  6  R 15 | Energy     0 +    90 =    90 
+ * + Iteration   53   Energy Level   9573   Datapoint Step     33  Leave Count  1593  | Enter Row   2  L  6  R 15 | Leave Row   2  L 17  R  3 | Energy     0 +    51 =    51 
+ * + Iteration   54   Energy Level   9624   Datapoint Step     84  Leave Count  4113  | Enter Row   2  L 17  R  3 | Leave Row   9  L 21  R 11 | Energy     0 +   231 =   231 
+ * + Iteration   55   Energy Level   9855   Datapoint Step     35  Leave Count  5160  | Enter Row   9  L 21  R 11 | Leave Row   9  L 12  R 17 | Energy     0 +   204 =   204 
+ * + Iteration   56   Energy Level  10059   Datapoint Step     60  Leave Count  3060  | Enter Row   9  L 12  R 17 | Leave Row   9  L  8  R  9 | Energy     0 +    72 =    72 
+ * + Iteration   57   Energy Level  10131   Datapoint Step     58  Leave Count  2020  | Enter Row   9  L  8  R  9 | Leave Row   2  L 23  R  1 | Energy     0 +    23 =    23 
+ * + Iteration   58   Energy Level  10154   Datapoint Step     33  Leave Count  5533  | Enter Row   2  L 23  R  1 | Leave Row   2  L 11  R 12 | Energy     0 +   132 =   132 
+ * + Iteration   59   Energy Level  10286   Datapoint Step     33  Leave Count  2763  | Enter Row   2  L 11  R 12 | Leave Row   2  L 22  R 23 | Energy     0 +   506 =   506 
+ * + Iteration   60   Energy Level  10792   Datapoint Step     33  Leave Count  5513  | Enter Row   2  L 22  R 23 | Leave Row   2  L 10  R 11 | Energy     0 +   110 =   110 
+ * + Iteration   61   Energy Level  10902   Datapoint Step     33  Leave Count  2513  | Enter Row   2  L 10  R 11 | Leave Row   2  L 21  R 22 | Energy     0 +   462 =   462 
+ * + Iteration   62   Energy Level  11364   Datapoint Step     38  Leave Count  5263  | Enter Row   2  L 21  R 22 | Leave Row   2  L  6  R 15 | Energy     0 +    90 =    90 
+ * + Iteration   63   Energy Level  11454   Datapoint Step     33  Leave Count  1593  | Enter Row   2  L  6  R 15 | Leave Row   2  L 17  R  3 | Energy     0 +    51 =    51 
+ * + Iteration   64   Energy Level  11505   Datapoint Step     84  Leave Count  4113  | Enter Row   2  L 17  R  3 | Leave Row   9  L 21  R 11 | Energy     0 +   231 =   231 
+ * + Iteration   65   Energy Level  11736   Datapoint Step     35  Leave Count  5160  | Enter Row   9  L 21  R 11 | Leave Row   9  L 12  R 17 | Energy     0 +   204 =   204 
+ * + Iteration   66   Energy Level  11940   Datapoint Step     60  Leave Count  3060  | Enter Row   9  L 12  R 17 | Leave Row   9  L  8  R  9 | Energy     0 +    72 =    72 
+ * + Iteration   67   Energy Level  12012   Datapoint Step     58  Leave Count  2020  | Enter Row   9  L  8  R  9 | Leave Row   2  L 23  R  1 | Energy     0 +    23 =    23 
+ * + Iteration   68   Energy Level  12035   Datapoint Step     33  Leave Count  5533  | Enter Row   2  L 23  R  1 | Leave Row   2  L 11  R 12 | Energy     0 +   132 =   132 
+ * + Iteration   69   Energy Level  12167   Datapoint Step     33  Leave Count  2763  | Enter Row   2  L 11  R 12 | Leave Row   2  L 22  R 23 | Energy     0 +   506 =   506 
+ * + Iteration   70   Energy Level  12673   Datapoint Step     33  Leave Count  5513  | Enter Row   2  L 22  R 23 | Leave Row   2  L 10  R 11 | Energy     0 +   110 =   110 
+ * + Iteration   71   Energy Level  12783   Datapoint Step     33  Leave Count  2513  | Enter Row   2  L 10  R 11 | Leave Row   2  L 21  R 22 | Energy     0 +   462 =   462 
+ * + Iteration   72   Energy Level  13245   Datapoint Step     38  Leave Count  5263  | Enter Row   2  L 21  R 22 | Leave Row   2  L  6  R 15 | Energy     0 +    90 =    90 
+ * + Iteration   73   Energy Level  13335   Datapoint Step     33  Leave Count  1593  | Enter Row   2  L  6  R 15 | Leave Row   2  L 17  R  3 | Energy     0 +    51 =    51 
+ * + Iteration   74   Energy Level  13386   Datapoint Step     84  Leave Count  4113  | Enter Row   2  L 17  R  3 | Leave Row   9  L 21  R 11 | Energy     0 +   231 =   231 
+ * + Iteration   75   Energy Level  13617   Datapoint Step     35  Leave Count  5160  | Enter Row   9  L 21  R 11 | Leave Row   9  L 12  R 17 | Energy     0 +   204 =   204 
+ * + Iteration   76   Energy Level  13821   Datapoint Step     60  Leave Count  3060  | Enter Row   9  L 12  R 17 | Leave Row   9  L  8  R  9 | Energy     0 +    72 =    72 
+ * + Iteration   77   Energy Level  13893   Datapoint Step     58  Leave Count  2020  | Enter Row   9  L  8  R  9 | Leave Row   2  L 23  R  1 | Energy     0 +    23 =    23 
+ * + Iteration   78   Energy Level  13916   Datapoint Step     33  Leave Count  5533  | Enter Row   2  L 23  R  1 | Leave Row   2  L 11  R 12 | Energy     0 +   132 =   132 
+ * + Iteration   79   Energy Level  14048   Datapoint Step     33  Leave Count  2763  | Enter Row   2  L 11  R 12 | Leave Row   2  L 22  R 23 | Energy     0 +   506 =   506 
+ * + Iteration   80   Energy Level  14554   Datapoint Step     33  Leave Count  5513  | Enter Row   2  L 22  R 23 | Leave Row   2  L 10  R 11 | Energy     0 +   110 =   110 
+ * + Iteration   81   Energy Level  14664   Datapoint Step     33  Leave Count  2513  | Enter Row   2  L 10  R 11 | Leave Row   2  L 21  R 22 | Energy     0 +   462 =   462 
+ * + Iteration   82   Energy Level  15126   Datapoint Step     38  Leave Count  5263  | Enter Row   2  L 21  R 22 | Leave Row   2  L  6  R 15 | Energy     0 +    90 =    90 
+ * + Iteration   83   Energy Level  15216   Datapoint Step     33  Leave Count  1593  | Enter Row   2  L  6  R 15 | Leave Row   2  L 17  R  3 | Energy     0 +    51 =    51 
+ * + Iteration   84   Energy Level  15267   Datapoint Step     84  Leave Count  4113  | Enter Row   2  L 17  R  3 | Leave Row   9  L 21  R 11 | Energy     0 +   231 =   231 
+ * + Iteration   85   Energy Level  15498   Datapoint Step     35  Leave Count  5160  | Enter Row   9  L 21  R 11 | Leave Row   9  L 12  R 17 | Energy     0 +   204 =   204 
+ * + Iteration   86   Energy Level  15702   Datapoint Step     60  Leave Count  3060  | Enter Row   9  L 12  R 17 | Leave Row   9  L  8  R  9 | Energy     0 +    72 =    72 
+ * + Iteration   87   Energy Level  15774   Datapoint Step     58  Leave Count  2020  | Enter Row   9  L  8  R  9 | Leave Row   2  L 23  R  1 | Energy     0 +    23 =    23 
+ * + Iteration   88   Energy Level  15797   Datapoint Step     33  Leave Count  5533  | Enter Row   2  L 23  R  1 | Leave Row   2  L 11  R 12 | Energy     0 +   132 =   132 
+ * + Iteration   89   Energy Level  15929   Datapoint Step     33  Leave Count  2763  | Enter Row   2  L 11  R 12 | Leave Row   2  L 22  R 23 | Energy     0 +   506 =   506 
+ * + Iteration   90   Energy Level  16435   Datapoint Step     33  Leave Count  5513  | Enter Row   2  L 22  R 23 | Leave Row   2  L 10  R 11 | Energy     0 +   110 =   110 
+ * + Iteration   91   Energy Level  16545   Datapoint Step     33  Leave Count  2513  | Enter Row   2  L 10  R 11 | Leave Row   2  L 21  R 22 | Energy     0 +   462 =   462 
+ * + Iteration   92   Energy Level  17007   Datapoint Step     38  Leave Count  5263  | Enter Row   2  L 21  R 22 | Leave Row   2  L  6  R 15 | Energy     0 +    90 =    90 
+ * + Iteration   93   Energy Level  17097   Datapoint Step     33  Leave Count  1593  | Enter Row   2  L  6  R 15 | Leave Row   2  L 17  R  3 | Energy     0 +    51 =    51 
+ * + Iteration   94   Energy Level  17148   Datapoint Step     84  Leave Count  4113  | Enter Row   2  L 17  R  3 | Leave Row   9  L 21  R 11 | Energy     0 +   231 =   231 
+ * + Iteration   95   Energy Level  17379   Datapoint Step     35  Leave Count  5160  | Enter Row   9  L 21  R 11 | Leave Row   9  L 12  R 17 | Energy     0 +   204 =   204 
+ * + Iteration   96   Energy Level  17583   Datapoint Step     60  Leave Count  3060  | Enter Row   9  L 12  R 17 | Leave Row   9  L  8  R  9 | Energy     0 +    72 =    72 
+ * + Iteration   97   Energy Level  17655   Datapoint Step     58  Leave Count  2020  | Enter Row   9  L  8  R  9 | Leave Row   2  L 23  R  1 | Energy     0 +    23 =    23 
+ * + Iteration   98   Energy Level  17678   Datapoint Step     33  Leave Count  5533  | Enter Row   2  L 23  R  1 | Leave Row   2  L 11  R 12 | Energy     0 +   132 =   132 
+ * + Iteration   99   Energy Level  17810   Datapoint Step     33  Leave Count  2763  | Enter Row   2  L 11  R 12 | Leave Row   2  L 22  R 23 | Energy     0 +   506 =   506 
+ * + Iteration  100   Energy Level  18316   Datapoint Step     33  Leave Count  5513  | Enter Row   2  L 22  R 23 | Leave Row   2  L 10  R 11 | Energy     0 +   110 =   110 
+ * 
+ * energy_level_2  18426
+ * 
+ * Step     25  Leave Count     1  | Enter Row   0  L  1  R  1 | Leave Row   4  L 10  R 10 | Energy     0 +   100 =   100 
+ * Step     72  Leave Count     2  | Enter Row   4  L 10  R 10 | Leave Row   4  L  2  R  2 | Energy   100 +     4 =   104 
+ * Step    119  Leave Count     3  | Enter Row   4  L  2  R  2 | Leave Row   4  L 17  R 17 | Energy   104 +   289 =   393 
+ * Step    178  Leave Count     4  | Enter Row   4  L 17  R 17 | Leave Row   9  L 15  R 11 | Energy   393 +   165 =   558 
+ * Step    200  Leave Count     5  | Enter Row   9  L 15  R 11 | Leave Row   9  L 23  R 19 | Energy   558 +   437 =   995 
+ * Step    254  Leave Count     6  | Enter Row   9  L 23  R 19 | Leave Row   9  L 17  R  9 | Energy   995 +   153 =  1148 
+ * Step    282  Leave Count     7  | Enter Row   9  L 17  R  9 | Leave Row   9  L  5  R 16 | Energy  1148 +    80 =  1228 
+ * Step    342  Leave Count     8  | Enter Row   9  L  5  R 16 | Leave Row   9  L  3  R  2 | Energy  1228 +     6 =  1234 
+ * Step    364  Leave Count     9  | Enter Row   9  L  3  R  2 | Leave Row   9  L 11  R 10 | Energy  1234 +   110 =  1344 
+ * Step    386  Leave Count    10  | Enter Row   9  L 11  R 10 | Leave Row   9  L 19  R 18 | Energy  1344 +   342 =  1686 
+ * Step    408  Leave Count    11  | Enter Row   9  L 19  R 18 | Leave Row   9  L  4  R  3 | Energy  1686 +    12 =  1698 
+ * Step    430  Leave Count    12  | Enter Row   9  L  4  R  3 | Leave Row   9  L 12  R 11 | Energy  1698 +   132 =  1830 
+ * Step    452  Leave Count    13  | Enter Row   9  L 12  R 11 | Leave Row   9  L 20  R 19 | Energy  1830 +   380 =  2210 
+ * Step    474  Leave Count    14  | Enter Row   9  L 20  R 19 | Leave Row   9  L  5  R  4 | Energy  2210 +    20 =  2230 
+ * Step    496  Leave Count    15  | Enter Row   9  L  5  R  4 | Leave Row   9  L 13  R 12 | Energy  2230 +   156 =  2386 
+ * Step    518  Leave Count    16  | Enter Row   9  L 13  R 12 | Leave Row   9  L 21  R 20 | Energy  2386 +   420 =  2806 
+ * Step    547  Leave Count    17  | Enter Row   9  L 21  R 20 | Leave Row   9  L  9  R  4 | Energy  2806 +    36 =  2842 
+ * Step    569  Leave Count    18  | Enter Row   9  L  9  R  4 | Leave Row   9  L 17  R 12 | Energy  2842 +   204 =  3046 
+ * Step    597  Leave Count    19  | Enter Row   9  L 17  R 12 | Leave Row   9  L  5  R 19 | Energy  3046 +    95 =  3141 
+ * Step    651  Leave Count    20  | Enter Row   9  L  5  R 19 | Leave Row   9  L 22  R  9 | Energy  3141 +   198 =  3339 
+ * Step    686  Leave Count    21  | Enter Row   9  L 22  R  9 | Leave Row   9  L 13  R 15 | Energy  3339 +   195 =  3534 
+ * Step    730  Leave Count    22  | Enter Row   9  L 13  R 15 | Leave Row   9  L  6  R 23 | Energy  3534 +   138 =  3672 
+ *
  * Step     60  Leave Count  5159  | Enter Row   8  L 20  R  5 | Leave Row   9  L 16  R 16 | Energy     0 +   256 =   256 
  * Step     80  Leave Count  5169  | Enter Row   8  L 20  R  6 | Leave Row   9  L 22  R 19 | Energy     0 +   418 =   418 
  * Step     80  Leave Count  5179  | Enter Row   8  L 20  R  7 | Leave Row   9  L 22  R 20 | Energy     0 +   440 =   440 
