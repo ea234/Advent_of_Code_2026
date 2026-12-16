@@ -1144,11 +1144,21 @@ public class AOC2026_Sneeuwvlokversneller
 
     private void turnLeft()
     {
+           if ( move_direction == Direction.LEFT  ) { move_direction = Direction.DOWN;  }
+      else if ( move_direction == Direction.RIGHT ) { move_direction = Direction.UP;    }
+      else if ( move_direction == Direction.DOWN  ) { move_direction = Direction.RIGHT; }
+      else if ( move_direction == Direction.UP    ) { move_direction = Direction.LEFT;  }
+
       cur_l_spin = ( cur_l_spin % 23 ) + 1;
     }
 
     private void turnRight()
     {
+           if ( move_direction == Direction.LEFT  ) { move_direction = Direction.UP;    }
+      else if ( move_direction == Direction.RIGHT ) { move_direction = Direction.DOWN;  }
+      else if ( move_direction == Direction.DOWN  ) { move_direction = Direction.LEFT;  }
+      else if ( move_direction == Direction.UP    ) { move_direction = Direction.RIGHT; }
+
       cur_r_spin = ( cur_r_spin % 23 ) + 1;
     }
 
@@ -1160,7 +1170,7 @@ public class AOC2026_Sneeuwvlokversneller
        * (e + l * r) % 94905947
        */
 
-      cur_energy_level = ( cur_energy_level + ( cur_l_spin * cur_r_spin ) ) % 94905947;
+      cur_energy_level = ( cur_energy_level + ( cur_l_spin * cur_r_spin ) ) % 94_905_947;
     }
 
     private void changeSpinnerDirection()
@@ -1170,11 +1180,6 @@ public class AOC2026_Sneeuwvlokversneller
         /*
          * If l < r, the particle turns left.
          */
-             if ( move_direction == Direction.LEFT  ) { move_direction = Direction.DOWN;  }
-        else if ( move_direction == Direction.RIGHT ) { move_direction = Direction.UP;    }
-        else if ( move_direction == Direction.DOWN  ) { move_direction = Direction.RIGHT; }
-        else if ( move_direction == Direction.UP    ) { move_direction = Direction.LEFT;  }
-
         turnLeft();
       }
       else if ( cur_l_spin > cur_r_spin )
@@ -1182,11 +1187,6 @@ public class AOC2026_Sneeuwvlokversneller
         /*
          * If l > r, the particle turns right.
          */
-             if ( move_direction == Direction.LEFT  ) { move_direction = Direction.UP;    }
-        else if ( move_direction == Direction.RIGHT ) { move_direction = Direction.DOWN;  }
-        else if ( move_direction == Direction.DOWN  ) { move_direction = Direction.LEFT;  }
-        else if ( move_direction == Direction.UP    ) { move_direction = Direction.RIGHT; }
-
         turnRight();
       }
       //else
@@ -1366,8 +1366,6 @@ public class AOC2026_Sneeuwvlokversneller
          * 
          * The new direction forces the particle to move to right side.
          */
-        move_direction = Direction.RIGHT;
-
         turnRight();
       }
       else if ( new_row == index_bottom_wall )
@@ -1380,8 +1378,6 @@ public class AOC2026_Sneeuwvlokversneller
          * 
          * The new direction forces the particle to move to right side.
          */
-        move_direction = Direction.RIGHT;
-
         turnLeft();
       }
       else if ( new_col == index_left_wall )
@@ -1404,8 +1400,6 @@ public class AOC2026_Sneeuwvlokversneller
            * Upper half: turn right
            */
           turnRight();
-          
-          move_direction = Direction.UP;
         }
         else
         {
@@ -1413,8 +1407,6 @@ public class AOC2026_Sneeuwvlokversneller
            * Lower half: turn left
            */
           turnLeft();         
-          
-          move_direction = Direction.DOWN;
         }
       }
       else if ( new_col == index_right_wall )
@@ -1475,7 +1467,7 @@ public class AOC2026_Sneeuwvlokversneller
          */
         enter_row_r_spin = cur_r_spin;
         enter_row_l_spin = cur_l_spin;
-        enter_row_nr = cur_row_pos;
+        enter_row_nr     = cur_row_pos;
         
         /*
          * Set the result value to 1 
@@ -1522,25 +1514,25 @@ public class AOC2026_Sneeuwvlokversneller
         }
         else if ( move_direction == Direction.RIGHT ) 
         {
-               if ( cur_map_char == CHAR_MIRROR_RIGHT_TURN_LEFT  ) { move_direction = Direction.UP;   turnLeft();  }
-          else if ( cur_map_char == CHAR_MIRROR_RIGHT_TURN_RIGHT ) { move_direction = Direction.DOWN; turnRight(); }
+               if ( cur_map_char == CHAR_MIRROR_RIGHT_TURN_LEFT  ) { turnLeft();  }
+          else if ( cur_map_char == CHAR_MIRROR_RIGHT_TURN_RIGHT ) { turnRight(); }
         }
         else if ( move_direction == Direction.LEFT ) 
         {
-               if ( cur_map_char == CHAR_MIRROR_LEFT_TURN_LEFT   ) { move_direction = Direction.DOWN; turnLeft();  }
-          else if ( cur_map_char == CHAR_MIRROR_LEFT_TURN_RIGHT  ) { move_direction = Direction.UP;   turnRight(); }
+               if ( cur_map_char == CHAR_MIRROR_LEFT_TURN_LEFT   ) { turnLeft();  }
+          else if ( cur_map_char == CHAR_MIRROR_LEFT_TURN_RIGHT  ) { turnRight(); }
         }
         else if ( move_direction == Direction.UP ) 
         {
-               if ( cur_map_char == CHAR_MIRROR_UP_TURN_LEFT     ) { move_direction = Direction.LEFT;  turnLeft();  }
-          else if ( cur_map_char == CHAR_MIRROR_UP_TURN_RIGHT    ) { move_direction = Direction.RIGHT; turnRight(); }
+               if ( cur_map_char == CHAR_MIRROR_UP_TURN_LEFT     ) { turnLeft();  }
+          else if ( cur_map_char == CHAR_MIRROR_UP_TURN_RIGHT    ) { turnRight(); }
         }        
         else if ( move_direction == Direction.DOWN ) 
         {
-               if ( cur_map_char == CHAR_MIRROR_DOWN_TURN_LEFT   ) { move_direction = Direction.RIGHT; turnLeft();  }
-          else if ( cur_map_char == CHAR_MIRROR_DOWN_TURN_RIGHT  ) { move_direction = Direction.LEFT;  turnRight(); }
-        }        
-
+               if ( cur_map_char == CHAR_MIRROR_DOWN_TURN_LEFT   ) { turnLeft();  }
+          else if ( cur_map_char == CHAR_MIRROR_DOWN_TURN_RIGHT  ) { turnRight(); }
+        }
+        
         /*
          * Update position variables
          */
@@ -1679,7 +1671,6 @@ public class AOC2026_Sneeuwvlokversneller
   }
 }
 /*
- * Test for traversing 100 times with the data point hashmap.
  * 
  * + Iteration    1   Energy Level      0   Datapoint Step     25  Leave Count   251  | Enter Row   0  L  1  R  1 | Leave Row   4  L 10  R 10 | Energy     0 +   100 =   100 
  * + Iteration    2   Energy Level    100   Datapoint Step     47  Leave Count  2505  | Enter Row   4  L 10  R 10 | Leave Row   4  L  2  R  2 | Energy     0 +     4 =     4 
