@@ -185,50 +185,18 @@ import java.util.Properties;
  * After 1,000,000,000,000,000 (1e15) exits, the particle has an energy level of 16266481.
  *                                                                               
  * What is the energy level of the particle after it has left the box for the 1,000,000,000,000,000th (1e15) time?
+ * ****.*..*
+ * 
+ * Eureka! Het is je gelukt het sneeuwatoom te simuleren! Met deze doorbraak in Kerst-technologie kunnen we een witte Kerst verwachten.
+ * 
+ * Als je wil, kun je je oplossing opsturen om kans te maken op prijzen. De leukste/slimste/meest opvallende oplossingen kunnen een prijs verwachten!
+ * 
+ * Vul het formulier in om mee te doen. 
  * 
  * 
- * Calculate Part 1 ---------------------------------------------------------------
- * 
- * /.\\\\\+/\
- * \+++\.+.\.
- * /+\\\////\
- * /+/\+\+\\\
- * ++\+/.\.\+
- * \.\/++//++
- * //.\..+/..
- * +\+++/\+/+
- * /++++/.\+/
- * //+\\.\+..
- * 
- * 
- * Step     25  Leave Count     1  | Enter Row   0  L  1  R  1 | Leave Row   4  L 10  R 10 | Energy     0 +   100 =   100 
- * Step     72  Leave Count     2  | Enter Row   4  L 10  R 10 | Leave Row   4  L  2  R  2 | Energy   100 +     4 =   104 
- * Step    119  Leave Count     3  | Enter Row   4  L  2  R  2 | Leave Row   4  L 17  R 17 | Energy   104 +   289 =   393 
- * Step    178  Leave Count     4  | Enter Row   4  L 17  R 17 | Leave Row   9  L 15  R 11 | Energy   393 +   165 =   558 
- * Step    200  Leave Count     5  | Enter Row   9  L 15  R 11 | Leave Row   9  L 23  R 19 | Energy   558 +   437 =   995 
- * Step    254  Leave Count     6  | Enter Row   9  L 23  R 19 | Leave Row   9  L 17  R  9 | Energy   995 +   153 =  1148 
- * Step    282  Leave Count     7  | Enter Row   9  L 17  R  9 | Leave Row   9  L  5  R 16 | Energy  1148 +    80 =  1228 
- * Step    342  Leave Count     8  | Enter Row   9  L  5  R 16 | Leave Row   9  L  3  R  2 | Energy  1228 +     6 =  1234 
- * Step    364  Leave Count     9  | Enter Row   9  L  3  R  2 | Leave Row   9  L 11  R 10 | Energy  1234 +   110 =  1344 
- * Step    386  Leave Count    10  | Enter Row   9  L 11  R 10 | Leave Row   9  L 19  R 18 | Energy  1344 +   342 =  1686 
- * 
- * 
- * step_count 385
- * 
- * Move 0         Move 1         Move 2         Move 3         Move 4         Move 5         Move 6         Move 7         Move 8         Move 9         Move 10 
- * >>v.>>v...     ....>>v...     ....>>v...     ..........     ..........     ..........     ..........     ..........     ..........     ..........     ..........
- * ..>>v^>>v.     .>>>v^>>v.     .>>>v^>>v.     ..........     ..........     ...>v.....     ..........     ..........     ..........     ..........     ..........
- * ....>^.v<.     .^<.>^.v<.     .^<.>^.v<.     .v<.......     ..........     ...^v.....     ..........     ..........     ..........     ..........     ..........
- * .......>v.     >>^.>v.>v.     >>^.>v.>v.     >v^.>v....     ..........     ....v<....     ..........     ....v<....     ..........     ..........     ..........
- * ........>>     ^<<<<<<.>>     ^<<<<<<.>>     ^v<<<<<...     ..........     ....v^v...     ..........     ....v^v...     ..........     ..........     ..........
- * ..........     ..>^.>^...     ..>^.>^...     .v>^.>^...     ..........     ...vv^<...     ..........     ...vv^<...     ..........     ..........     ..........
- * ..........     ..........     ..........     v<........     ..........     .>>vv.....     ..........     .>>vv^....     ..........     ..........     ..........
- * ..........     ..........     ..........     v.........     ..........     v^.vv.....     ..........     v^v<v^....     ..........     ..........     ..........
- * ..........     ..........     ..........     v>v.......     >v........     v^.>v.....     >v...v<<..     v^>>v^....     >v........     >v........     ..........
- * ..........     ..........     ..........     >>>>>>>>>>     >>>>>>>>>>     >^..>>>>>>     >>>>>>>>>>     >^..>>>>>>     >>>>>>>>>>     >>>>>>>>>>     ..........
- * 
- * Energy Level 1686
- * 
+ * ********************************************************************************************************************************************
+ * SOME DEBUG OUTPUT OF TRAVERSIONS THROUGH THE MAP (Just to get a feel for whats going on)
+ * ********************************************************************************************************************************************
  * 
  * 
  * Step    0  Row   0 Col  -1  Direction RIGHT  Input char _  MoveMapChar _  lspin  1   rspin  1  enery     0
@@ -305,7 +273,10 @@ import java.util.Properties;
  * Step   70  Row   4 Col   8  Direction RIGHT  Input char \  MoveMapChar _  lspin  2   rspin  2  enery   100
  * Step   71  Row   4 Col   9  Direction RIGHT  Input char +  MoveMapChar _  lspin  2   rspin  2  enery   100
  * 
- * ----------------------------------------------------------------------------------------------------------------------------
+ * 
+ * ********************************************************************************************************************************************
+ * FIRST 40 GENERATED MOVE MAPS FOR TEST INPUT
+ * ********************************************************************************************************************************************
  * 
  * step_count 1446
  * 
@@ -359,10 +330,54 @@ import java.util.Properties;
  * ..........     ..........     ..........     v.....>^..     ..........     vv^<<<....     ^<........     ..........     ..........     ..........
  * ..........     ..........     ..........     v>v.......     v<<..v<<..     vv...v<<..     >^........     ..........     ..........     ..........
  * ..........     ..........     ..........     >>>>>>>>>>     >>>>>>>>>>     >>>>>>>>>>     ^.........     ..........     ..........     ..........
+ *
  * 
  * 
+ * ********************************************************************************************************************************************
+ * TEST INPUT
+ * ********************************************************************************************************************************************
  * 
- * --------------------------------------------------------------------------------
+ * Calculate Part 1 ---------------------------------------------------------------
+ * 
+ * /.\\\\\+/\
+ * \+++\.+.\.
+ * /+\\\////\
+ * /+/\+\+\\\
+ * ++\+/.\.\+
+ * \.\/++//++
+ * //.\..+/..
+ * +\+++/\+/+
+ * /++++/.\+/
+ * //+\\.\+..
+ * 
+ * 
+ * Step     25  Leave Count     1  | Enter Row   0  L  1  R  1 | Leave Row   4  L 10  R 10 | Energy     0 +   100 =   100 
+ * Step     72  Leave Count     2  | Enter Row   4  L 10  R 10 | Leave Row   4  L  2  R  2 | Energy   100 +     4 =   104 
+ * Step    119  Leave Count     3  | Enter Row   4  L  2  R  2 | Leave Row   4  L 17  R 17 | Energy   104 +   289 =   393 
+ * Step    178  Leave Count     4  | Enter Row   4  L 17  R 17 | Leave Row   9  L 15  R 11 | Energy   393 +   165 =   558 
+ * Step    200  Leave Count     5  | Enter Row   9  L 15  R 11 | Leave Row   9  L 23  R 19 | Energy   558 +   437 =   995 
+ * Step    254  Leave Count     6  | Enter Row   9  L 23  R 19 | Leave Row   9  L 17  R  9 | Energy   995 +   153 =  1148 
+ * Step    282  Leave Count     7  | Enter Row   9  L 17  R  9 | Leave Row   9  L  5  R 16 | Energy  1148 +    80 =  1228 
+ * Step    342  Leave Count     8  | Enter Row   9  L  5  R 16 | Leave Row   9  L  3  R  2 | Energy  1228 +     6 =  1234 
+ * Step    364  Leave Count     9  | Enter Row   9  L  3  R  2 | Leave Row   9  L 11  R 10 | Energy  1234 +   110 =  1344 
+ * Step    386  Leave Count    10  | Enter Row   9  L 11  R 10 | Leave Row   9  L 19  R 18 | Energy  1344 +   342 =  1686 
+ * 
+ * 
+ * step_count 385
+ * 
+ * Move 0         Move 1         Move 2         Move 3         Move 4         Move 5         Move 6         Move 7         Move 8         Move 9         Move 10 
+ * >>v.>>v...     ....>>v...     ....>>v...     ..........     ..........     ..........     ..........     ..........     ..........     ..........     ..........
+ * ..>>v^>>v.     .>>>v^>>v.     .>>>v^>>v.     ..........     ..........     ...>v.....     ..........     ..........     ..........     ..........     ..........
+ * ....>^.v<.     .^<.>^.v<.     .^<.>^.v<.     .v<.......     ..........     ...^v.....     ..........     ..........     ..........     ..........     ..........
+ * .......>v.     >>^.>v.>v.     >>^.>v.>v.     >v^.>v....     ..........     ....v<....     ..........     ....v<....     ..........     ..........     ..........
+ * ........>>     ^<<<<<<.>>     ^<<<<<<.>>     ^v<<<<<...     ..........     ....v^v...     ..........     ....v^v...     ..........     ..........     ..........
+ * ..........     ..>^.>^...     ..>^.>^...     .v>^.>^...     ..........     ...vv^<...     ..........     ...vv^<...     ..........     ..........     ..........
+ * ..........     ..........     ..........     v<........     ..........     .>>vv.....     ..........     .>>vv^....     ..........     ..........     ..........
+ * ..........     ..........     ..........     v.........     ..........     v^.vv.....     ..........     v^v<v^....     ..........     ..........     ..........
+ * ..........     ..........     ..........     v>v.......     >v........     v^.>v.....     >v...v<<..     v^>>v^....     >v........     >v........     ..........
+ * ..........     ..........     ..........     >>>>>>>>>>     >>>>>>>>>>     >^..>>>>>>     >>>>>>>>>>     >^..>>>>>>     >>>>>>>>>>     >>>>>>>>>>     ..........
+ * 
+ * Energy Level 1686
  * 
  * 
  * Calculate Part 2 ---------------------------------------------------------------
@@ -417,7 +432,7 @@ import java.util.Properties;
  * BB + Iteration   37   Energy Level   6369   Datapoint Step     58  Leave Count  5386  | Enter Row   9  L  8  R  9 | Leave Row   2  L 23  R  1 | Energy     0 +    23 =    23 
  * 
  * 
- * datapoint before Step     33  Leave Count  1706  | Enter Row   2  L 23  R  1 | Leave Row   2  L 11  R 12 | Energy     0 +   132 =   132 
+ * Entry Point Before: Step     33  Leave Count  1706  | Enter Row   2  L 23  R  1 | Leave Row   2  L 11  R 12 | Energy     0 +   132 =   132 
  * 
  * v_energy_level_up_to_periodic_cycle                             4511                   4511                   4511
  * v_periodic_cycle_energy_gain                                    1881                   1881                   1881
@@ -441,8 +456,13 @@ import java.util.Properties;
  * 
  * 
  * 
- * energy_level_2  9
+ * energy_level_2  16266481
  * 
+ * 
+ * 
+ * ********************************************************************************************************************************************
+ * CURRENT REAL INPUT DATA
+ * ********************************************************************************************************************************************
  * 
  * Calculate Part 1 ---------------------------------------------------------------
  * 
@@ -457,7 +477,7 @@ import java.util.Properties;
  * BB + Iteration    5   Energy Level    649   Datapoint Step   1321  Leave Count   132  | Enter Row   0  L  5  R 11 | Leave Row  99  L  2  R  1 | Energy     0 +     2 =     2 
  * 
  * 
- * datapoint before Step   1509  Leave Count 57074  | Enter Row  99  L  2  R  1 | Leave Row   0  L  5  R 11 | Energy     0 +    55 =    55 
+ * Entry Point Before: Step   1509  Leave Count 57074  | Enter Row  99  L  2  R  1 | Leave Row   0  L  5  R 11 | Energy     0 +    55 =    55 
  * 
  * v_energy_level_up_to_periodic_cycle                              594                    594                    594
  * v_periodic_cycle_energy_gain                                      57                     57                     57
@@ -481,7 +501,7 @@ import java.util.Properties;
  * 
  * 
  * 
- * energy_level_2  9
+ * energy_level_2  77239594
  * 
  * 
  * </pre>
@@ -506,8 +526,6 @@ public class AOC2026_Sneeuwvlokversneller
 
   private static final char   CHAR_SPINNER                 = '+';
 
-  private static final char   CHAR_FREE_SPACE              = '.';
-
   private static final char   CHAR_NO_MAP                  = '_';
 
   private static final String STR_COMBINE_SPACER           = "     ";
@@ -527,28 +545,29 @@ public class AOC2026_Sneeuwvlokversneller
     var test_input = new ArrayList< String >();
 
     test_input.add( "\\./..\\." );
-    test_input.add( "......." );
-    test_input.add( "..\\...." );
-    test_input.add( "......." );
-    test_input.add( "\\..../." );
+    test_input.add( "......."   );
+    test_input.add( "..\\...."  );
+    test_input.add( "......."   );
+    test_input.add( "\\..../."  );
     //test_input.add( ".+......"  );
-    test_input.add( "...../." );
+    test_input.add( "...../."   );
 
     //calculate01( test_input, 50, true );
 
     test_input.clear();
 
     test_input.add( "/.\\\\\\\\\\+/\\" );
-    test_input.add( "\\+++\\.+.\\." );
-    test_input.add( "/+\\\\\\////\\" );
-    test_input.add( "/+/\\+\\+\\\\\\" );
-    test_input.add( "++\\+/.\\.\\+" );
-    test_input.add( "\\.\\/++//++" );
-    test_input.add( "//.\\..+/.." );
-    test_input.add( "+\\+++/\\+/+" );
-    test_input.add( "/++++/.\\+/" );
-    test_input.add( "//+\\\\.\\+.." );
+    test_input.add( "\\+++\\.+.\\."    );
+    test_input.add( "/+\\\\\\////\\"   );
+    test_input.add( "/+/\\+\\+\\\\\\"  );
+    test_input.add( "++\\+/.\\.\\+"    );
+    test_input.add( "\\.\\/++//++"     );
+    test_input.add( "//.\\..+/.."      );
+    test_input.add( "+\\+++/\\+/+"     );
+    test_input.add( "/++++/.\\+/"      );
+    test_input.add( "//+\\\\.\\+.."    );
 
+    calculate01( test_input, -1, true );
     calculate02( test_input, -1, true );
 
     test_input.clear();
@@ -625,7 +644,7 @@ public class AOC2026_Sneeuwvlokversneller
     int max_step_count = pDefaultMaxSteps > 10 ? pDefaultMaxSteps : 30_000;
 
     int count_exit_box = 0;
-    int step_count = 0;
+    int step_count     = 0;
 
     for ( step_count = 0; step_count < max_step_count; step_count++ )
     {
@@ -636,12 +655,12 @@ public class AOC2026_Sneeuwvlokversneller
 
     if ( pKnzDebug )
     {
-    	wl( "" );   
-	    wl( snow_flake_1.getStringDataPoints() );
-	    wl( "" );
-	    wl( "step_count " + step_count );
-	    wl( "" );    
-	    wl( snow_flake_1.getStringMoveMaps( 0, 10 ) );
+	  	wl( "" );   
+		wl( snow_flake_1.getStringDataPoints() );
+		wl( "" );
+		wl( "step_count " + step_count );
+		wl( "" );    
+		wl( snow_flake_1.getStringMoveMaps( 0, 10 ) );
     }
     
     wl( "" );
@@ -1021,26 +1040,6 @@ public class AOC2026_Sneeuwvlokversneller
       cur_r_spin = ( cur_r_spin % 23 ) + 1;
     }
 
-//    private void turnLeft()
-//    {
-//           if ( move_direction == Direction.LEFT  ) { move_direction = Direction.DOWN;  }
-//      else if ( move_direction == Direction.RIGHT ) { move_direction = Direction.UP;    }
-//      else if ( move_direction == Direction.DOWN  ) { move_direction = Direction.RIGHT; }
-//      else if ( move_direction == Direction.UP    ) { move_direction = Direction.LEFT;  }
-//
-//      cur_l_spin = ( cur_l_spin % 23 ) + 1;
-//    }
-//
-//    private void turnRight()
-//    {
-//           if ( move_direction == Direction.LEFT  ) { move_direction = Direction.UP;    }
-//      else if ( move_direction == Direction.RIGHT ) { move_direction = Direction.DOWN;  }
-//      else if ( move_direction == Direction.DOWN  ) { move_direction = Direction.LEFT;  }
-//      else if ( move_direction == Direction.UP    ) { move_direction = Direction.RIGHT; }
-//
-//      cur_r_spin = ( cur_r_spin % 23 ) + 1;
-//    }
-
     private void updateEnergyLevel()
     {
       /*
@@ -1157,14 +1156,23 @@ public class AOC2026_Sneeuwvlokversneller
 
       hash_map_prop.setProperty( data_point_key_hashmap, "0" );
 
+      /*
+       * Set the given start values
+       */
       int my_row = pStartRow;
       int my_lspin = pStartLSpin;
       int my_rspin = pStartRSpin;
 
-      int my_step_count = 0;
+      /*
+       * Start value for the energy level is 0
+       */
       int my_energy_level = 0;
+      
       int iteration_nr = 0;
 
+      /*
+       * Check for maximum iteration count... prevent some endless loop
+       */
       while ( iteration_nr < pIterationCount )
       {
         iteration_nr++;
@@ -1191,103 +1199,14 @@ public class AOC2026_Sneeuwvlokversneller
           /*
            * Take the values from the stored DataPoint instance.
            * 
-           * The step counter is increased by the number of steps.
-           * 
            * The energy level is increased by the save energy gain.
            */
-          my_step_count += data_point_inst.step;
-
           my_energy_level += data_point_inst.getEnergyGain();
 
-          my_row = data_point_inst.leaveRowNr;
+          my_row   = data_point_inst.leaveRowNr;
           my_lspin = data_point_inst.leaveLSpin;
           my_rspin = data_point_inst.leaveRSpin;
 
-          /*
- * 
- * Calculate Part 2 ---------------------------------------------------------------
- * 
- * /.\\\\\+/\
- * \+++\.+.\.
- * /+\\\////\
- * /+/\+\+\\\
- * ++\+/.\.\+
- * \.\/++//++
- * //.\..+/..
- * +\+++/\+/+
- * /++++/.\+/
- * //+\\.\+..
- * 
- * BB + Iteration    1   Energy Level      0   Datapoint Step     25  Leave Count    26  | Enter Row   0  L  1  R  1 | Leave Row   4  L 10  R 10 | Energy     0 +   100 =   100 
- * BB + Iteration    2   Energy Level    100   Datapoint Step     47  Leave Count  2555  | Enter Row   4  L 10  R 10 | Leave Row   4  L  2  R  2 | Energy     0 +     4 =     4 
- * BB + Iteration    3   Energy Level    104   Datapoint Step     47  Leave Count  2355  | Enter Row   4  L  2  R  2 | Leave Row   4  L 17  R 17 | Energy     0 +   289 =   289 
- * BB + Iteration    4   Energy Level    393   Datapoint Step     59  Leave Count  2730  | Enter Row   4  L 17  R 17 | Leave Row   9  L 15  R 11 | Energy     0 +   165 =   165 
- * BB + Iteration    5   Energy Level    558   Datapoint Step     22  Leave Count  5556  | Enter Row   9  L 15  R 11 | Leave Row   9  L 23  R 19 | Energy     0 +   437 =   437 
- * BB + Iteration    6   Energy Level    995   Datapoint Step     54  Leave Count  5756  | Enter Row   9  L 23  R 19 | Leave Row   9  L 17  R  9 | Energy     0 +   153 =   153 
- * BB + Iteration    7   Energy Level   1148   Datapoint Step     28  Leave Count  5602  | Enter Row   9  L 17  R  9 | Leave Row   9  L  5  R 16 | Energy     0 +    80 =    80 
- * BB + Iteration    8   Energy Level   1228   Datapoint Step     60  Leave Count  5321  | Enter Row   9  L  5  R 16 | Leave Row   9  L  3  R  2 | Energy     0 +     6 =     6 
- * BB + Iteration    9   Energy Level   1234   Datapoint Step     22  Leave Count  5259  | Enter Row   9  L  3  R  2 | Leave Row   9  L 11  R 10 | Energy     0 +   110 =   110 
- * BB + Iteration   10   Energy Level   1344   Datapoint Step     22  Leave Count  5459  | Enter Row   9  L 11  R 10 | Leave Row   9  L 19  R 18 | Energy     0 +   342 =   342 
- * BB + Iteration   11   Energy Level   1686   Datapoint Step     22  Leave Count  5659  | Enter Row   9  L 19  R 18 | Leave Row   9  L  4  R  3 | Energy     0 +    12 =    12 
- * BB + Iteration   12   Energy Level   1698   Datapoint Step     22  Leave Count  5284  | Enter Row   9  L  4  R  3 | Leave Row   9  L 12  R 11 | Energy     0 +   132 =   132 
- * BB + Iteration   13   Energy Level   1830   Datapoint Step     22  Leave Count  5484  | Enter Row   9  L 12  R 11 | Leave Row   9  L 20  R 19 | Energy     0 +   380 =   380 
- * BB + Iteration   14   Energy Level   2210   Datapoint Step     22  Leave Count  5684  | Enter Row   9  L 20  R 19 | Leave Row   9  L  5  R  4 | Energy     0 +    20 =    20 
- * BB + Iteration   15   Energy Level   2230   Datapoint Step     22  Leave Count  5309  | Enter Row   9  L  5  R  4 | Leave Row   9  L 13  R 12 | Energy     0 +   156 =   156 
- * BB + Iteration   16   Energy Level   2386   Datapoint Step     22  Leave Count  5509  | Enter Row   9  L 13  R 12 | Leave Row   9  L 21  R 20 | Energy     0 +   420 =   420 
- * BB + Iteration   17   Energy Level   2806   Datapoint Step     29  Leave Count  5709  | Enter Row   9  L 21  R 20 | Leave Row   9  L  9  R  4 | Energy     0 +    36 =    36 
- * BB + Iteration   18   Energy Level   2842   Datapoint Step     22  Leave Count  5405  | Enter Row   9  L  9  R  4 | Leave Row   9  L 17  R 12 | Energy     0 +   204 =   204 
- * BB + Iteration   19   Energy Level   3046   Datapoint Step     28  Leave Count  5605  | Enter Row   9  L 17  R 12 | Leave Row   9  L  5  R 19 | Energy     0 +    95 =    95 
- * BB + Iteration   20   Energy Level   3141   Datapoint Step     54  Leave Count  5324  | Enter Row   9  L  5  R 19 | Leave Row   9  L 22  R  9 | Energy     0 +   198 =   198 
- * BB + Iteration   21   Energy Level   3339   Datapoint Step     35  Leave Count  5722  | Enter Row   9  L 22  R  9 | Leave Row   9  L 13  R 15 | Energy     0 +   195 =   195 
- * BB + Iteration   22   Energy Level   3534   Datapoint Step     44  Leave Count  5512  | Enter Row   9  L 13  R 15 | Leave Row   9  L  6  R 23 | Energy     0 +   138 =   138 
- * BB + Iteration   23   Energy Level   3672   Datapoint Step     22  Leave Count  5352  | Enter Row   9  L  6  R 23 | Leave Row   9  L 14  R  8 | Energy     0 +   112 =   112 
- * BB + Iteration   24   Energy Level   3784   Datapoint Step     22  Leave Count  5529  | Enter Row   9  L 14  R  8 | Leave Row   9  L 22  R 16 | Energy     0 +   352 =   352 
- * BB + Iteration   25   Energy Level   4136   Datapoint Step     35  Leave Count  5729  | Enter Row   9  L 22  R 16 | Leave Row   9  L 13  R 22 | Energy     0 +   286 =   286 
- * BB + Iteration   26   Energy Level   4422   Datapoint Step     48  Leave Count  5519  | Enter Row   9  L 13  R 22 | Leave Row   9  L  6  R 11 | Energy     0 +    66 =    66 
- * BB + Iteration   27   Energy Level   4488   Datapoint Step     51  Leave Count  5340  | Enter Row   9  L  6  R 11 | Leave Row   2  L 23  R  1 | Energy     0 +    23 =    23 
- * BB + Iteration   28   Energy Level   4511   Datapoint Step     33  Leave Count  1706  | Enter Row   2  L 23  R  1 | Leave Row   2  L 11  R 12 | Energy     0 +   132 =   132 
- * BB + Iteration   29   Energy Level   4643   Datapoint Step     33  Leave Count  1429  | Enter Row   2  L 11  R 12 | Leave Row   2  L 22  R 23 | Energy     0 +   506 =   506 
- * BB + Iteration   30   Energy Level   5149   Datapoint Step     33  Leave Count  1704  | Enter Row   2  L 22  R 23 | Leave Row   2  L 10  R 11 | Energy     0 +   110 =   110 
- * BB + Iteration   31   Energy Level   5259   Datapoint Step     33  Leave Count  1404  | Enter Row   2  L 10  R 11 | Leave Row   2  L 21  R 22 | Energy     0 +   462 =   462 
- * BB + Iteration   32   Energy Level   5721   Datapoint Step     38  Leave Count  1679  | Enter Row   2  L 21  R 22 | Leave Row   2  L  6  R 15 | Energy     0 +    90 =    90 
- * BB + Iteration   33   Energy Level   5811   Datapoint Step     33  Leave Count  1312  | Enter Row   2  L  6  R 15 | Leave Row   2  L 17  R  3 | Energy     0 +    51 =    51 
- * BB + Iteration   34   Energy Level   5862   Datapoint Step     84  Leave Count  1564  | Enter Row   2  L 17  R  3 | Leave Row   9  L 21  R 11 | Energy     0 +   231 =   231 
- * BB + Iteration   35   Energy Level   6093   Datapoint Step     35  Leave Count  5700  | Enter Row   9  L 21  R 11 | Leave Row   9  L 12  R 17 | Energy     0 +   204 =   204 
- * BB + Iteration   36   Energy Level   6297   Datapoint Step     60  Leave Count  5490  | Enter Row   9  L 12  R 17 | Leave Row   9  L  8  R  9 | Energy     0 +    72 =    72 
- * BB + Iteration   37   Energy Level   6369   Datapoint Step     58  Leave Count  5386  | Enter Row   9  L  8  R  9 | Leave Row   2  L 23  R  1 | Energy     0 +    23 =    23 
- * 
- * 
- * datapoint before Step     33  Leave Count  1706  | Enter Row   2  L 23  R  1 | Leave Row   2  L 11  R 12 | Energy     0 +   132 =   132 
- * 
- * v_energy_level_up_to_periodic_cycle                             4511                   4511                   4511
- * v_periodic_cycle_energy_gain                                    1881                   1881                   1881
- * v_periodic_cycle_leave_count_start                                27                     27                     27
- * v_periodic_cycle_leave_count_end                                  37                     37                     37
- * v_periodic_cycle_length                                           10                     10                     10
- * 
- * v_target_leave_count_number                                     1000             1000000000       1000000000000000
- * v_target_leave_count_left                                        973              999999973        999999999999973
- * v_target_leave_count_periodic_cycles_rest                          3                      3                      3
- * v_target_leave_count_periodic_cycles_full                         97               99999997         99999999999997
- * 
- * v_energy_gain_periodic_cycles_full                            182457           188099994357     188099999999994357
- * 
- * v_energy_level_up_to_periodic_cycle_end                       186968           188099998868     188099999999998868
- * v_periodic_cycle_rest_iteration_nr                                30                     30                     30
- * v_fraction_energy_level_periodic_cycle                          5259                   5259                   5259
- * v_fraction_energy_level_gain                                     748                    748                    748
- * v_energy_level_target_leave_count                             187716           188099999616     188099999999999616
- * 
- * 
- * After 1,000 exits, the particle has an energy level of 187716.
- * 
- * After 1,000,000,000 (1e9) exits, the particle has an energy level of 91318609.
- * 
- * After 1,000,000,000,000,000 (1e15) exits, the particle has an energy level of 16266481.
- * 
- * energy_level_2  9
- * 
-           */
           /*
            * Get the next hashmap key from the datapoint.
            * The next key consist of the leave values from the current data point.
@@ -1317,47 +1236,28 @@ public class AOC2026_Sneeuwvlokversneller
 
             wl( "" );
             wl( "" );
-            wl( "datapoint before " + data_point_inst_before.toString() );
+            wl( "Entry Point Before: " + data_point_inst_before.toString() );
             wl( "" );
 
             long iteration_count_old = Long.parseLong( hash_map_prop.getProperty( data_point_key_hashmap + "iteration", "0" ) );
 
             long energy_level_old = Long.parseLong( "" + periodic_key_stored_energy_level );
 
-            long energy_gain = my_energy_level - energy_level_old;
-
-
-            
-            // public long calcVWerte( long pIterationCountOld, long pEnergyLevelOld, long pIterationCountCur, long pEnergyLevelCur, long pTargetExitCount, Properties pValues )
-
             long[] target_exit_debug = { 1_000, 1_000_000_000, TARGET_EXIT_COUNT };
+            
+            long last_value = 0;
 
         	for ( int cur_target_exit = 0; cur_target_exit < target_exit_debug.length; cur_target_exit++)
         	{
-        		calcVWerteBD( iteration_count_old, energy_level_old, iteration_nr, my_energy_level, target_exit_debug[ cur_target_exit ], hash_map_prop );
+        		last_value = calculateExitValues( iteration_count_old, energy_level_old, iteration_nr, my_energy_level, target_exit_debug[ cur_target_exit ], hash_map_prop );
         	}
-            
+
+        	/*
+        	 * Create a overview for all target exits, for the periodic values
+        	 */
             wl( getDebugValues( hash_map_prop, target_exit_debug ) );
 
-
-//            for ( int p1 = (int) v_periodic_cycle_leave_count_start; p1 <= v_periodic_cycle_leave_count_end; p1++ )
-//            {
-//              wl( String.format( ( 20 + p1 ) + ". Energy Level Iteration %3d                %s", p1, hash_map_prop.getProperty( "iteration_" + p1 + "_energy_level", "---" ) ) );
-//            }
-
-            /*
-             * Restore the only prop for the periodic key.
-             * (otherwise, every datapoint would be found, 
-             *  we are only interested in the periodic one)
-             */
-            hash_map_prop.setProperty( data_point_key_hashmap, "" + periodic_key_stored_energy_level );
-
-            /*
-             * 
-             */
-
-
-            return 9;
+            return last_value;
           }
         }
       }
@@ -1365,32 +1265,30 @@ public class AOC2026_Sneeuwvlokversneller
       return my_energy_level;
     }
 
-
-
 	public String getDebugValues(Properties pProperties, long[] pTargetValues) 
 	{
 		var str_result = new StringBuilder();
 
-		str_result.append(getValueString(pProperties, "v_energy_level_up_to_periodic_cycle", pTargetValues));
-		str_result.append(getValueString(pProperties, "v_periodic_cycle_energy_gain", pTargetValues));
-		str_result.append(getValueString(pProperties, "v_periodic_cycle_leave_count_start", pTargetValues));
-		str_result.append(getValueString(pProperties, "v_periodic_cycle_leave_count_end", pTargetValues));
-		str_result.append(getValueString(pProperties, "v_periodic_cycle_length", pTargetValues));
-		str_result.append( "\n" );
-		str_result.append(getValueString(pProperties, "v_target_leave_count_number", pTargetValues));
-		str_result.append(getValueString(pProperties, "v_target_leave_count_left", pTargetValues));
-		str_result.append(getValueString(pProperties, "v_target_leave_count_periodic_cycles_rest", pTargetValues));
-		str_result.append(getValueString(pProperties, "v_target_leave_count_periodic_cycles_full", pTargetValues));
-		str_result.append( "\n" );
-		str_result.append(getValueString(pProperties, "v_energy_gain_periodic_cycles_full", pTargetValues));
-		str_result.append( "\n" );
-		str_result.append(getValueString(pProperties, "v_energy_level_up_to_periodic_cycle_end", pTargetValues));
-		str_result.append(getValueString(pProperties, "v_periodic_cycle_rest_iteration_nr", pTargetValues));
-		str_result.append(getValueString(pProperties, "v_fraction_energy_level_periodic_cycle", pTargetValues));
-		str_result.append(getValueString(pProperties, "v_fraction_energy_level_gain", pTargetValues));
-		str_result.append(getValueString(pProperties, "v_energy_level_target_leave_count", pTargetValues));
-		str_result.append(getValueString(pProperties, "v_energy_level_modulo", pTargetValues));
-		
+        str_result.append( getValueString(pProperties, "v_energy_level_up_to_periodic_cycle",       pTargetValues ) );
+        str_result.append( getValueString(pProperties, "v_periodic_cycle_energy_gain",              pTargetValues ) );
+        str_result.append( getValueString(pProperties, "v_periodic_cycle_leave_count_start",        pTargetValues ) );
+        str_result.append( getValueString(pProperties, "v_periodic_cycle_leave_count_end",          pTargetValues ) );
+        str_result.append( getValueString(pProperties, "v_periodic_cycle_length",                   pTargetValues ) );
+        str_result.append( "\n" );
+        str_result.append( getValueString(pProperties, "v_target_leave_count_number",               pTargetValues ) );
+        str_result.append( getValueString(pProperties, "v_target_leave_count_left",                 pTargetValues ) );
+        str_result.append( getValueString(pProperties, "v_target_leave_count_periodic_cycles_rest", pTargetValues ) );
+        str_result.append( getValueString(pProperties, "v_target_leave_count_periodic_cycles_full", pTargetValues ) );
+        str_result.append( "\n" );
+        str_result.append( getValueString(pProperties, "v_energy_gain_periodic_cycles_full",        pTargetValues ) );
+        str_result.append( "\n" );
+        str_result.append( getValueString(pProperties, "v_energy_level_up_to_periodic_cycle_end",   pTargetValues ) );
+        str_result.append( getValueString(pProperties, "v_periodic_cycle_rest_iteration_nr",        pTargetValues ) );
+        str_result.append( getValueString(pProperties, "v_fraction_energy_level_periodic_cycle",    pTargetValues ) );
+        str_result.append( getValueString(pProperties, "v_fraction_energy_level_gain",              pTargetValues ) );
+        str_result.append( getValueString(pProperties, "v_energy_level_target_leave_count",         pTargetValues ) );
+        str_result.append( getValueString(pProperties, "v_energy_level_modulo",                     pTargetValues ) );
+        
 		return str_result.toString() + "\n";
 	}
     
@@ -1410,210 +1308,138 @@ public class AOC2026_Sneeuwvlokversneller
     
     public String getValue( Properties pProperties, long pTargetExitCount, String pVariable )
     {
-       String prop_str = pProperties.getProperty( pTargetExitCount + pVariable, "0" );
-       
-       long prop_val = Long.parseLong(prop_str);
-       
-       return  String.format( " %22s", prop_str );
+       return String.format( " %22s", pProperties.getProperty( pTargetExitCount + pVariable, "0" ) );
     }
-
-    /*
-     * 
- * Calculate Part 2 ---------------------------------------------------------------
- * 
- * /.\\\\\+/\
- * \+++\.+.\.
- * /+\\\////\
- * /+/\+\+\\\
- * ++\+/.\.\+
- * \.\/++//++
- * //.\..+/..
- * +\+++/\+/+
- * /++++/.\+/
- * //+\\.\+..
- * 
- * BB + Iteration    1   Energy Level      0   Datapoint Step     25  Leave Count    26  | Enter Row   0  L  1  R  1 | Leave Row   4  L 10  R 10 | Energy     0 +   100 =   100 
- * BB + Iteration    2   Energy Level    100   Datapoint Step     47  Leave Count  2555  | Enter Row   4  L 10  R 10 | Leave Row   4  L  2  R  2 | Energy     0 +     4 =     4 
- * BB + Iteration    3   Energy Level    104   Datapoint Step     47  Leave Count  2355  | Enter Row   4  L  2  R  2 | Leave Row   4  L 17  R 17 | Energy     0 +   289 =   289 
- * BB + Iteration    4   Energy Level    393   Datapoint Step     59  Leave Count  2730  | Enter Row   4  L 17  R 17 | Leave Row   9  L 15  R 11 | Energy     0 +   165 =   165 
- * BB + Iteration    5   Energy Level    558   Datapoint Step     22  Leave Count  5556  | Enter Row   9  L 15  R 11 | Leave Row   9  L 23  R 19 | Energy     0 +   437 =   437 
- * BB + Iteration    6   Energy Level    995   Datapoint Step     54  Leave Count  5756  | Enter Row   9  L 23  R 19 | Leave Row   9  L 17  R  9 | Energy     0 +   153 =   153 
- * BB + Iteration    7   Energy Level   1148   Datapoint Step     28  Leave Count  5602  | Enter Row   9  L 17  R  9 | Leave Row   9  L  5  R 16 | Energy     0 +    80 =    80 
- * BB + Iteration    8   Energy Level   1228   Datapoint Step     60  Leave Count  5321  | Enter Row   9  L  5  R 16 | Leave Row   9  L  3  R  2 | Energy     0 +     6 =     6 
- * BB + Iteration    9   Energy Level   1234   Datapoint Step     22  Leave Count  5259  | Enter Row   9  L  3  R  2 | Leave Row   9  L 11  R 10 | Energy     0 +   110 =   110 
- * BB + Iteration   10   Energy Level   1344   Datapoint Step     22  Leave Count  5459  | Enter Row   9  L 11  R 10 | Leave Row   9  L 19  R 18 | Energy     0 +   342 =   342 
- * BB + Iteration   11   Energy Level   1686   Datapoint Step     22  Leave Count  5659  | Enter Row   9  L 19  R 18 | Leave Row   9  L  4  R  3 | Energy     0 +    12 =    12 
- * BB + Iteration   12   Energy Level   1698   Datapoint Step     22  Leave Count  5284  | Enter Row   9  L  4  R  3 | Leave Row   9  L 12  R 11 | Energy     0 +   132 =   132 
- * BB + Iteration   13   Energy Level   1830   Datapoint Step     22  Leave Count  5484  | Enter Row   9  L 12  R 11 | Leave Row   9  L 20  R 19 | Energy     0 +   380 =   380 
- * BB + Iteration   14   Energy Level   2210   Datapoint Step     22  Leave Count  5684  | Enter Row   9  L 20  R 19 | Leave Row   9  L  5  R  4 | Energy     0 +    20 =    20 
- * BB + Iteration   15   Energy Level   2230   Datapoint Step     22  Leave Count  5309  | Enter Row   9  L  5  R  4 | Leave Row   9  L 13  R 12 | Energy     0 +   156 =   156 
- * BB + Iteration   16   Energy Level   2386   Datapoint Step     22  Leave Count  5509  | Enter Row   9  L 13  R 12 | Leave Row   9  L 21  R 20 | Energy     0 +   420 =   420 
- * BB + Iteration   17   Energy Level   2806   Datapoint Step     29  Leave Count  5709  | Enter Row   9  L 21  R 20 | Leave Row   9  L  9  R  4 | Energy     0 +    36 =    36 
- * BB + Iteration   18   Energy Level   2842   Datapoint Step     22  Leave Count  5405  | Enter Row   9  L  9  R  4 | Leave Row   9  L 17  R 12 | Energy     0 +   204 =   204 
- * BB + Iteration   19   Energy Level   3046   Datapoint Step     28  Leave Count  5605  | Enter Row   9  L 17  R 12 | Leave Row   9  L  5  R 19 | Energy     0 +    95 =    95 
- * BB + Iteration   20   Energy Level   3141   Datapoint Step     54  Leave Count  5324  | Enter Row   9  L  5  R 19 | Leave Row   9  L 22  R  9 | Energy     0 +   198 =   198 
- * BB + Iteration   21   Energy Level   3339   Datapoint Step     35  Leave Count  5722  | Enter Row   9  L 22  R  9 | Leave Row   9  L 13  R 15 | Energy     0 +   195 =   195 
- * BB + Iteration   22   Energy Level   3534   Datapoint Step     44  Leave Count  5512  | Enter Row   9  L 13  R 15 | Leave Row   9  L  6  R 23 | Energy     0 +   138 =   138 
- * BB + Iteration   23   Energy Level   3672   Datapoint Step     22  Leave Count  5352  | Enter Row   9  L  6  R 23 | Leave Row   9  L 14  R  8 | Energy     0 +   112 =   112 
- * BB + Iteration   24   Energy Level   3784   Datapoint Step     22  Leave Count  5529  | Enter Row   9  L 14  R  8 | Leave Row   9  L 22  R 16 | Energy     0 +   352 =   352 
- * BB + Iteration   25   Energy Level   4136   Datapoint Step     35  Leave Count  5729  | Enter Row   9  L 22  R 16 | Leave Row   9  L 13  R 22 | Energy     0 +   286 =   286 
- * BB + Iteration   26   Energy Level   4422   Datapoint Step     48  Leave Count  5519  | Enter Row   9  L 13  R 22 | Leave Row   9  L  6  R 11 | Energy     0 +    66 =    66 
- * BB + Iteration   27   Energy Level   4488   Datapoint Step     51  Leave Count  5340  | Enter Row   9  L  6  R 11 | Leave Row   2  L 23  R  1 | Energy     0 +    23 =    23 
- * BB + Iteration   28   Energy Level   4511   Datapoint Step     33  Leave Count  1706  | Enter Row   2  L 23  R  1 | Leave Row   2  L 11  R 12 | Energy     0 +   132 =   132 
- * BB + Iteration   29   Energy Level   4643   Datapoint Step     33  Leave Count  1429  | Enter Row   2  L 11  R 12 | Leave Row   2  L 22  R 23 | Energy     0 +   506 =   506 
- * BB + Iteration   30   Energy Level   5149   Datapoint Step     33  Leave Count  1704  | Enter Row   2  L 22  R 23 | Leave Row   2  L 10  R 11 | Energy     0 +   110 =   110 
- * BB + Iteration   31   Energy Level   5259   Datapoint Step     33  Leave Count  1404  | Enter Row   2  L 10  R 11 | Leave Row   2  L 21  R 22 | Energy     0 +   462 =   462 
- * BB + Iteration   32   Energy Level   5721   Datapoint Step     38  Leave Count  1679  | Enter Row   2  L 21  R 22 | Leave Row   2  L  6  R 15 | Energy     0 +    90 =    90 
- * BB + Iteration   33   Energy Level   5811   Datapoint Step     33  Leave Count  1312  | Enter Row   2  L  6  R 15 | Leave Row   2  L 17  R  3 | Energy     0 +    51 =    51 
- * BB + Iteration   34   Energy Level   5862   Datapoint Step     84  Leave Count  1564  | Enter Row   2  L 17  R  3 | Leave Row   9  L 21  R 11 | Energy     0 +   231 =   231 
- * BB + Iteration   35   Energy Level   6093   Datapoint Step     35  Leave Count  5700  | Enter Row   9  L 21  R 11 | Leave Row   9  L 12  R 17 | Energy     0 +   204 =   204 
- * BB + Iteration   36   Energy Level   6297   Datapoint Step     60  Leave Count  5490  | Enter Row   9  L 12  R 17 | Leave Row   9  L  8  R  9 | Energy     0 +    72 =    72 
- * BB + Iteration   37   Energy Level   6369   Datapoint Step     58  Leave Count  5386  | Enter Row   9  L  8  R  9 | Leave Row   2  L 23  R  1 | Energy     0 +    23 =    23 
- * 
- * 
- * datapoint before Step     33  Leave Count  1706  | Enter Row   2  L 23  R  1 | Leave Row   2  L 11  R 12 | Energy     0 +   132 =   132 
- * 
- * v_energy_level_up_to_periodic_cycle                             4511                   4511                   4511
- * v_periodic_cycle_energy_gain                                    1881                   1881                   1881
- * v_periodic_cycle_leave_count_start                                27                     27                     27
- * v_periodic_cycle_leave_count_end                                  37                     37                     37
- * v_periodic_cycle_length                                           10                     10                     10
- * 
- * v_target_leave_count_number                                     1000             1000000000       1000000000000000
- * v_target_leave_count_left                                        973              999999973        999999999999973
- * v_target_leave_count_periodic_cycles_rest                          3                      3                      3
- * v_target_leave_count_periodic_cycles_full                         97               99999997         99999999999997
- * 
- * v_energy_gain_periodic_cycles_full                            182457           188099994357     188099999999994357
- * 
- * v_energy_level_up_to_periodic_cycle_end                       186968           188099998868     188099999999998868
- * v_periodic_cycle_rest_iteration_nr                                30                     30                     30
- * v_fraction_energy_level_periodic_cycle                          5259                   5259                   5259
- * v_fraction_energy_level_gain                                     748                    748                    748
- * v_energy_level_target_leave_count                             187716           188099999616     188099999999999616
- * 
-     */
-
     
-    
-    
-    public long calcVWerteBD( long pIterationCountOld, long pEnergyLevelOld, long pIterationCountCur, long pEnergyLevelCur, long pTargetExitCount, Properties pValues )
+    public long calculateExitValues( long pIterationCountOld, long pEnergyLevelOld, long pIterationCountCur, long pEnergyLevelCur, long pTargetExitCount, Properties pValues )
     {
-        /*
-         * Energy level up to the start of the periodic cycle.
-         * What energy level is achieved up to that point
-         */
-        long v_energy_level_up_to_periodic_cycle = pEnergyLevelOld;
-        
-        long v_energy_level_cur = pEnergyLevelCur;
-        
-        /*
-         * The gain in energy level in one periodic cycle.
-         * This value is constant.
-         */
-        long v_periodic_cycle_energy_gain = v_energy_level_cur - v_energy_level_up_to_periodic_cycle;
-
-        /*
-         * At what leave count does the periodic cylcle start
-         */
-        long v_periodic_cycle_leave_count_start = pIterationCountOld;
-
-        /*
-         * At what leave count does the periodic cycle end.
-         */
-        long v_periodic_cycle_leave_count_end = pIterationCountCur;
-
-        /*
-         * Calculate the periodic length.
-         * The number of leave counts between cycle start and cycle end
-         */
-        long v_periodic_cycle_length = v_periodic_cycle_leave_count_end - v_periodic_cycle_leave_count_start;
-
-        /*
-         * Save the Target Exit count
-         */
-        long v_target_leave_count_number = pTargetExitCount;
-        
-        /*
-         * Calculate the numer of remaining exit counts.
-         * The number of exit counts up to the periodic start is subtracted from the target number. 
-         */
-        long v_target_leave_count_left = v_target_leave_count_number - v_periodic_cycle_leave_count_start;
-
-        /*
-         * Calculate the full periodic cycles in the remaining exit counts.
-         */
-        long v_target_leave_count_periodic_cycles_full = v_target_leave_count_left / v_periodic_cycle_length;
-                
-        /*
-         * Calculate the steps int the periodic cycle for the non full periodic cycle 
-         */        
-        long v_target_leave_count_periodic_cycles_rest = v_target_leave_count_left % v_periodic_cycle_length;
-
-        /*
-         * Calculate the energy level gain for all full periodic cycles 
-         */
-        long v_energy_gain_periodic_cycles_full = v_target_leave_count_periodic_cycles_full * v_periodic_cycle_energy_gain;
-                
-        /*
-         * Calculate the energy level up to the end of all full periodic cycles 
-         */
-        long v_energy_level_up_to_periodic_cycle_end = v_energy_gain_periodic_cycles_full + v_energy_level_up_to_periodic_cycle;
-
-        /*
-         * Calculate the index for the rest periodic cycle energy gain. (... if that makes sense)
-         * 
-         * To calculate the energy level gain up to the target exit count, the 
-         * algorithm has to know the energy level gain in the periodic cycle.
-         * 
-         * Each iteration stores the current energy_level in the properties.
-         * 
-         *     "iteration_" + iteration_nr + "_energy_level"
-         *     
-         * The goal ist not to calculate the gain in energy level in the full 
-         * periodic cycle, but in between the cycle.
-         */
-        long v_periodic_cycle_rest_iteration_nr = v_periodic_cycle_leave_count_start + v_target_leave_count_periodic_cycles_rest;
-
-        /*
-         * Get the energy level at the remainder part for the fraction part
-         */
-        long v_fraction_energy_level_periodic_cycle = Long.parseLong( pValues.getProperty( "iteration_" + v_periodic_cycle_rest_iteration_nr + "_energy_level", "0" ) );
-
-        /*
-         * Calculate the energy level gain from the start of the periodic cycle
-         * to the fraction part.
-         */
-        long v_fraction_energy_level_gain = v_fraction_energy_level_periodic_cycle - v_energy_level_up_to_periodic_cycle;
-
-        /*
-         * Add the sums together to receive the end result.
-         */
-        long v_energy_level_target_leave_count = v_energy_level_up_to_periodic_cycle_end + v_fraction_energy_level_gain;
-    	
-        
-        long v_energy_level_modulo  = v_energy_level_target_leave_count % 94905947;
-        
-        
-        pValues.setProperty( pTargetExitCount + "v_energy_level_up_to_periodic_cycle", "" + v_energy_level_up_to_periodic_cycle );
-        pValues.setProperty( pTargetExitCount + "v_periodic_cycle_energy_gain", "" + v_periodic_cycle_energy_gain );
-        pValues.setProperty( pTargetExitCount + "v_periodic_cycle_leave_count_start", "" + v_periodic_cycle_leave_count_start );
-        pValues.setProperty( pTargetExitCount + "v_periodic_cycle_leave_count_end", "" + v_periodic_cycle_leave_count_end );
-        pValues.setProperty( pTargetExitCount + "v_periodic_cycle_length", "" + v_periodic_cycle_length );
-        pValues.setProperty( pTargetExitCount + "v_target_leave_count_number", "" + v_target_leave_count_number );
-        pValues.setProperty( pTargetExitCount + "v_target_leave_count_left", "" + v_target_leave_count_left );
+		/*
+		 * Energy level up to the start of the periodic cycle.
+		 * What energy level is achieved up to that point
+		 */
+		long v_energy_level_up_to_periodic_cycle = pEnergyLevelOld;
+		
+		long v_energy_level_cur = pEnergyLevelCur;
+		
+		/*
+		 * The gain in energy level in one periodic cycle.
+		 * This value is constant.
+		 */
+		long v_periodic_cycle_energy_gain = v_energy_level_cur - v_energy_level_up_to_periodic_cycle;
+		
+		/*
+		 * At what leave count does the periodic cylcle start
+		 */
+		long v_periodic_cycle_leave_count_start = pIterationCountOld;
+		
+		/*
+		 * At what leave count does the periodic cycle end.
+		 */
+		long v_periodic_cycle_leave_count_end = pIterationCountCur;
+		
+		/*
+		 * Calculate the periodic length.
+		 * The number of leave counts between cycle start and cycle end
+		 */
+		long v_periodic_cycle_length = v_periodic_cycle_leave_count_end - v_periodic_cycle_leave_count_start;
+		
+		/*
+		 * Save the Target Exit count
+		 */
+		long v_target_leave_count_number = pTargetExitCount;
+		
+		/*
+		 * Calculate the numer of remaining exit counts.
+		 * The number of exit counts up to the periodic start is subtracted from the target number. 
+		 */
+		long v_target_leave_count_left = v_target_leave_count_number - v_periodic_cycle_leave_count_start;
+		
+		/*
+		 * Calculate the full periodic cycles in the remaining exit counts.
+		 */
+		long v_target_leave_count_periodic_cycles_full = v_target_leave_count_left / v_periodic_cycle_length;
+		        
+		/*
+		 * Calculate the steps int the periodic cycle for the non full periodic cycle 
+		 */        
+		long v_target_leave_count_periodic_cycles_rest = v_target_leave_count_left % v_periodic_cycle_length;
+		
+		/*
+		 * Calculate the energy level gain for all full periodic cycles 
+		 */
+		long v_energy_gain_periodic_cycles_full = v_target_leave_count_periodic_cycles_full * v_periodic_cycle_energy_gain;
+		        
+		/*
+		 * Calculate the energy level up to the end of all full periodic cycles 
+		 */
+		long v_energy_level_up_to_periodic_cycle_end = v_energy_gain_periodic_cycles_full + v_energy_level_up_to_periodic_cycle;
+		
+		/*
+		 * Calculate the index for the rest periodic cycle energy gain. (... if that makes sense)
+		 * 
+		 * To calculate the energy level gain up to the target exit count, the 
+		 * algorithm has to know the energy level gain in the periodic cycle.
+		 * 
+		 * Each iteration stores the current energy_level in the properties.
+		 * 
+		 *     "iteration_" + iteration_nr + "_energy_level"
+		 *     
+		 * The goal ist not to calculate the gain in energy level in the full 
+		 * periodic cycle, but in between the cycle.
+		 */
+		long v_periodic_cycle_rest_iteration_nr = v_periodic_cycle_leave_count_start + v_target_leave_count_periodic_cycles_rest;
+		
+		/*
+		 * Get the energy level at the remainder part for the fraction part
+		 */
+		long v_fraction_energy_level_periodic_cycle = Long.parseLong( pValues.getProperty( "iteration_" + v_periodic_cycle_rest_iteration_nr + "_energy_level", "0" ) );
+		
+		/*
+		 * Calculate the energy level gain from the start of the periodic cycle
+		 * to the fraction part.
+		 */
+		long v_fraction_energy_level_gain = v_fraction_energy_level_periodic_cycle - v_energy_level_up_to_periodic_cycle;
+		
+		/*
+		 * Add the sums together to receive the end result.
+		 */
+		long v_energy_level_target_leave_count = v_energy_level_up_to_periodic_cycle_end + v_fraction_energy_level_gain;
+		
+		/*
+		 * The last step is to modulo the whole energy level.
+		 * 
+		 * MAIN ASPECT
+		 * The energy gains up to the periodic cycle are less than the modulo value of 94905947.
+		 * If you add up millions of those energy gains, the resulting energy level will be greater 
+		 * than the modulo value.
+		 * 
+		 * For the example with 1000 exit counts, the energy level is less than the modulo value.
+		 * Hence you will get a valid result without a modulo operation.
+		 */
+		long v_energy_level_modulo  = v_energy_level_target_leave_count % 94905947;
+		
+		/*
+		 * Store the Values for the current target exit count in the properties.
+		 * For building the debug overview.
+		 */
+        pValues.setProperty( pTargetExitCount + "v_energy_level_up_to_periodic_cycle",       "" + v_energy_level_up_to_periodic_cycle       );
+        pValues.setProperty( pTargetExitCount + "v_periodic_cycle_energy_gain",              "" + v_periodic_cycle_energy_gain              );
+        pValues.setProperty( pTargetExitCount + "v_periodic_cycle_leave_count_start",        "" + v_periodic_cycle_leave_count_start        );
+        pValues.setProperty( pTargetExitCount + "v_periodic_cycle_leave_count_end",          "" + v_periodic_cycle_leave_count_end          );
+        pValues.setProperty( pTargetExitCount + "v_periodic_cycle_length",                   "" + v_periodic_cycle_length                   );
+        pValues.setProperty( pTargetExitCount + "v_target_leave_count_number",               "" + v_target_leave_count_number               );
+        pValues.setProperty( pTargetExitCount + "v_target_leave_count_left",                 "" + v_target_leave_count_left                 );
         pValues.setProperty( pTargetExitCount + "v_target_leave_count_periodic_cycles_rest", "" + v_target_leave_count_periodic_cycles_rest );
         pValues.setProperty( pTargetExitCount + "v_target_leave_count_periodic_cycles_full", "" + v_target_leave_count_periodic_cycles_full );
-        pValues.setProperty( pTargetExitCount + "v_energy_gain_periodic_cycles_full", "" + v_energy_gain_periodic_cycles_full );
-        pValues.setProperty( pTargetExitCount + "v_energy_level_up_to_periodic_cycle_end", "" + v_energy_level_up_to_periodic_cycle_end );
-        pValues.setProperty( pTargetExitCount + "v_periodic_cycle_rest_iteration_nr", "" + v_periodic_cycle_rest_iteration_nr );
-        pValues.setProperty( pTargetExitCount + "v_fraction_energy_level_periodic_cycle", "" + v_fraction_energy_level_periodic_cycle );
-        pValues.setProperty( pTargetExitCount + "v_fraction_energy_level_gain", "" + v_fraction_energy_level_gain );
-        pValues.setProperty( pTargetExitCount + "v_energy_level_target_leave_count", "" + v_energy_level_target_leave_count );
-        pValues.setProperty( pTargetExitCount + "v_energy_level_modulo", "" + v_energy_level_modulo );
-
-        
-        return v_energy_level_modulo;    	
+        pValues.setProperty( pTargetExitCount + "v_energy_gain_periodic_cycles_full",        "" + v_energy_gain_periodic_cycles_full        );
+        pValues.setProperty( pTargetExitCount + "v_energy_level_up_to_periodic_cycle_end",   "" + v_energy_level_up_to_periodic_cycle_end   );
+        pValues.setProperty( pTargetExitCount + "v_periodic_cycle_rest_iteration_nr",        "" + v_periodic_cycle_rest_iteration_nr        );
+        pValues.setProperty( pTargetExitCount + "v_fraction_energy_level_periodic_cycle",    "" + v_fraction_energy_level_periodic_cycle    );
+        pValues.setProperty( pTargetExitCount + "v_fraction_energy_level_gain",              "" + v_fraction_energy_level_gain              );
+        pValues.setProperty( pTargetExitCount + "v_energy_level_target_leave_count",         "" + v_energy_level_target_leave_count         );
+        pValues.setProperty( pTargetExitCount + "v_energy_level_modulo",                     "" + v_energy_level_modulo                     );
+		
+		return v_energy_level_modulo;    	
     }
     
     public int doMove( boolean pKnzDebug )
@@ -1752,7 +1578,7 @@ public class AOC2026_Sneeuwvlokversneller
          */
         enter_row_r_spin = cur_r_spin;
         enter_row_l_spin = cur_l_spin;
-        enter_row_nr = cur_row_pos;
+        enter_row_nr     = cur_row_pos;
 
         /*
          * Set the result value to 1 
@@ -1825,36 +1651,6 @@ public class AOC2026_Sneeuwvlokversneller
         cur_col_pos = new_col;
       }
 
-      //if ( cur_map_char == CHAR_SPINNER ) 
-      //{ 
-      //  /*
-      //   * If the current map char is a spinner, than the direction change 
-      //   * is handeled by the function "changeSpinnerDirection" for all
-      //   * current move directions. 
-      //   */
-      //  changeSpinnerDirection(); 
-      //}
-      //else if ( move_direction == Direction.RIGHT ) 
-      //{
-      //       if ( cur_map_char == CHAR_MIRROR_RIGHT_TURN_LEFT  ) { turnLeft();  }
-      //  else if ( cur_map_char == CHAR_MIRROR_RIGHT_TURN_RIGHT ) { turnRight(); }
-      //}
-      //else if ( move_direction == Direction.LEFT ) 
-      //{
-      //       if ( cur_map_char == CHAR_MIRROR_LEFT_TURN_LEFT   ) { turnLeft();  }
-      //  else if ( cur_map_char == CHAR_MIRROR_LEFT_TURN_RIGHT  ) { turnRight(); }
-      //}
-      //else if ( move_direction == Direction.UP ) 
-      //{
-      //       if ( cur_map_char == CHAR_MIRROR_UP_TURN_LEFT     ) {  turnLeft();  }
-      //  else if ( cur_map_char == CHAR_MIRROR_UP_TURN_RIGHT    ) {  turnRight(); }
-      //}        
-      //else if ( move_direction == Direction.DOWN ) 
-      //{
-      //       if ( cur_map_char == CHAR_MIRROR_DOWN_TURN_LEFT   ) {  turnLeft();  }
-      //  else if ( cur_map_char == CHAR_MIRROR_DOWN_TURN_RIGHT  ) {  turnRight(); }
-      //}
-
       /*
        * Return the information, wether the snowflake has exited the box on the right 
        */
@@ -1894,7 +1690,7 @@ public class AOC2026_Sneeuwvlokversneller
         }
         else
         {
-          str_result = combineStringsx( str_result, cur_map_str );
+          str_result = combineStrings( str_result, cur_map_str );
         }
       }
 
@@ -1923,46 +1719,9 @@ public class AOC2026_Sneeuwvlokversneller
     {
       return cur_energy_level;
     }
-
-    private int getLSpin()
-    {
-      return cur_l_spin;
-    }
-
-    private int getRSpin()
-    {
-      return cur_r_spin;
-    }
   }
 
   private static String combineStrings( String pString1, String pString2 )
-  {
-    String[] lines1 = pString1 != null ? pString1.split( "\r?\n" ) : new String[ 0 ];
-
-    String[] lines2 = pString2 != null ? pString2.split( "\r?\n" ) : new String[ 0 ];
-
-    int max_lines = Math.max( lines1.length, lines2.length );
-
-    StringBuilder string_builder = new StringBuilder();
-
-    for ( int line_index = 0; line_index < max_lines; line_index++ )
-    {
-      String str_a = line_index < lines1.length ? lines1[ line_index ] : "";
-
-      String str_b = line_index < lines2.length ? lines2[ line_index ] : "";
-
-      string_builder.append( str_a ).append( STR_COMBINE_SPACER ).append( str_b );
-
-      if ( line_index < max_lines - 1 )
-      {
-        string_builder.append( "\n" );
-      }
-    }
-
-    return string_builder.toString();
-  }
-
-  private static String combineStringsx( String pString1, String pString2 )
   {
     String[] lines1 = pString1 != null ? pString1.split( "\r?\n" ) : new String[ 0 ];
 
